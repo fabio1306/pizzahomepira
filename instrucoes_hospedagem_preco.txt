@@ -1,0 +1,59 @@
+================================================================================
+🍕 PIZZA HOME - INFORMAÇÕES DE PRECIFICAÇÃO E HOSPEDAGEM (DEPLOY)
+================================================================================
+
+1. PRECIFICAÇÃO DO SAAS (MODELO MENSAL)
+--------------------------------------------------------------------------------
+Como o sistema gerencia escalas, pagamentos, assinaturas de contratos e auditoria
+de ações, ele possui um alto valor agregado para buffets de rodízio de pizza:
+
+- Plano Básico: R$ 99,00 a R$ 149,00 / mês
+  * Limites sugeridos: Até 10 ou 15 eventos por mês, equipe limitada.
+
+- Plano Standard (Recomendado): R$ 199,00 a R$ 249,00 / mês
+  * Limites sugeridos: Eventos e colaboradores ilimitados, assinatura e auditoria.
+
+- Plano Premium / Whitelabel: R$ 350,00+ / mês
+  * Logotipo do cliente na URL, suporte prioritário e relatórios extras.
+
+Com 10 clientes no plano recomendado (R$ 199,00), você terá R$ 1.990,00 de
+faturamento recorrente mensal.
+
+
+2. OPÇÕES PARA COLOCAR O SISTEMA ONLINE (DEPLOY)
+--------------------------------------------------------------------------------
+Você não precisa necessariamente do Portainer.io. Seguem as principais opções:
+
+OPÇÃO A: VPS Linux (Ubuntu) com PM2 (Recomendada por custo e desempenho)
+- Contrate uma VPS na Hostinger, Contabo ou DigitalOcean (R$ 25 a R$ 40/mês).
+- Instale Node.js, MySQL (ou MariaDB) e o PM2 (npm install -g pm2).
+- Use o PM2 para rodar o servidor em segundo plano:
+  cmd> pm2 start server.js --name pizza-home
+- Use o Nginx para receber as requisições na porta 80/443 (HTTP/HTTPS) e
+  redirecionar silenciosamente para a porta 3009 do Node.js, configurando
+  o SSL grátis (Let's Encrypt).
+
+OPÇÃO B: VPS Windows Server (Se preferir interface gráfica semelhante ao local)
+- Contrate uma VPS com Windows Server (geralmente R$ 30-50 mais cara que Linux).
+- Instale o Node.js, o MySQL Server e copie os arquivos do sistema.
+- Configure o PM2 como serviço do Windows para rodar sempre em segundo plano:
+  powershell> npm install -g pm2 pm2-windows-service
+  powershell> pm2 start server.js --name pizza-home
+  powershell> pm2 save
+
+OPÇÃO C: Plataformas PaaS (Render, Railway, Fly.io)
+- Crie uma conta na Render.com ou Railway.app e conecte seu repositório do GitHub.
+- Crie um banco MySQL na plataforma e ela colocará o Node.js online de forma
+  100% automatizada com HTTPS. (Custo de R$ 35 a R$ 50/mês).
+
+
+3. COMO CONFIGURAR O SEU DOMÍNIO PRÓPRIO (LINK AMIGÁVEL)
+--------------------------------------------------------------------------------
+Para usar um domínio como "sistema.dompizza.com.br" ao invés do IP da VPS:
+
+- Passo 1: Compre o domínio no Registro.br (R$ 40,00/ano para .com.br).
+- Passo 2: Vá nas configurações de DNS e adicione um registro do tipo "A"
+  apontando para o IP da sua VPS (ex: 181.215.254.233).
+- Passo 3: No Nginx (Linux) ou IIS (Windows), configure a escuta para o domínio
+  e faça o redirecionamento (Proxy Reverso) para sumir com o ":3009" da URL.
+================================================================================

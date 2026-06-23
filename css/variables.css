@@ -1,0 +1,131 @@
+/* 🍕 Pizza Home - CSS Variables & Global Design System */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    /* Theme Colors (HSL based for easy alpha/opacity blending) */
+    --bg-obsidian: hsl(220, 24%, 6%);
+    --bg-panel: hsla(220, 24%, 11%, 0.65);
+    --bg-panel-solid: hsl(220, 24%, 11%);
+    --bg-panel-hover: hsla(220, 24%, 16%, 0.85);
+    --bg-card: hsla(220, 24%, 13%, 0.5);
+    --bg-card-solid: hsl(220, 24%, 13%);
+    
+    /* Brand Accents */
+    --primary-green: hsl(142, 60%, 25%);
+    --primary-green-glow: hsl(142, 72%, 45%);
+    --primary-green-soft: hsla(142, 72%, 45%, 0.12);
+    
+    --secondary-yellow: hsl(43, 96%, 50%);
+    --secondary-yellow-glow: hsl(43, 96%, 56%);
+    --secondary-yellow-soft: hsla(43, 96%, 56%, 0.12);
+    
+    --accent-red: hsl(354, 70%, 48%);
+    --accent-red-glow: hsl(354, 80%, 58%);
+    --accent-red-soft: hsla(354, 80%, 58%, 0.12);
+    
+    /* Text Colors */
+    --text-pure: #ffffff;
+    --text-primary: hsl(220, 15%, 92%);
+    --text-secondary: hsl(220, 12%, 75%);
+    --text-muted: hsl(220, 10%, 55%);
+    
+    /* Borders & Outlines */
+    --border-glass: hsla(0, 0%, 100%, 0.07);
+    --border-glass-hover: hsla(0, 0%, 100%, 0.15);
+    --border-active: hsla(142, 72%, 45%, 0.3);
+    
+    /* Fonts */
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+    
+    /* Layout Tokens */
+    --sidebar-width: 280px;
+    --header-height: 80px;
+    --border-radius-sm: 8px;
+    --border-radius-md: 14px;
+    --border-radius-lg: 20px;
+    --border-radius-xl: 30px;
+    
+    /* Shadows & Glows */
+    --shadow-sm: 0 4px 10px rgba(0, 0, 0, 0.2);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+    --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+    --glow-green: 0 0 20px hsla(142, 72%, 45%, 0.25);
+    --glow-yellow: 0 0 20px hsla(43, 96%, 56%, 0.25);
+    --glow-red: 0 0 20px hsla(354, 80%, 58%, 0.25);
+    
+    /* Transitions */
+    --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ☀️ LIGHT THEME CURATED PALETTE OVERRIDES */
+body.light-theme {
+    /* Backgrounds */
+    --bg-obsidian: hsl(220, 20%, 93%);
+    --bg-panel: rgba(255, 255, 255, 0.65);
+    --bg-panel-solid: hsl(220, 20%, 97%);
+    --bg-panel-hover: rgba(255, 255, 255, 0.85);
+    --bg-card: rgba(255, 255, 255, 0.5);
+    --bg-card-solid: hsl(0, 0%, 100%);
+    
+    /* Texts */
+    --text-pure: hsl(220, 28%, 10%);
+    --text-primary: hsl(220, 24%, 18%);
+    --text-secondary: hsl(220, 16%, 36%);
+    --text-muted: hsl(220, 10%, 55%);
+    
+    /* Glass Borders */
+    --border-glass: rgba(0, 0, 0, 0.08);
+    --border-glass-hover: rgba(0, 0, 0, 0.16);
+    --border-active: hsla(142, 72%, 45%, 0.4);
+    
+    /* Brand Adjustment for contrast */
+    --primary-green: hsl(142, 60%, 20%);
+    
+    /* Shadow glow adjustments */
+    --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.12);
+}
+
+/* Global Reset & Base Styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    min-height: 100vh;
+    letter-spacing: -0.01em;
+}
+
+/* Customized Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-obsidian);
+}
+
+::-webkit-scrollbar-thumb {
+    background: hsla(0, 0%, 100%, 0.1);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-green-glow);
+    box-shadow: var(--glow-green);
+}

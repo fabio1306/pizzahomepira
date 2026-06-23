@@ -1,0 +1,480 @@
+/* 🍕 Pizza Home - DB-Driven REST API Storage Client */
+
+const API_BASE = ''; // Same origin
+
+// Intercept window.fetch to automatically inject X-Audit-User header
+const originalFetch = window.fetch;
+window.fetch = function (url, options = {}) {
+    if (url.startsWith('/api') || url.includes('/api/')) {
+        options.headers = options.headers || {};
+        let userStr = localStorage.getItem('pizza_home_active_user');
+        if (!userStr) {
+            userStr = sessionStorage.getItem('pizza_home_active_user');
+        }
+        if (userStr) {
+            try {
+                const username = JSON.parse(userStr).username;
+                if (username) {
+                    options.headers['X-Audit-User'] = username;
+                }
+            } catch (e) {}
+        }
+    }
+    return originalFetch(url, options);
+};
+
+class StorageManager {
+    static init() {
+        // Handled completely by Node.js server automatically!
+    }
+
+    // --- EMPLOYEES REST CLIENT ---
+    static async getEmployees() {
+        try {
+            const res = await fetch(`${API_BASE}/api/employees`);
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao buscar colaboradores:', e);
+            return [];
+        }
+    }
+
+    static async addEmployee(employeeData) {
+        try {
+            const res = await fetch(`${API_BASE}/api/employees`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(employeeData)
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao adicionar colaborador:', e);
+            return null;
+        }
+    }
+
+    static async updateEmployee(id, updatedData) {
+        try {
+            const res = await fetch(`${API_BASE}/api/employees/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updatedData)
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao atualizar colaborador:', e);
+            return null;
+        }
+    }
+
+    static async deleteEmployee(id) {
+        try {
+            const res = await fetch(`${API_BASE}/api/employees/${id}`, {
+                method: 'DELETE'
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao deletar colaborador:', e);
+            return null;
+        }
+    }
+
+    // --- EVENTS REST CLIENT ---
+    static async getEvents() {
+        try {
+            const res = await fetch(`${API_BASE}/api/events`);
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao buscar eventos:', e);
+            return [];
+        }
+    }
+
+    static async addEvent(eventData) {
+        try {
+            const res = await fetch(`${API_BASE}/api/events`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(eventData)
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao adicionar evento:', e);
+            return null;
+        }
+    }
+
+    static async updateEvent(id, updatedData) {
+        try {
+            const res = await fetch(`${API_BASE}/api/events/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updatedData)
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao atualizar evento:', e);
+            return null;
+        }
+    }
+
+    static async deleteEvent(id) {
+        try {
+            const res = await fetch(`${API_BASE}/api/events/${id}`, {
+                method: 'DELETE'
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao deletar evento:', e);
+            return null;
+        }
+    }
+
+    // --- SCALES / SCHEDULING REST CLIENT ---
+    static async getScales() {
+        try {
+            const res = await fetch(`${API_BASE}/api/scales`);
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao buscar escalas:', e);
+            return {};
+        }
+    }
+
+    static async getEventScale(eventId) {
+        const scales = await this.getScales();
+        return scales[eventId] || [];
+    }
+
+    static async assignStaffToEvent(eventId, employeeId, role, rate) {
+        try {
+            const res = await fetch(`${API_BASE}/api/scales/assign`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ eventId, employeeId, role, rate })
+            });
+            return await res.json(); // Returns { success, message } from server
+        } catch (e) {
+            console.error('Erro ao escalar funcionário:', e);
+            return { success: false, message: 'Erro de comunicação com o servidor MySQL.' };
+        }
+    }
+
+    static async removeStaffFromEvent(eventId, employeeId) {
+        try {
+            const res = await fetch(`${API_BASE}/api/scales/remove`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ eventId, employeeId })
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao remover funcionário da escala:', e);
+            return { success: false };
+        }
+    }
+
+    static checkSchedulingConflict(employeeId, targetEventId) {
+        // Handled securely on the server! We return null here since conflict check
+        // is embedded in assignStaffToEvent on Express database transactions.
+        return null;
+    }
+
+    // --- PAYMENTS REST CLIENT ---
+    static async getPayments() {
+        try {
+            const res = await fetch(`${API_BASE}/api/payments`);
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao buscar pagamentos:', e);
+            return {};
+        }
+    }
+
+    static async isPaid(eventId, employeeId) {
+        const payments = await this.getPayments();
+        return !!payments[`${eventId}_${employeeId}`];
+    }
+
+    static async markPaymentStatus(eventId, employeeId, isPaid) {
+        try {
+            const res = await fetch(`${API_BASE}/api/payments/status`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ eventId, employeeId, isPaid })
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao registrar status do pagamento:', e);
+            return { success: false };
+        }
+    }
+
+    // --- ANALYTICAL & FINANCIAL REST CLIENT ---
+    static async getDashboardMetrics() {
+        try {
+            const res = await fetch(`${API_BASE}/api/dashboard-metrics`);
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao obter métricas de desempenho:', e);
+            return {
+                thisMonthRevenue: 0,
+                thisMonthCosts: 0,
+                thisMonthEvents: 0,
+                pendingScalesCount: 0,
+                totalPendingPayments: 0,
+                totalStaffCount: 0
+            };
+        }
+    }
+
+    // --- BACKUP REST CLIENT ---
+    static async exportDataAsJSON() {
+        try {
+            const res = await fetch(`${API_BASE}/api/backup/export`);
+            const data = await res.json();
+            return JSON.stringify(data, null, 2);
+        } catch (e) {
+            console.error('Erro ao exportar backup do banco:', e);
+            return '{}';
+        }
+    }
+
+    static async importDataFromJSON(jsonString) {
+        try {
+            const res = await fetch(`${API_BASE}/api/backup/import`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: jsonString
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao importar backup no banco:', e);
+            return { success: false, message: 'Falha ao restaurar banco no servidor Node.' };
+        }
+    }
+
+    // --- USERS REST CLIENT ---
+    static async getUsers() {
+        try {
+            const res = await fetch(`${API_BASE}/api/users`);
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao buscar usuários:', e);
+            return [];
+        }
+    }
+
+    static async addUser(userData) {
+        try {
+            const res = await fetch(`${API_BASE}/api/users`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(userData)
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao adicionar usuário:', e);
+            return { success: false };
+        }
+    }
+
+    static async updateUser(id, userData) {
+        try {
+            const res = await fetch(`${API_BASE}/api/users/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(userData)
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao atualizar usuário:', e);
+            return { success: false };
+        }
+    }
+
+    static async updateProfile(id, profileData) {
+        try {
+            const res = await fetch(`${API_BASE}/api/users/profile/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(profileData)
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao atualizar perfil do usuário:', e);
+            return { success: false, error: 'Sem comunicação com o servidor!' };
+        }
+    }
+
+    static async deleteUser(id) {
+        try {
+            const res = await fetch(`${API_BASE}/api/users/${id}`, {
+                method: 'DELETE'
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao deletar usuário:', e);
+            return { success: false };
+        }
+    }
+
+    static async loginUser(username, password, recaptchaToken = null) {
+        try {
+            const res = await fetch(`${API_BASE}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, recaptchaToken })
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao realizar autenticação:', e);
+            return { success: false, message: 'Sem comunicação com o servidor!' };
+        }
+    }
+
+    // --- TICKETS REST CLIENT ---
+    static async getTickets(createdBy = null) {
+        try {
+            const url = createdBy 
+                ? `${API_BASE}/api/tickets?createdBy=${encodeURIComponent(createdBy)}`
+                : `${API_BASE}/api/tickets`;
+            const res = await fetch(url);
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao buscar chamados:', e);
+            return [];
+        }
+    }
+
+    static async addTicket(ticketData) {
+        try {
+            const res = await fetch(`${API_BASE}/api/tickets`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(ticketData)
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao adicionar chamado:', e);
+            return { success: false };
+        }
+    }
+
+    static async updateTicketStatus(id, status) {
+        try {
+            const res = await fetch(`${API_BASE}/api/tickets/${id}/status`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao atualizar status do chamado:', e);
+            return { success: false };
+        }
+    }
+
+    static async changePassword(userId, currentPassword, newPassword) {
+        try {
+            const res = await fetch(`${API_BASE}/api/auth/change-password`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId, currentPassword, newPassword })
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao alterar senha:', e);
+            return { success: false, message: 'Sem comunicação com o servidor!' };
+        }
+    }
+
+    // --- NOTIFICATIONS REST CLIENT ---
+    static async getNotifications(username) {
+        try {
+            const res = await fetch(`${API_BASE}/api/notifications?username=${encodeURIComponent(username)}`);
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao obter notificações:', e);
+            return [];
+        }
+    }
+
+    static async markNotificationsRead(username) {
+        try {
+            const res = await fetch(`${API_BASE}/api/notifications/read-all`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username })
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao marcar notificações como lidas:', e);
+            return { success: false };
+        }
+    }
+
+    static async deleteNotification(id) {
+        try {
+            const res = await fetch(`${API_BASE}/api/notifications/${id}`, {
+                method: 'DELETE'
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao excluir notificação:', e);
+            return { success: false };
+        }
+    }
+
+    static async bulkImportEvents(events) {
+        try {
+            const res = await fetch(`${API_BASE}/api/events/bulk-import`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ events })
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao importar eventos em lote:', e);
+            return { success: false, error: 'Sem comunicação com o servidor' };
+        }
+    }
+
+    // --- CHAT MESSAGES REST CLIENT ---
+    static async getTicketMessages(ticketId) {
+        try {
+            const res = await fetch(`${API_BASE}/api/tickets/${ticketId}/messages`);
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao obter mensagens do chat:', e);
+            return [];
+        }
+    }
+
+    static async sendChatMessage(ticketId, sender, message) {
+        try {
+            const res = await fetch(`${API_BASE}/api/tickets/${ticketId}/messages`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sender, message })
+            });
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao enviar mensagem no chat:', e);
+            return { success: false };
+        }
+    }
+
+    // --- AUDIT LOGS REST CLIENT ---
+    static async getAuditLogs() {
+        try {
+            const res = await fetch(`${API_BASE}/api/audit`);
+            return await res.json();
+        } catch (e) {
+            console.error('Erro ao obter logs de auditoria:', e);
+            return [];
+        }
+    }
+}
+
+

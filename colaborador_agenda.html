@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Minha Agenda - Pizza Home</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍕</text></svg>">
+    
+    <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome & Lucide Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/lucide@0.469.0"></script>
+    
+    <style>
+        :root {
+            --bg-obsidian: hsl(220, 24%, 6%);
+            --bg-panel: hsla(220, 24%, 11%, 0.65);
+            --bg-panel-solid: hsl(220, 24%, 11%);
+            --bg-panel-hover: hsla(220, 24%, 16%, 0.85);
+            --bg-card: hsla(220, 24%, 13%, 0.5);
+            
+            --primary-green: hsl(142, 60%, 25%);
+            --primary-green-glow: hsl(142, 72%, 45%);
+            --primary-green-soft: hsla(142, 72%, 45%, 0.12);
+            
+            --secondary-yellow: hsl(43, 96%, 50%);
+            --secondary-yellow-glow: hsl(43, 96%, 56%);
+            --secondary-yellow-soft: hsla(43, 96%, 56%, 0.12);
+            
+            --accent-red: hsl(354, 70%, 48%);
+            --accent-red-glow: hsl(354, 80%, 58%);
+            --accent-red-soft: hsla(354, 80%, 58%, 0.12);
+            
+            --text-pure: #ffffff;
+            --text-primary: hsl(220, 15%, 92%);
+            --text-secondary: hsl(220, 12%, 75%);
+            --text-muted: hsl(220, 10%, 55%);
+            
+            --border-glass: hsla(0, 0%, 100%, 0.07);
+            --border-glass-hover: hsla(0, 0%, 100%, 0.15);
+            
+            --font-heading: 'Outfit', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+            
+            --border-radius-sm: 8px;
+            --border-radius-md: 14px;
+            --border-radius-lg: 20px;
+            
+            --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+            --glow-green: 0 0 20px hsla(142, 72%, 45%, 0.25);
+            --glow-red: 0 0 20px hsla(354, 80%, 58%, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-obsidian);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Background grid elements to give depth */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -10%;
+            left: -10%;
+            width: 120%;
+            height: 120%;
+            background: 
+                radial-gradient(circle at 15% 15%, hsla(142, 72%, 45%, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, hsla(43, 96%, 56%, 0.05) 0%, transparent 40%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 10px;
+        }
+
+        /* 🍕 HEADER STYLE */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-panel);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            padding: 16px 24px;
+            border-radius: var(--border-radius-lg);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-glass);
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-green) 0%, hsl(142, 60%, 15%) 100%);
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-glass-hover);
+            box-shadow: var(--glow-green);
+        }
+
+        .logo-icon i {
+            color: var(--primary-green-glow);
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 18px;
+            color: var(--text-pure);
+        }
+
+        .logo-text span {
+            color: var(--secondary-yellow);
+        }
+
+        .user-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        .user-name {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-pure);
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 8px;
+            border-radius: 20px;
+            border: 1px solid var(--border-glass);
+            margin-top: 2px;
+        }
+
+        /* 📋 MAIN GRID */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 📦 GLASS CARD */
+        .glass-card {
+            background: var(--bg-panel);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--border-radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-glass);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--text-pure);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-glass);
+            padding-bottom: 12px;
+        }
+
+        .card-title i {
+            color: var(--primary-green-glow);
+        }
+
+        /* 📅 CALENDAR STYLES */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-title {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--text-pure);
+            text-transform: capitalize;
+        }
+
+        .calendar-nav-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-glass);
+            color: var(--text-primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .calendar-nav-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--border-glass-hover);
+            color: var(--text-pure);
+        }
+
+        .calendar-nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .weekdays-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .weekday {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .day-cell {
+            aspect-ratio: 1;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-glass);
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .day-cell:hover:not(.past):not(.empty):not(.locked) {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--border-glass-hover);
+            color: var(--text-pure);
+        }
+
+        .day-cell.empty {
+            background: transparent;
+            border: none;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .day-cell.past {
+            opacity: 0.25;
+            cursor: not-allowed;
+            background: rgba(255, 255, 255, 0.01);
+            color: var(--text-muted);
+        }
+
+        .day-cell.locked {
+            opacity: 0.4;
+            background: rgba(255, 255, 255, 0.01);
+            color: var(--text-muted);
+            border-style: dashed;
+        }
+
+        .day-cell.locked::before {
+            content: '\f023';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            font-size: 9px;
+            bottom: 3px;
+            right: 4px;
+            opacity: 0.6;
+        }
+
+        /* Blocked / Unavailable Date */
+        .day-cell.unavailable {
+            background: var(--accent-red-soft);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #f87171;
+            font-weight: 700;
+        }
+
+        .day-cell.unavailable:hover:not(.past):not(.locked) {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.6);
+        }
+
+        .day-cell.unavailable::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--accent-red-glow);
+            box-shadow: var(--glow-red);
+        }
+
+        /* Today highlight */
+        .day-cell.today {
+            border-color: var(--secondary-yellow-glow);
+            box-shadow: 0 0 10px hsla(43, 96%, 56%, 0.1);
+        }
+
+        /* Legend underneath */
+        .legend-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-glass);
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.available {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid var(--border-glass);
+        }
+
+        .legend-dot.unavailable {
+            background: var(--accent-red-glow);
+            box-shadow: var(--glow-red);
+        }
+
+        .legend-dot.today {
+            background: var(--secondary-yellow-glow);
+        }
+
+        .legend-dot.locked {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 7px;
+        }
+
+        /* Action Buttons */
+        .save-btn-container {
+            margin-top: 24px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--primary-green) 0%, hsl(142, 60%, 15%) 100%);
+            border: 1px solid var(--border-glass-hover);
+            color: var(--text-pure);
+            padding: 12px 28px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--glow-green);
+            transition: all 0.2s ease;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-save:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px hsla(142, 72%, 45%, 0.4);
+            border-color: var(--primary-green-glow);
+        }
+
+        .btn-save:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-save:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-save.unsaved {
+            animation: pulse-border 1.5s infinite alternate;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: #f43f5e;
+            padding: 6px 12px;
+            border-radius: var(--border-radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(244, 63, 94, 0.1);
+        }
+
+        @keyframes pulse-border {
+            0% {
+                border-color: var(--border-glass-hover);
+            }
+            100% {
+                border-color: var(--primary-green-glow);
+                box-shadow: 0 0 15px hsla(142, 72%, 45%, 0.35);
+            }
+        }
+
+        /* 📅 EVENTS LIST STYLES */
+        .events-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 520px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .event-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--border-radius-md);
+            padding: 16px;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .event-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--border-glass-hover);
+        }
+
+        .event-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .event-date {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--secondary-yellow-glow);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .event-time {
+            font-size: 11px;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 2px 8px;
+            border-radius: 20px;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-glass);
+        }
+
+        .event-title {
+            font-family: var(--font-heading);
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-pure);
+            margin-bottom: 8px;
+        }
+
+        .event-details {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.4;
+        }
+
+        .detail-item i {
+            margin-top: 2px;
+            color: var(--text-muted);
+            width: 14px;
+        }
+
+        .event-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-top: 1px solid var(--border-glass);
+            padding-top: 10px;
+            margin-top: 10px;
+            align-items: center;
+        }
+
+        .event-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .badge-role {
+            background: rgba(59, 130, 246, 0.12);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+        }
+
+        .badge-freight {
+            background: var(--secondary-yellow-soft);
+            color: var(--secondary-yellow-glow);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-maps {
+            text-decoration: none;
+            font-size: 11px;
+            color: var(--primary-green-glow);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: auto;
+            background: rgba(16, 185, 129, 0.08);
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .btn-maps:hover {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: var(--primary-green-glow);
+        }
+
+        .no-events {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: var(--border-radius-md);
+            border: 1px dashed var(--border-glass);
+        }
+
+        .no-events i {
+            font-size: 32px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .no-events p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* ❌ ERROR VIEW STYLES */
+        .error-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+            text-align: center;
+            max-width: 500px;
+            margin: auto;
+        }
+
+        .error-icon {
+            font-size: 64px;
+            color: var(--accent-red-glow);
+            margin-bottom: 24px;
+            filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.3));
+        }
+
+        .error-title {
+            font-family: var(--font-heading);
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-pure);
+            margin-bottom: 12px;
+        }
+
+        .error-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Toast notifications */
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        @media (max-width: 480px) {
+            #toast-container {
+                right: 16px;
+                left: 16px;
+                bottom: 16px;
+            }
+            .event-card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .event-time {
+                align-self: flex-start;
+            }
+
+            /* Header adjustments for mobile */
+            header {
+                padding: 12px 16px;
+                border-radius: var(--border-radius-md);
+                margin-bottom: 16px;
+            }
+            .logo-text {
+                font-size: 16px;
+            }
+            .logo-icon {
+                width: 32px;
+                height: 32px;
+            }
+            .logo-icon i {
+                font-size: 16px;
+            }
+            .user-name {
+                font-size: 13px;
+            }
+            .btn-logout span {
+                display: none;
+            }
+            .btn-logout {
+                padding: 8px;
+                border-radius: 50%;
+                width: 32px;
+                height: 32px;
+                justify-content: center;
+                gap: 0;
+            }
+
+            /* Login card compression for mobile viewport & keyboard */
+            #colab-login-overlay {
+                padding: 10px;
+                overflow-y: auto;
+            }
+            #colab-login-overlay .glass-card {
+                padding: 20px 16px !important;
+                max-width: 360px;
+            }
+            #colab-login-overlay .brand-container {
+                margin-bottom: 16px !important;
+            }
+            #colab-login-overlay .logo-text {
+                font-size: 20px !important;
+            }
+            #colab-login-overlay h3 {
+                font-size: 18px !important;
+                margin-bottom: 6px !important;
+            }
+            #colab-login-overlay p {
+                font-size: 12px !important;
+                margin-bottom: 16px !important;
+            }
+        }
+
+        .toast {
+            background: rgba(22, 28, 38, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--border-radius-sm);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13.5px;
+            color: var(--text-primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            animation: slideIn 0.3s ease forwards;
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--primary-green-glow);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--accent-red-glow);
+        }
+
+        .toast.warning {
+            border-left: 4px solid var(--secondary-yellow-glow);
+        }
+
+        .toast i {
+            font-size: 16px;
+        }
+        .toast.success i { color: var(--primary-green-glow); }
+        .toast.error i { color: var(--accent-red-glow); }
+        .toast.warning i { color: var(--secondary-yellow-glow); }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+        }
+
+        #toast-container, .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 320px;
+            width: calc(100% - 40px);
+        }
+
+        /* Make browser-native password reveal eye white in dark inputs */
+        input[type="password"]::-ms-reveal {
+            filter: invert(100%);
+        }
+        input[type="password"]::-webkit-contacts-auto-fill-button,
+        input[type="password"]::-webkit-credentials-auto-fill-button {
+            filter: invert(100%);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="app-content" style="display: none;">
+        <!-- Header -->
+        <header>
+            <div class="brand-container">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-pizza-slice"></i>
+                </div>
+                <div class="logo-text">Pizza<span>Home</span></div>
+            </div>
+            
+            <div class="user-badge" style="display: flex; flex-direction: row; align-items: center; gap: 12px;">
+                <div style="display: flex; flex-direction: column; align-items: flex-end; text-align: right;">
+                    <div class="user-name" id="emp-header-name">Carregando...</div>
+                    <div class="user-role" id="emp-header-role" style="display: none;">Colaborador</div>
+                </div>
+                <button onclick="logoutColab()" class="btn-logout">
+                    <i class="fa-solid fa-right-from-bracket"></i> <span>Sair</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="main-grid">
+            
+            <!-- Left: Calendar Area -->
+            <div class="glass-card">
+                <div class="card-title">
+                    <i class="fa-regular fa-calendar-check"></i>
+                    <h2>Datas de Indisponibilidade</h2>
+                </div>
+                
+                <p style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5;">
+                    Toque nos dias futuros em que você <strong>não poderá trabalhar</strong> para marcá-los em vermelho. Em seguida, clique em salvar.
+                </p>
+
+                <!-- Month Selector -->
+                <div class="calendar-header">
+                    <button class="calendar-nav-btn" id="btn-prev-month" onclick="prevMonth()">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <div class="calendar-title" id="calendar-month-year">Novembro 2026</div>
+                    <button class="calendar-nav-btn" id="btn-next-month" onclick="nextMonth()">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <!-- Grid header -->
+                <div class="weekdays-grid">
+                    <div class="weekday">Dom</div>
+                    <div class="weekday">Seg</div>
+                    <div class="weekday">Ter</div>
+                    <div class="weekday">Qua</div>
+                    <div class="weekday">Qui</div>
+                    <div class="weekday">Sex</div>
+                    <div class="weekday">Sáb</div>
+                </div>
+
+                <!-- Days -->
+                <div class="days-grid" id="calendar-days-container"></div>
+
+                <!-- Legend -->
+                <div class="legend-container">
+                    <div class="legend-item">
+                        <div class="legend-dot available"></div>
+                        <span>Disponível</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot unavailable"></div>
+                        <span>Indisponível</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot today"></div>
+                        <span>Hoje</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot locked"><i class="fa-solid fa-lock" style="font-size: 6px;"></i></div>
+                        <span>Prazo Excedido (Bloqueado)</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right: Upcoming Events Schedule -->
+            <div class="glass-card">
+                <div class="card-title">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <h2>Minha Escala (Próximos Eventos)</h2>
+                </div>
+                
+                <div class="events-list" id="events-list-container">
+                    <div class="no-events">
+                        <i class="fa-solid fa-circle-notch fa-spin"></i>
+                        <p>Buscando sua agenda...</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Custom Logout Confirmation Modal -->
+    <div id="logout-modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(10, 12, 16, 0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 2000; align-items: center; justify-content: center; padding: 20px;">
+        <div class="glass-card" style="max-width: 400px; width: 100%; border-color: rgba(244, 63, 94, 0.3); text-align: center; box-shadow: var(--shadow-glass); padding: 30px;">
+            <div style="font-size: 42px; color: #f43f5e; margin-bottom: 16px;">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </div>
+            <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 700; color: var(--text-pure); margin-bottom: 12px;">Confirmar Saída</h3>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px;">
+                Tem certeza de que deseja sair de sua agenda?
+            </p>
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button onclick="closeLogoutModal()" class="calendar-nav-btn" style="width: auto; height: auto; border-radius: var(--border-radius-sm); padding: 10px 20px; font-size: 13px; font-weight: 600; cursor: pointer;">Cancelar</button>
+                <button onclick="confirmLogoutColab()" class="btn-save" style="width: auto; padding: 10px 20px; font-size: 13px; border-radius: var(--border-radius-sm); box-shadow: 0 0 15px rgba(244, 63, 94, 0.3); background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);">Sair</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Glassmorphic Confirmation Modal -->
+    <div id="confirm-modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(10, 12, 16, 0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 2000; align-items: center; justify-content: center; padding: 20px;">
+        <div id="confirm-modal-card" class="glass-card" style="max-width: 400px; width: 100%; border-color: rgba(239, 68, 68, 0.3); text-align: center; box-shadow: var(--shadow-glass); padding: 30px;">
+            <div id="confirm-modal-icon-wrapper" style="font-size: 42px; color: var(--accent-red-glow); margin-bottom: 16px;">
+                <i id="confirm-modal-icon" class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirm-modal-title" style="font-family: var(--font-heading); font-size: 18px; font-weight: 700; color: var(--text-pure); margin-bottom: 12px;">Confirmar Indisponibilidade</h3>
+            <p id="confirm-modal-text" style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px;">
+                Você deseja realmente marcar o dia <strong id="confirm-modal-date-str" style="color: var(--text-pure);">XX/XX/XXXX</strong> como indisponível?
+            </p>
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button id="btn-confirm-cancel" class="calendar-nav-btn" style="width: auto; height: auto; border-radius: var(--border-radius-sm); padding: 10px 20px; font-size: 13px; font-weight: 600; cursor: pointer;">Cancelar</button>
+                <button id="btn-confirm-ok" class="btn-save" style="width: auto; padding: 10px 20px; font-size: 13px; border-radius: var(--border-radius-sm); box-shadow: var(--glow-red); background: linear-gradient(135deg, var(--accent-red) 0%, hsl(354, 70%, 30%) 100%);">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Forgot Password Info Modal -->
+    <div id="forgot-pwd-modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(10, 12, 16, 0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 20000; align-items: center; justify-content: center; padding: 20px;">
+        <div class="glass-card" style="max-width: 400px; width: 100%; border-color: rgba(245, 158, 11, 0.3); text-align: center; box-shadow: var(--shadow-glass); padding: 30px;">
+            <div style="font-size: 42px; color: var(--secondary-yellow-glow); margin-bottom: 16px;">
+                <i class="fa-solid fa-key"></i>
+            </div>
+            <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 700; color: var(--text-pure); margin-bottom: 12px;">Redefinir Senha</h3>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px;">
+                Para resetar sua senha de acesso, por favor entre em contato com o **administrador do Pizza Home** para que ele realize o reset manual no painel.
+            </p>
+            <div style="display: flex; justify-content: center;">
+                <button onclick="closeForgotPwdModal()" class="btn-save" style="width: auto; padding: 10px 24px; font-size: 13px; border-radius: var(--border-radius-sm); box-shadow: 0 0 15px rgba(245, 158, 11, 0.2); background: linear-gradient(135deg, var(--secondary-yellow) 0%, hsl(43, 96%, 35%) 100%);">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Screen (Fallback if token invalid) -->
+    <div class="error-container" id="error-screen" style="display: none;">
+        <div class="error-icon">
+            <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+        <h1 class="error-title" id="error-title">Link Inválido</h1>
+        <p class="error-text" id="error-desc">
+            Este link de acesso não é válido ou o colaborador associado foi desativado do sistema Pizza Home. Peça à administração para gerar um novo link.
+        </p>
+    </div>
+
+    <!-- 🔐 PORTAL LOGIN OVERLAY -->
+    <div id="colab-login-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-obsidian); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+        <div class="glass-card" style="max-width: 420px; width: 100%; box-shadow: var(--shadow-glass); border: 1px solid var(--border-glass-hover); padding: 32px 24px; text-align: center;">
+            <div class="brand-container" style="justify-content: center; margin-bottom: 24px;">
+                <div class="logo-icon" style="box-shadow: var(--glow-green);">
+                    <i class="fa-solid fa-pizza-slice" style="color: var(--primary-green-glow);"></i>
+                </div>
+                <div class="logo-text" style="font-size: 24px;">Pizza<span>Home</span></div>
+            </div>
+            
+            <h3 id="login-title" style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: var(--text-pure); margin-bottom: 8px;">Portal do Colaborador</h3>
+            <p id="login-subtitle" style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.5;">Informe seu CPF para acessar sua agenda e disponibilidade.</p>
+            
+            <!-- STEP 1: CPF -->
+            <div id="login-step-cpf" style="display: block;">
+                <div style="display: flex; flex-direction: column; gap: 6px; text-align: left; margin-bottom: 20px;">
+                    <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary);" for="login-cpf-input">CPF do Colaborador *</label>
+                    <input type="text" id="login-cpf-input" inputmode="numeric" class="form-control" placeholder="Ex: 000.000.000-00" maxlength="14" oninput="maskCPF(this)" onkeydown="if(event.key === 'Enter') handleCpfSubmit()" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-glass); border-radius: var(--border-radius-sm); padding: 12px 14px; color: var(--text-pure); font-size: 14px; width: 100%; transition: 0.2s;">
+                </div>
+                <button type="button" class="btn-save" onclick="handleCpfSubmit()" id="btn-cpf-submit">
+                    Continuar <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+            
+            <!-- STEP 2A: CREATE PASSWORD -->
+            <div id="login-step-create-password" style="display: none;">
+                <p style="font-size: 12px; color: var(--secondary-yellow-glow); background: var(--secondary-yellow-soft); border: 1px solid rgba(245,158,11,0.2); padding: 10px; border-radius: var(--border-radius-sm); margin-bottom: 20px; text-align: left;">
+                    <i class="fa-solid fa-circle-info"></i> Identificamos seu first login/acesso. Por favor, crie uma senha para os próximos acessos.
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 6px; text-align: left; margin-bottom: 16px;">
+                    <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary);" for="create-pwd-input">Criar Senha (mínimo 6 caracteres) *</label>
+                    <input type="password" id="create-pwd-input" class="form-control" placeholder="Mínimo 6 caracteres" onkeydown="if(event.key === 'Enter') handleCreatePasswordSubmit()" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-glass); border-radius: var(--border-radius-sm); padding: 12px 14px; color: var(--text-pure); font-size: 14px; width: 100%;">
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px; text-align: left; margin-bottom: 20px;">
+                    <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary);" for="confirm-pwd-input">Confirmar Senha *</label>
+                    <input type="password" id="confirm-pwd-input" class="form-control" placeholder="Confirme a nova senha" onkeydown="if(event.key === 'Enter') handleCreatePasswordSubmit()" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-glass); border-radius: var(--border-radius-sm); padding: 12px 14px; color: var(--text-pure); font-size: 14px; width: 100%;">
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button type="button" class="calendar-nav-btn" onclick="backToCpf()" style="width: 50px; border-radius: var(--border-radius-sm);"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button type="button" class="btn-save" onclick="handleCreatePasswordSubmit()" id="btn-create-pwd-submit" style="flex-grow: 1;">
+                        Salvar e Entrar
+                    </button>
+                </div>
+            </div>
+            
+            <!-- STEP 2B: ENTER PASSWORD -->
+            <div id="login-step-enter-password" style="display: none;">
+                <div style="display: flex; flex-direction: column; gap: 6px; text-align: left; margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary);" for="login-pwd-input">Senha *</label>
+                        <button type="button" onclick="showForgotPasswordAlert()" style="background: none; border: none; font-size: 11px; color: var(--secondary-yellow-glow); cursor: pointer; text-decoration: underline;">Esqueci a senha</button>
+                    </div>
+                    <input type="password" id="login-pwd-input" class="form-control" placeholder="Digite sua senha" onkeydown="if(event.key === 'Enter') handleLoginSubmit()" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-glass); border-radius: var(--border-radius-sm); padding: 12px 14px; color: var(--text-pure); font-size: 14px; width: 100%;">
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 20px;">
+                    <button type="button" class="calendar-nav-btn" onclick="backToCpf()" style="width: 50px; border-radius: var(--border-radius-sm);"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button type="button" class="btn-save" onclick="handleLoginSubmit()" id="btn-login-submit" style="flex-grow: 1;">
+                        Entrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script>
+        // Toast Notification System
+        function showToast(message, type = 'success') {
+            let container = document.getElementById('toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toast-container';
+                container.className = 'toast-container';
+                document.body.appendChild(container);
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let iconClass = 'fa-solid fa-circle-check';
+            if (type === 'error' || type === 'danger') iconClass = 'fa-solid fa-circle-exclamation';
+            if (type === 'warning') iconClass = 'fa-solid fa-triangle-exclamation';
+            if (type === 'info') iconClass = 'fa-solid fa-circle-info';
+            
+            toast.innerHTML = `
+                <i class="${iconClass}"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Auto Remove after 4 seconds
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease forwards';
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+
+        // State variables
+        let magicToken = '';
+        let collaborator = null;
+        let originalUnavailabilities = []; // Dates stored in database
+        let currentUnavailabilities = [];  // Local workspace copies
+        let upcomingEvents = [];
+        
+        let lockEnabled = 'false';
+        let lockDays = 3;
+        
+        let currentCalendarDate = new Date();
+        let hasUnsavedChanges = false;
+        
+        // Months translated to Portuguese
+        const ptMonths = [
+            "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+            "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+        ];
+
+        // Format dates into YYYY-MM-DD
+        function formatDateISO(year, month, day) {
+            const mm = String(month + 1).padStart(2, '0');
+            const dd = String(day).padStart(2, '0');
+            return `${year}-${mm}-${dd}`;
+        }
+
+        // Parse YYYY-MM-DD into a display string "Sábado, 28/06/2026"
+        function formatDisplayDate(dateStr) {
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const date = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+            
+            const weekdays = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+            const weekday = weekdays[date.getDay()];
+            
+            return `${weekday}, ${parts[2]}/${parts[1]}`;
+        }
+
+        // Show toast feedback helper
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let iconClass = 'fa-circle-info';
+            if (type === 'success') iconClass = 'fa-circle-check';
+            else if (type === 'error') iconClass = 'fa-triangle-exclamation';
+            else if (type === 'warning') iconClass = 'fa-triangle-exclamation';
+            
+            toast.innerHTML = `
+                <i class="fa-solid ${iconClass}"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        let activeCpf = '';
+
+        // Load data on start
+        window.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            let token = urlParams.get('token');
+            
+            if (token) {
+                localStorage.setItem('colab_magic_token', token);
+                // Clean URL parameters for a clean look
+                window.history.replaceState({}, document.title, window.location.pathname);
+            } else {
+                token = localStorage.getItem('colab_magic_token');
+            }
+            
+            if (token) {
+                magicToken = token;
+                await fetchPublicAgenda();
+            } else {
+                showLoginOverlay(true);
+            }
+            lucide.createIcons();
+        });
+
+        // Error screen trigger
+        function showErrorScreen(title, description) {
+            document.getElementById('app-content').style.display = 'none';
+            document.getElementById('error-screen').style.display = 'flex';
+            document.getElementById('error-title').textContent = title;
+            document.getElementById('error-desc').textContent = description;
+            showLoginOverlay(false);
+        }
+
+        // Fetch data from API
+        async function fetchPublicAgenda() {
+            try {
+                const response = await fetch(`/api/public/agenda/${magicToken}`);
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    // If token invalid, clear localStorage and show login screen
+                    localStorage.removeItem('colab_magic_token');
+                    showToast(data.error || 'Acesso expirado ou inválido.', 'error');
+                    showLoginOverlay(true);
+                    return;
+                }
+                
+                const data = await response.json();
+                collaborator = data.employee;
+                originalUnavailabilities = [...data.unavailabilities];
+                currentUnavailabilities = [...data.unavailabilities];
+                upcomingEvents = data.events;
+                lockEnabled = data.lockEnabled || 'false';
+                lockDays = parseInt(data.lockDays) || 3;
+                
+                // Format name to show first name and last name
+                let displayName = collaborator.name || '';
+                const nameParts = displayName.trim().split(/\s+/);
+                if (nameParts.length > 1) {
+                    displayName = `${nameParts[0]} ${nameParts[nameParts.length - 1]}`;
+                }
+                document.getElementById('emp-header-name').textContent = displayName;
+                document.getElementById('emp-header-role').textContent = collaborator.role || 'Colaborador';
+                
+                // Set calendar limits and render
+                currentCalendarDate = new Date();
+                renderCalendar();
+                renderUpcomingEvents();
+                
+                document.getElementById('app-content').style.display = 'block';
+                document.getElementById('error-screen').style.display = 'none';
+                showLoginOverlay(false);
+                
+            } catch (err) {
+                console.error(err);
+                showErrorScreen('Erro de Conexão', 'Não foi possível conectar ao servidor. Por favor, verifique sua internet e tente novamente.');
+            }
+        }
+
+        // Login Overlay controller
+        function showLoginOverlay(show) {
+            const overlay = document.getElementById('colab-login-overlay');
+            if (show) {
+                overlay.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+                document.body.style.height = '100vh';
+                document.getElementById('app-content').style.display = 'none';
+                document.getElementById('error-screen').style.display = 'none';
+                // Reset steps
+                document.getElementById('login-step-cpf').style.display = 'block';
+                document.getElementById('login-step-create-password').style.display = 'none';
+                document.getElementById('login-step-enter-password').style.display = 'none';
+                document.getElementById('login-cpf-input').value = '';
+                document.getElementById('create-pwd-input').value = '';
+                document.getElementById('confirm-pwd-input').value = '';
+                document.getElementById('login-pwd-input').value = '';
+                document.getElementById('login-title').textContent = 'Portal do Colaborador';
+                document.getElementById('login-subtitle').textContent = 'Informe seu CPF para acessar sua agenda e disponibilidade.';
+            } else {
+                overlay.style.display = 'none';
+                document.body.style.overflow = '';
+                document.body.style.height = '';
+            }
+        }
+
+        // CPF Input submission
+        async function handleCpfSubmit() {
+            const input = document.getElementById('login-cpf-input');
+            const cpf = input.value.trim();
+            if (!cpf) {
+                showToast('Por favor, informe seu CPF.', 'warning');
+                return;
+            }
+            const cleanCpf = cpf.replace(/\D/g, '');
+            if (cleanCpf.length !== 11) {
+                showToast('CPF inválido. Deve conter exatamente 11 dígitos.', 'warning');
+                return;
+            }
+            
+            const btn = document.getElementById('btn-cpf-submit');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando...';
+            
+            try {
+                const response = await fetch('/api/public/agenda/check-cpf', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cpf: cleanCpf })
+                });
+                
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    activeCpf = cleanCpf;
+                    document.getElementById('login-step-cpf').style.display = 'none';
+                    document.getElementById('login-title').textContent = `Olá, ${data.name.split(' ')[0]}`;
+                    
+                    if (data.hasPassword) {
+                        document.getElementById('login-step-enter-password').style.display = 'block';
+                        document.getElementById('login-subtitle').textContent = 'Digite sua senha para acessar.';
+                    } else {
+                        document.getElementById('login-step-create-password').style.display = 'block';
+                        document.getElementById('login-subtitle').textContent = 'Cadastre sua senha de acesso.';
+                    }
+                } else {
+                    showToast(data.error || 'Erro ao validar CPF.', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('Erro de comunicação com o servidor.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Continuar <i class="fa-solid fa-arrow-right"></i>';
+            }
+        }
+
+        // Back navigation
+        function backToCpf() {
+            document.getElementById('login-title').textContent = 'Portal do Colaborador';
+            document.getElementById('login-subtitle').textContent = 'Informe seu CPF para acessar sua agenda e disponibilidade.';
+            document.getElementById('login-step-cpf').style.display = 'block';
+            document.getElementById('login-step-create-password').style.display = 'none';
+            document.getElementById('login-step-enter-password').style.display = 'none';
+        }
+
+        // Set first password submission
+        async function handleCreatePasswordSubmit() {
+            const pwdInput = document.getElementById('create-pwd-input');
+            const confirmInput = document.getElementById('confirm-pwd-input');
+            
+            const pwd = pwdInput.value;
+            const confirmPwd = confirmInput.value;
+            
+            if (!pwd || !confirmPwd) {
+                showToast('Preencha os campos de senha.', 'warning');
+                return;
+            }
+            
+            if (pwd.length < 6) {
+                showToast('A senha deve conter no mínimo 6 caracteres.', 'warning');
+                return;
+            }
+            
+            if (pwd !== confirmPwd) {
+                showToast('As senhas não coincidem!', 'warning');
+                return;
+            }
+            
+            const btn = document.getElementById('btn-create-pwd-submit');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+            
+            try {
+                const response = await fetch('/api/public/agenda/set-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cpf: activeCpf, password: pwd })
+                });
+                
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    showToast('Senha criada com sucesso!', 'success');
+                    magicToken = data.token;
+                    localStorage.setItem('colab_magic_token', magicToken);
+                    await fetchPublicAgenda();
+                } else {
+                    showToast(data.error || 'Erro ao criar senha.', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('Erro de comunicação com o servidor.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Salvar e Entrar';
+            }
+        }
+
+        // Password Login submission
+        async function handleLoginSubmit() {
+            const pwdInput = document.getElementById('login-pwd-input');
+            const pwd = pwdInput.value;
+            
+            if (!pwd) {
+                showToast('Por favor, insira sua senha.', 'warning');
+                return;
+            }
+            
+            const btn = document.getElementById('btn-login-submit');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Entrando...';
+            
+            try {
+                const response = await fetch('/api/public/agenda/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cpf: activeCpf, password: pwd })
+                });
+                
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    magicToken = data.token;
+                    localStorage.setItem('colab_magic_token', magicToken);
+                    await fetchPublicAgenda();
+                } else {
+                    showToast(data.error || 'Senha incorreta.', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('Erro de comunicação com o servidor.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Entrar';
+            }
+        }
+
+        // Forgot password instructions dialog
+        function showForgotPasswordAlert() {
+            document.getElementById('forgot-pwd-modal-overlay').style.display = 'flex';
+        }
+
+        window.closeForgotPwdModal = function() {
+            document.getElementById('forgot-pwd-modal-overlay').style.display = 'none';
+        }
+
+        // Logout colaborador
+        window.logoutColab = function() {
+            document.getElementById('logout-modal-overlay').style.display = 'flex';
+        };
+
+        window.closeLogoutModal = function() {
+            document.getElementById('logout-modal-overlay').style.display = 'none';
+        };
+
+        window.confirmLogoutColab = function() {
+            document.getElementById('logout-modal-overlay').style.display = 'none';
+            localStorage.removeItem('colab_magic_token');
+            showLoginOverlay(true);
+        };
+
+        // CPF Input Masking helper
+        function maskCPF(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value.length > 11) value = value.slice(0, 11);
+            value = value.replace(/(\d{3})(\d)/, '$1.$2')
+                         .replace(/(\d{3})(\d)/, '$1.$2')
+                         .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+            input.value = value;
+        }
+
+        // Check if date is locked (less than lockDays from today)
+        function isDateLocked(dateStr) {
+            if (lockEnabled !== 'true') return false;
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const targetDate = new Date(dateStr + 'T00:00:00');
+            const diffTime = targetDate - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            return diffDays < lockDays;
+        }
+
+        // RENDER CALENDAR GRID
+        function renderCalendar() {
+            const container = document.getElementById('calendar-days-container');
+            const titleElement = document.getElementById('calendar-month-year');
+            
+            container.innerHTML = '';
+            
+            const year = currentCalendarDate.getFullYear();
+            const month = currentCalendarDate.getMonth();
+            
+            // Set header text (Month Year)
+            titleElement.textContent = `${ptMonths[month]} ${year}`;
+            
+            // First day of current month
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            
+            // Last day of current month
+            const lastDay = new Date(year, month + 1, 0).getDate();
+            
+            // Today local reference
+            const today = new Date();
+            const todayISO = formatDateISO(today.getFullYear(), today.getMonth(), today.getDate());
+            
+            // Render blank/empty cells for offset
+            for (let i = 0; i < firstDayIndex; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'day-cell empty';
+                container.appendChild(emptyCell);
+            }
+            
+            // Render actual days
+            for (let day = 1; day <= lastDay; day++) {
+                const cellISO = formatDateISO(year, month, day);
+                const cellDate = new Date(year, month, day);
+                
+                const cell = document.createElement('div');
+                cell.className = 'day-cell';
+                cell.textContent = day;
+                
+                // Mark today
+                if (cellISO === todayISO) {
+                    cell.classList.add('today');
+                }
+                
+                // Check if date is in the past (only compare dates, ignoring hours)
+                const midnightToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+                const isLocked = isDateLocked(cellISO);
+                
+                if (cellDate < midnightToday) {
+                    cell.classList.add('past');
+                } else if (isLocked) {
+                    cell.classList.add('locked');
+                    cell.addEventListener('click', () => {
+                        showToast(`Este dia está bloqueado para alterações (antecedência mínima: ${lockDays} dias).`, 'warning');
+                    });
+                } else {
+                    // Click handler for future/today dates
+                    cell.addEventListener('click', () => toggleDateUnavailability(cellISO));
+                }
+                
+                // Highlight unavailable dates
+                if (currentUnavailabilities.includes(cellISO)) {
+                    cell.classList.add('unavailable');
+                }
+                
+                container.appendChild(cell);
+            }
+            
+            // Disable prev month button if viewing current or past month
+            const btnPrev = document.getElementById('btn-prev-month');
+            if (year <= today.getFullYear() && month <= today.getMonth()) {
+                btnPrev.disabled = true;
+            } else {
+                btnPrev.disabled = false;
+            }
+        }
+
+        // Navigate Months
+        function prevMonth() {
+            const today = new Date();
+            const currentYear = currentCalendarDate.getFullYear();
+            const currentMonth = currentCalendarDate.getMonth();
+            
+            // Don't navigate to the past
+            if (currentYear <= today.getFullYear() && currentMonth <= today.getMonth()) {
+                return;
+            }
+            
+            currentCalendarDate.setMonth(currentMonth - 1);
+            renderCalendar();
+        }
+
+        // Navigate Months
+        function nextMonth() {
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
+            renderCalendar();
+        }
+
+        // Toggle local state of unavailability and save immediately
+        function toggleDateUnavailability(dateStr) {
+            const isMarkingUnavailable = !currentUnavailabilities.includes(dateStr);
+            const parts = dateStr.split('-');
+            const formattedDate = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr;
+            
+            const overlay = document.getElementById('confirm-modal-overlay');
+            const card = document.getElementById('confirm-modal-card');
+            const iconWrapper = document.getElementById('confirm-modal-icon-wrapper');
+            const icon = document.getElementById('confirm-modal-icon');
+            const title = document.getElementById('confirm-modal-title');
+            const text = document.getElementById('confirm-modal-text');
+            const btnOk = document.getElementById('btn-confirm-ok');
+            const btnCancel = document.getElementById('btn-confirm-cancel');
+            
+            if (isMarkingUnavailable) {
+                // Setup for marking unavailability (Red Warning Theme)
+                card.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+                iconWrapper.style.color = 'var(--accent-red-glow)';
+                icon.className = 'fa-solid fa-triangle-exclamation';
+                title.textContent = 'Confirmar Indisponibilidade';
+                text.innerHTML = `Você deseja realmente marcar o dia <strong style="color: var(--text-pure);">${formattedDate}</strong> como indisponível?`;
+                
+                btnOk.style.background = 'linear-gradient(135deg, var(--accent-red) 0%, hsl(354, 70%, 30%) 100%)';
+                btnOk.style.boxShadow = 'var(--glow-red)';
+                
+                btnOk.onclick = async () => {
+                    currentUnavailabilities.push(dateStr);
+                    overlay.style.display = 'none';
+                    await saveUnavailabilities();
+                };
+            } else {
+                // Setup for removing unavailability (Green Info/Calendar Theme)
+                card.style.borderColor = 'rgba(46, 213, 115, 0.3)';
+                iconWrapper.style.color = 'var(--primary-green-glow)';
+                icon.className = 'fa-solid fa-calendar-check';
+                title.textContent = 'Confirmar Disponibilidade';
+                text.innerHTML = `Você deseja realmente remover a indisponibilidade do dia <strong style="color: var(--text-pure);">${formattedDate}</strong> e marcá-lo como disponível?`;
+                
+                btnOk.style.background = 'linear-gradient(135deg, var(--primary-green) 0%, hsl(142, 60%, 15%) 100%)';
+                btnOk.style.boxShadow = 'var(--glow-green)';
+                
+                btnOk.onclick = async () => {
+                    currentUnavailabilities = currentUnavailabilities.filter(d => d !== dateStr);
+                    overlay.style.display = 'none';
+                    await saveUnavailabilities();
+                };
+            }
+            
+            btnCancel.onclick = () => {
+                overlay.style.display = 'none';
+            };
+            
+            overlay.style.display = 'flex';
+        }
+
+        // Save unavailabilities to DB
+        async function saveUnavailabilities() {
+            try {
+                const response = await fetch(`/api/public/agenda/${magicToken}/unavailabilities`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ dates: currentUnavailabilities })
+                });
+                
+                if (response.ok) {
+                    originalUnavailabilities = [...currentUnavailabilities];
+                    renderCalendar();
+                    showToast('Disponibilidade salva com sucesso!', 'success');
+                } else {
+                    const errData = await response.json().catch(() => ({}));
+                    // Revert local changes on failure
+                    currentUnavailabilities = [...originalUnavailabilities];
+                    renderCalendar();
+                    showToast(errData.error || 'Erro ao salvar alterações.', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                // Revert local changes on failure
+                currentUnavailabilities = [...originalUnavailabilities];
+                renderCalendar();
+                showToast('Erro de conexão ao salvar.', 'error');
+            }
+        }
+
+        // RENDER UPCOMING SCALED EVENTS
+        function renderUpcomingEvents() {
+            const container = document.getElementById('events-list-container');
+            container.innerHTML = '';
+            
+            if (upcomingEvents.length === 0) {
+                container.innerHTML = `
+                    <div class="no-events">
+                        <i class="fa-solid fa-calendar-xmark"></i>
+                        <p>Você não está escalado em nenhum evento no momento.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            upcomingEvents.forEach(evt => {
+                const card = document.createElement('div');
+                card.className = 'event-card';
+                
+                // Check if freight applies: role is forneiro & hasFreight enabled
+                const isForneiro = evt.scaledRole === 'forneiro';
+                const hasFreight = evt.hasFreight === 1 && parseFloat(evt.freightValue) > 0;
+                
+                let freightBadgeHTML = '';
+                if (isForneiro && hasFreight) {
+                    const val = parseFloat(evt.freightValue).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+                    freightBadgeHTML = `
+                        <div class="event-badge badge-freight">
+                            <i class="fa-solid fa-truck"></i>
+                            + Frete: R$ ${val}
+                        </div>
+                    `;
+                }
+                
+                // Map link
+                const mapQuery = encodeURIComponent(evt.location);
+                const mapURL = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+                
+                // Role translation
+                let displayRole = evt.scaledRole;
+                if (evt.scaledRole === 'forneiro') displayRole = 'Forneiro';
+                else if (evt.scaledRole === 'garcom') displayRole = 'Garçom';
+                else if (evt.scaledRole === 'copeira') displayRole = 'Copeira';
+                else if (evt.scaledRole === 'motorista') displayRole = '🚗 Motorista';
+                else if (evt.scaledRole === 'both') displayRole = 'Forneiro / Garçom';
+                
+                card.innerHTML = `
+                    <div class="event-card-header">
+                        <div class="event-date">
+                            <i class="fa-regular fa-calendar"></i>
+                            <span>${formatDisplayDate(evt.dateStr)}</span>
+                        </div>
+                        <div class="event-time">
+                            <i class="fa-regular fa-clock" style="margin-right: 4px;"></i>Início do evento: ${evt.time}
+                        </div>
+                    </div>
+                    
+                    <h3 class="event-title">${evt.clientName}</h3>
+                    
+                    <div class="event-details">
+                        <div class="detail-item">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                            <span>${evt.location}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="event-badges">
+                        <div class="event-badge badge-role">${displayRole}</div>
+                        ${freightBadgeHTML}
+                        <a href="${mapURL}" target="_blank" class="btn-maps">
+                            <i class="fa-solid fa-location-arrow"></i>
+                            Como Chegar
+                        </a>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>

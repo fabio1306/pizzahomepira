@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assinatura de Contrato - Pizza Home</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍕</text></svg>">
+    
+    <!-- Google Fonts for premium aesthetics -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.469.0"></script>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        :root {
+            --bg-dark: #0a0d0d;
+            --bg-panel: rgba(14, 18, 18, 0.55);
+            --border-glass: rgba(255, 255, 255, 0.06);
+            --text-pure: #ffffff;
+            --text-secondary: #a4b0be;
+            --text-muted: #747d8c;
+            --primary-green: #2ed573;
+            --primary-green-glow: #2ecc71;
+            --secondary-yellow: #ffa502;
+            --secondary-yellow-glow: #eccc68;
+            --border-radius-md: 12px;
+            --border-radius-lg: 20px;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 20%, rgba(46, 213, 115, 0.06) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 80%, rgba(255, 165, 2, 0.06) 0%, transparent 40%),
+                        linear-gradient(135deg, #0a0d0d 0%, #101414 100%);
+            color: var(--text-pure);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 840px;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+
+        .glass-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--border-radius-lg);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-section {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-img-wrapper {
+            width: 46px;
+            height: 46px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--border-radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .logo-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .logo-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            margin: 0;
+            color: var(--text-pure);
+        }
+
+        .logo-text span {
+            color: var(--secondary-yellow);
+        }
+
+        .badge-status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-waiting {
+            background: rgba(255, 165, 2, 0.12);
+            color: var(--secondary-yellow-glow);
+            border: 1px solid rgba(255, 165, 2, 0.25);
+        }
+
+        .badge-success {
+            background: rgba(46, 213, 115, 0.12);
+            color: var(--primary-green-glow);
+            border: 1px solid rgba(46, 213, 115, 0.25);
+        }
+
+        .body-section {
+            padding: 32px;
+            max-height: 60vh;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+
+        /* Paper Contract Sheet style */
+        .contract-paper {
+            background: #ffffff;
+            color: #1e272e;
+            padding: 48px;
+            border-radius: 6px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 15px;
+            line-height: 1.6;
+            text-align: justify;
+            margin-bottom: 24px;
+        }
+
+        .contract-paper h2 {
+            text-align: center;
+            font-weight: bold;
+            font-size: 17px;
+            margin-top: 0;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+            color: #000000;
+        }
+
+        .contract-paper hr {
+            border: 0;
+            border-top: 1px dashed #7f8c8d;
+            margin: 24px 0;
+        }
+
+        .contract-paper p {
+            margin: 12px 0;
+            color: #2c3e50;
+        }
+
+        .contract-paper ul {
+            margin: 12px 0;
+            padding-left: 20px;
+        }
+
+        .contract-paper li {
+            margin: 6px 0;
+            color: #2c3e50;
+        }
+
+        .contract-paper strong {
+            color: #000000;
+        }
+
+        /* Draw signature fields card */
+        .signature-setup-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px dashed var(--secondary-yellow);
+            border-radius: var(--border-radius-md);
+            padding: 24px;
+            margin-top: 24px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px 8px;
+            }
+            .header-section {
+                padding: 16px;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 12px;
+            }
+            .body-section {
+                padding: 16px;
+                max-height: 55vh;
+            }
+            .contract-paper {
+                padding: 24px 14px;
+                font-size: 14px;
+                margin-bottom: 16px;
+            }
+            .signature-setup-card {
+                padding: 16px;
+                margin-top: 16px;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                margin-bottom: 12px;
+            }
+            .footer-section {
+                padding: 16px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .footer-section .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .logo-text {
+                font-size: 18px;
+            }
+            /* PIX layout adjustments for mobile */
+            #pix-payment-card > div {
+                flex-direction: column !important;
+                gap: 16px !important;
+                padding: 16px !important;
+            }
+            #pix-payment-card img {
+                width: 140px !important;
+                height: 140px !important;
+            }
+            .pix-receipt-upload-row {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                width: 100%;
+            }
+            .pix-receipt-upload-row > label,
+            .pix-receipt-upload-row > button {
+                width: 100% !important;
+                justify-content: center !important;
+                margin: 0 !important;
+            }
+            #pix-receipt-filename {
+                text-align: center;
+                display: block;
+                margin: 4px 0;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: 6px;
+            padding: 10px 14px;
+            color: var(--text-pure);
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--secondary-yellow);
+        }
+
+        .canvas-container {
+            background: #ffffff;
+            border: 2px solid var(--border-glass);
+            border-radius: var(--border-radius-md);
+            position: relative;
+            height: 180px;
+            overflow: hidden;
+            margin-top: 8px;
+            margin-bottom: 16px;
+        }
+
+        #sig-canvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+            display: block;
+        }
+
+        .btn-clear-sig {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.6);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 4px 8px;
+            font-size: 11px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-clear-sig:hover {
+            background: rgba(0,0,0,0.8);
+        }
+
+        .footer-section {
+            padding: 24px 32px;
+            border-top: 1px solid var(--border-glass);
+            background: rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--border-radius-md);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary-yellow) 0%, #ff7f50 100%);
+            color: #000;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 165, 2, 0.35);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-pure);
+            border: 1px solid var(--border-glass);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .success-screen {
+            text-align: center;
+            padding: 48px;
+            display: none;
+        }
+
+        .success-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(46, 213, 115, 0.15);
+            color: var(--primary-green-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px auto;
+        }
+
+        .error-message {
+            background: rgba(255,71,87,0.1);
+            border: 1px solid rgba(255,71,87,0.3);
+            color: #ff4757;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .container {
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .glass-card {
+                background: none !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .header-section,
+            .footer-section,
+            .success-screen,
+            .signature-setup-card,
+            .btn,
+            .btn-clear-sig {
+                display: none !important;
+            }
+            #contract-body-view {
+                display: block !important;
+                max-height: none !important;
+                overflow: visible !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .contract-paper {
+                box-shadow: none !important;
+                background: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                color: #000000 !important;
+            }
+        }
+
+        /* 🔔 CUSTOM MODAL STYLING */
+        .custom-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .custom-modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .custom-modal-content {
+            background: rgba(18, 18, 18, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 480px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.8);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        .custom-modal-overlay.active .custom-modal-content {
+            transform: scale(1);
+        }
+        .custom-modal-icon {
+            width: 64px;
+            height: 64px;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 50%;
+            color: #22c55e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px auto;
+        }
+        .custom-modal-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+        .custom-modal-text {
+            font-size: 14px;
+            color: #a1a1aa;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+        .custom-modal-btn {
+            background: #22c55e;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .custom-modal-btn:hover {
+            background: #16a34a;
+            transform: translateY(-2px);
+        }
+        .custom-modal-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="main-container">
+        <div class="glass-card">
+            <!-- Header -->
+            <div class="header-section">
+                <div class="logo-box">
+                    <div class="logo-img-wrapper">
+                        <img id="company-logo" src="img/logo.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                        <i data-lucide="pizza" style="display: none; color: var(--secondary-yellow);"></i>
+                    </div>
+                    <h1 class="logo-text" id="company-name-text">Pizza<span>Home</span></h1>
+                </div>
+                <div id="status-badge-container">
+                    <span class="badge-status badge-waiting" id="contract-badge"><i data-lucide="clock"></i> Aguardando Assinatura</span>
+                </div>
+            </div>
+
+            <!-- Body Area containing Contract -->
+            <div class="body-section" id="contract-body-view">
+                <div class="error-message" id="error-alert"></div>
+                
+                <div class="contract-paper" id="contract-text">
+                    Carregando contrato...
+                </div>
+
+                <!-- PIX Payment Card -->
+                <div class="signature-setup-card" id="pix-payment-card" style="display: none; border: 1px solid rgba(56, 189, 248, 0.3); background: rgba(56, 189, 248, 0.03); margin-bottom: 24px;">
+                    <h4 style="color: #38bdf8; font-size: 15px; font-weight: 700; margin-top: 0; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="qr-code"></i> Reserva de Data — Pagamento do Sinal (20%) via PIX
+                    </h4>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5;">
+                        Para prosseguir com a assinatura digital do contrato e garantir a reserva da data, é necessário realizar o pagamento do sinal de 20%.
+                    </p>
+                    
+                    <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.2); padding: 20px; border-radius: var(--border-radius-md); border: 1px solid var(--border-glass);">
+                        <div style="width: 160px; height: 160px; background: #fff; border-radius: 8px; padding: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+                            <!-- QR Code Base64 Image -->
+                            <img id="pix-qrcode-img" src="" style="width: 100%; height: 100%; object-fit: contain;">
+                        </div>
+                        <div style="flex-grow: 1; min-width: 200px; display: flex; flex-direction: column; gap: 12px;">
+                            <div>
+                                <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); display: block;">Valor do Sinal</span>
+                                <strong style="font-size: 20px; color: var(--primary-green-glow);" id="pix-sinal-amount-val">R$ 0,00</strong>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 6px;">
+                                <label class="form-label" style="margin: 0; font-size: 12px;">Código PIX Copia e Cola:</label>
+                                <div style="display: flex; gap: 8px;">
+                                    <input type="text" id="pix-copiacola-input" class="form-control" readonly style="font-family: monospace; font-size: 11px; height: 36px; background: rgba(255,255,255,0.05); cursor: pointer;" onclick="this.select(); document.execCommand('copy'); showCustomAlertModal('Código Copiado', 'Código Copia e Cola copiado para a área de transferência!', 'check-circle', '', null)">
+                                    <button type="button" class="btn btn-secondary" onclick="copyPixCode()" style="height: 36px; padding: 0 12px; display: flex; align-items: center; justify-content: center;"><i data-lucide="copy" style="width: 16px; height: 16px;"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Receipt Upload Area -->
+                    <div style="margin-top: 20px; border-top: 1px solid var(--border-glass); padding-top: 20px;">
+                        <h5 style="color: var(--text-pure); font-size: 13px; font-weight: 600; margin-top: 0; margin-bottom: 8px;">Enviar Comprovante de Pagamento</h5>
+                        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">Caso tenha efetuado o pagamento e o sinal ainda conste como pendente, envie o comprovante para liberação manual pelo administrador.</p>
+                        <div class="pix-receipt-upload-row">
+                            <label id="pix-receipt-file-label" class="btn btn-secondary" style="cursor: pointer; display: inline-flex; align-items: center; gap: 8px; margin: 0; height: 38px;">
+                                <i data-lucide="upload-cloud" style="width: 16px; height: 16px;"></i> Escolher Comprovante
+                                <input type="file" id="pix-receipt-file" accept="image/*,application/pdf" style="display: none;" onchange="handleReceiptUpload(this)">
+                            </label>
+                            <span id="pix-receipt-filename" style="font-size: 12px; color: var(--text-muted); font-style: italic;">Nenhum arquivo selecionado</span>
+                            <span id="pix-upload-spinner" style="display: none; align-items: center; gap: 6px; font-size: 12px; color: var(--secondary-yellow-glow);"><i class="fa-solid fa-spinner fa-spin"></i> Enviando comprovante, por favor aguarde...</span>
+                            <button type="button" id="btn-submit-receipt" class="btn btn-primary" onclick="submitReceipt()" disabled style="height: 38px;"><i data-lucide="send" style="width: 16px; height: 16px;"></i> Enviar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Signature Pad card -->
+                <div class="signature-setup-card" id="sig-card">
+                    <h4 style="color: var(--secondary-yellow); font-size: 14px; font-weight: 700; margin-top: 0; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="pencil"></i> Assinatura Digital do Cliente
+                    </h4>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="client-sign-name">Nome Completo do Contratante *</label>
+                            <input type="text" id="client-sign-name" class="form-control" placeholder="Seu nome completo" required readonly style="background: rgba(255, 255, 255, 0.05); color: var(--text-muted); cursor: not-allowed; pointer-events: none;">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="client-sign-cpf">CPF do Contratante *</label>
+                            <input type="text" id="client-sign-cpf" inputmode="numeric" class="form-control" placeholder="Ex: 000.000.000-00" maxlength="14" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Desenhe sua assinatura no quadro abaixo *</label>
+                        <div class="canvas-container">
+                            <canvas id="sig-canvas"></canvas>
+                            <button type="button" class="btn-clear-sig" onclick="clearSigCanvas()">Limpar Quadro</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Success screen -->
+            <div class="success-screen" id="success-view">
+                <div class="success-icon">
+                    <i data-lucide="check" style="width: 36px; height: 36px;"></i>
+                </div>
+                <h2 style="font-family:'Outfit', sans-serif; font-size: 24px; font-weight: 800; color: var(--text-pure); margin-bottom: 8px;">Contrato Assinado Digitalmente!</h2>
+                <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 32px; max-width: 480px; margin-left: auto; margin-right: auto;">
+                    A assinatura foi registrada com sucesso no sistema da <strong id="success-company-name">Pizza Home</strong>. Seu evento já está na lista de aguardando sinal/entrada para posterior confirmação.
+                </p>
+                <div style="display: flex; gap: 12px; justify-content: center;">
+                    <button class="btn btn-secondary" onclick="window.print()"><i data-lucide="printer"></i> Imprimir Contrato</button>
+                    <button class="btn btn-primary" onclick="closePage(this)"><i data-lucide="x"></i> Fechar Página</button>
+                </div>
+            </div>
+
+            <!-- Footer Buttons -->
+            <div class="footer-section" id="contract-footer">
+                <button class="btn btn-secondary" onclick="printContract()"><i data-lucide="printer"></i> Imprimir</button>
+                <button class="btn btn-primary" id="btn-submit-signature" onclick="saveSignature()"><i data-lucide="check-square"></i> Confirmar e Assinar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let eventId = null;
+        let eventData = null;
+        let companyConfigs = {
+            company_name: 'DOM PIZZA',
+            company_cnpj: '12.345.678/0001-90',
+            company_address: 'Rua das Pizzas, 100 - Centro, Piracicaba/SP',
+            company_logo: 'img/logo.png'
+        };
+
+        // Signature Canvas Logic
+        const canvas = document.getElementById('sig-canvas');
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+
+        function resizeCanvas() {
+            const rect = canvas.parentNode.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = 180; // Keep fixed height matching container
+            
+            // Set canvas stroke properties
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Get Event ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        eventId = urlParams.get('id');
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+            
+            // Fetch company settings first
+            try {
+                const settingsRes = await fetch('/api/settings');
+                if (settingsRes.ok) {
+                    const settings = await settingsRes.json();
+                    if (settings.company_name) companyConfigs.company_name = settings.company_name;
+                    if (settings.company_cnpj) companyConfigs.company_cnpj = settings.company_cnpj;
+                    if (settings.company_address) companyConfigs.company_address = settings.company_address;
+                    if (settings.company_logo) companyConfigs.company_logo = settings.company_logo;
+                }
+            } catch (e) {
+                console.error("Erro ao carregar configurações de empresa:", e);
+            }
+
+            // Update header brand
+            document.getElementById('company-name-text').innerHTML = companyConfigs.company_name.replace(" ", "<span>") + (companyConfigs.company_name.includes(" ") ? "</span>" : "");
+            const logoImg = document.getElementById('company-logo');
+            logoImg.src = companyConfigs.company_logo;
+            
+            // Fetch Event Data
+            if (!eventId) {
+                showError('ID do evento inválido ou não fornecido.');
+                return;
+            }
+
+            try {
+                const eventsRes = await fetch('/api/events');
+                if (eventsRes.ok) {
+                    const events = await eventsRes.json();
+                    eventData = events.find(e => e.id === eventId);
+                }
+            } catch (e) {
+                console.error(e);
+            }
+
+            if (!eventData) {
+                showError('Evento não localizado no banco de dados da Pizza Home.');
+                return;
+            }
+
+            // Fill contract form and resize canvas
+            fillContractTemplate();
+            resizeCanvas();
+            setupCanvasDrawing();
+
+            // Format CPF input
+            const cpfInput = document.getElementById('client-sign-cpf');
+            if (cpfInput) {
+                cpfInput.addEventListener('input', (e) => {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length > 11) value = value.slice(0, 11);
+                    value = value.replace(/(\d{3})(\d)/, '$1.$2')
+                                 .replace(/(\d{3})(\d)/, '$1.$2')
+                                 .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                    e.target.value = value;
+                });
+            }
+
+            // Check if already signed
+            if (eventData.contractSigned) {
+                showAlreadySignedState();
+                return;
+            }
+
+            // Check PIX payment status
+            await checkAndRenderPixStatus();
+        });
+
+        function setupCanvasDrawing() {
+            // Mouse Events
+            canvas.addEventListener('mousedown', (e) => {
+                drawing = true;
+                const pos = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(pos.x, pos.y);
+            });
+            canvas.addEventListener('mousemove', (e) => {
+                if (!drawing) return;
+                const pos = getPos(e);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+            });
+            canvas.addEventListener('mouseup', () => drawing = false);
+            canvas.addEventListener('mouseleave', () => drawing = false);
+
+            // Touch Events (for mobile tablets and phones)
+            canvas.addEventListener('touchstart', (e) => {
+                drawing = true;
+                const pos = getTouchPos(e);
+                ctx.beginPath();
+                ctx.moveTo(pos.x, pos.y);
+                e.preventDefault();
+            }, { passive: false });
+            canvas.addEventListener('touchmove', (e) => {
+                if (!drawing) return;
+                const pos = getTouchPos(e);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+                e.preventDefault();
+            }, { passive: false });
+            canvas.addEventListener('touchend', (e) => {
+                drawing = false;
+                e.preventDefault();
+            }, { passive: false });
+        }
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function getTouchPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.touches[0].clientX - rect.left,
+                y: e.touches[0].clientY - rect.top
+            };
+        }
+
+        function clearSigCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function showError(msg) {
+            const alert = document.getElementById('error-alert');
+            alert.textContent = msg;
+            document.getElementById('contract-footer').style.display = 'none';
+        }
+
+        function fillContractTemplate() {
+            const dateObj = new Date(eventData.date + 'T00:00:00');
+            const formattedDate = dateObj.toLocaleDateString('pt-BR');
+            const weekdayStr = dateObj.toLocaleDateString('pt-BR', { weekday: 'long' });
+            
+            // Calculate end time
+            let endTimeStr = '';
+            try {
+                const parts = eventData.time.split(':');
+                let hours = parseInt(parts[0]);
+                let minutes = parseInt(parts[1]);
+                let totalDuration = (parseInt(eventData.contractDuration) || parseInt(eventData.duration) || 4);
+                hours = (hours + totalDuration) % 24;
+                endTimeStr = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+            } catch (err) {
+                endTimeStr = '___:___';
+            }
+
+            const adultsCount = eventData.contractAdults || eventData.guests || 0;
+            const childrenCount = eventData.contractChildren || 0;
+            const payMethod = eventData.contractPaymentMethod || 'Pix';
+            const durationHrs = eventData.contractDuration || eventData.duration || 4;
+            const totalVal = parseFloat(eventData.price) || 0;
+            
+            const courtesyVal = eventData.courtesy === 1;
+            const discountVal = parseFloat(eventData.discount || 0);
+            const finalVal = totalVal - discountVal;
+
+            let signVal = 0;
+            if (!courtesyVal) {
+                signVal = eventData.paidAmount > 0 ? parseFloat(eventData.paidAmount) : (finalVal * 0.20);
+                if (signVal < 0) signVal = 0;
+            }
+
+            const streetAddress = eventData.location || '';
+
+            // Set signer name
+            document.getElementById('client-sign-name').value = eventData.clientName;
+
+            const htmlContent = `
+                <h2>CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE RODÍZIO DE PIZZA EM DOMICÍLIO</h2>
+                
+                <p><strong>CONTRATADA:</strong> ${companyConfigs.company_name}, inscrita no CNPJ nº ${companyConfigs.company_cnpj}, com sede à ${companyConfigs.company_address}.</p>
+                <p><strong>CONTRATANTE:</strong> ${eventData.clientName}</p>
+                <p><strong>CPF:</strong> ${eventData.contractSignatureCPF || '<span style="border-bottom: 1px solid #7f8c8d; display: inline-block; width: 100%; max-width: 220px; height: 18px; vertical-align: bottom;"></span>'}</p>
+                <p><strong>Telefone:</strong> ${eventData.clientPhone || '<span style="border-bottom: 1px solid #7f8c8d; display: inline-block; width: 100%; max-width: 220px; height: 18px; vertical-align: bottom;"></span>'}</p>
+                <p><strong>Endereço do Evento:</strong> ${streetAddress}</p>
+                
+                <hr>
+                
+                <p><strong>Data do Evento:</strong> ${formattedDate} (${weekdayStr})</p>
+                <p><strong>Horário de Início:</strong> ${eventData.time}h</p>
+                <p><strong>Horário de Término:</strong> ${endTimeStr}h</p>
+                
+                <h3>CLÁUSULA 1 – DO OBJETO</h3>
+                <p>O presente contrato tem como objeto a prestação de serviço de rodízio de pizzas em domicílio pela <strong>CONTRATADA</strong>, conforme condições estabelecidas neste documento.</p>
+                
+                <h3>CLÁUSULA 2 – DOS SERVIÇOS INCLUSOS</h3>
+                <p>A <strong>CONTRATADA</strong> fornecerá:</p>
+                <ul>
+                    <li>Equipe para preparo e serviço das pizzas;</li>
+                    <li>Pizzas salgadas e doces servidas durante o período contratado;</li>
+                    <li>Equipamentos necessários para preparo e forneamento das pizzas;</li>
+                    <li>Guardanapos de papel para os convidados.</li>
+                </ul>
+                <p>Não estão inclusos pratos, talheres, copos, mesas, cadeiras ou qualquer outro item não descrito neste contrato.</p>
+                
+                <h3>CLÁUSULA 3 – DA QUANTIDADE DE CONVIDADOS</h3>
+                <p>Quantidade de adultos: <strong>${adultsCount}</strong></p>
+                <p>Quantidade de crianças de 7 a 10 anos: <strong>${childrenCount}</strong></p>
+                <p>Crianças de até 6 anos não pagam.</p>
+                <p>Crianças de 7 a 10 anos pagam 50% do valor vigente por adulto.</p>
+                <p>Caso compareçam convidados além da quantidade contratada, será cobrado o valor correspondente por pessoa adicional.</p>
+                
+                <h3>CLÁUSULA 4 – DOS VALORES</h3>
+                ${courtesyVal ? `
+                <p>O presente evento é realizado em caráter de <strong>Cortesia</strong> (sem custo cobrado ao CONTRATANTE).</p>
+                ` : `
+                <p>O valor total de tabela do evento será de <strong>R$ ${totalVal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>.</p>
+                ${discountVal > 0 ? `
+                <p>Desconto concedido: <strong>R$ ${discountVal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>.</p>
+                <p>Valor final do contrato: <strong>R$ ${finalVal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>.</p>
+                ` : ''}
+                <p>Forma de pagamento pactuada: <strong>${payMethod}</strong></p>
+                ${signVal > 0 ? `
+                <p>Para reserva da data, o <strong>CONTRATANTE</strong> deverá efetuar um sinal de <strong>R$ ${signVal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>.</p>
+                <p>O saldo restante deverá ser quitado até o início do evento.</p>
+                ` : '<p>Este evento não requer pagamento de sinal para reserva.</p>'}
+                `}
+                
+                <h3>CLÁUSULA 5 – DA DURAÇÃO DO EVENTO</h3>
+                <p>O serviço será realizado pelo período de: <strong>${durationHrs} horas</strong>.</p>
+                <p>O horário contratado será rigorosamente respeitado.</p>
+                
+                <h3>CLÁUSULA 6 – DAS OBRIGAÇÕES DO CONTRATANTE</h3>
+                <p>O <strong>CONTRATANTE</strong> deverá disponibilizar:</p>
+                <ul>
+                    <li>Espaço adequado para instalação dos equipamentos;</li>
+                    <li>Ponto de energia elétrica, quando necessário;</li>
+                    <li>Local seguro e coberto para realização do serviço;</li>
+                    <li>Acesso ao imóvel na data e horário agendados.</li>
+                </ul>
+                
+                <h3>CLÁUSULA 7 – DO CANCELAMENTO</h3>
+                <p>Em caso de cancelamento pelo <strong>CONTRATANTE</strong>:</p>
+                <ul>
+                    <li>Até 15 dias antes do evento: devolução de 100% do sinal.</li>
+                    <li>Entre 7 e 14 dias antes: devolução de 50% do sinal.</li>
+                    <li>Menos de 7 dias antes: não haverá devolução do sinal.</li>
+                </ul>
+                <p>Em caso de impossibilidade de realização do evento por motivos de força maior, as partes poderão reagendar a data mediante disponibilidade.</p>
+                
+                <h3>CLÁUSULA 8 – DAS SOBRAS</h3>
+                <p>Todas as pizzas que permanecerem ao final do evento serão entregues ao <strong>CONTRATANTE</strong> sem custo adicional.</p>
+                
+                <h3>CLÁUSULA 9 – DISPOSIÇÕES GERAIS</h3>
+                <p>A <strong>CONTRATADA</strong> compromete-se a prestar o serviço com qualidade, higiene e pontualidade.</p>
+                <p>Qualquer alteração de data, horário, endereço ou quantidade de convidados deverá ser comunicada com antecedência mínima de 7 dias.</p>
+                <p>E por estarem de acordo, as partes assinam o presente contrato.</p>
+                
+                <p style="margin-top: 40px;">Cidade do Evento: <strong>${eventData.location.split(' - ')[2]?.split('/')[0] || 'Piracicaba'}</strong>, em ${new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}</p>
+                
+                <hr>
+                
+                <div style="display: flex; justify-content: space-between; margin-top: 30px; flex-wrap: wrap; gap: 20px; width: 100%;">
+                    <div style="width: 100%; max-width: 280px; text-align: center; margin-bottom: 15px;">
+                        <div id="printed-signature-container" style="height: 60px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 5px;">
+                            ${eventData.contractSigned ? `<img src="${eventData.contractSignature}" style="max-height: 50px; max-width: 100%;">` : '<span style="border-bottom: 1px solid #7f8c8d; display: inline-block; width: 180px; height: 18px; vertical-align: bottom;"></span>'}
+                        </div>
+                        <strong>CONTRATANTE</strong><br>
+                        Nome: ${eventData.contractSignatureName || eventData.clientName}<br>
+                        CPF: ${eventData.contractSignatureCPF || '<span style="border-bottom: 1px solid #7f8c8d; display: inline-block; width: 120px; height: 15px; vertical-align: bottom;"></span>'}
+                    </div>
+                    
+                    <div style="width: 100%; max-width: 280px; text-align: center;">
+                        <div style="height: 60px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 5px; font-family:\'Outfit\'; font-weight:800; font-size:16px;">
+                            ${companyConfigs.company_name}
+                        </div>
+                        <strong>CONTRATADA</strong><br>
+                        DOM PIZZA / Pizza Home
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contract-text').innerHTML = htmlContent;
+        }
+
+        function printContract() {
+            window.print();
+        }
+
+        function isCanvasBlank() {
+            const blank = document.createElement('canvas');
+            blank.width = canvas.width;
+            blank.height = canvas.height;
+            return canvas.toDataURL() === blank.toDataURL();
+        }
+
+        async function saveSignature() {
+            const signName = document.getElementById('client-sign-name').value.trim();
+            const signCPF = document.getElementById('client-sign-cpf').value.trim();
+            
+            if (!signName || !signCPF) {
+                showCustomAlertModal('Campos Obrigatórios', 'Por favor, preencha o Nome e o CPF do signatário.', 'alert-circle');
+                return;
+            }
+
+            if (isCanvasBlank()) {
+                showCustomAlertModal('Quadro em Branco', 'Por favor, desenhe sua assinatura no quadro correspondente.', 'alert-circle');
+                return;
+            }
+
+            const signData = canvas.toDataURL('image/png');
+            
+            const btn = document.getElementById('btn-submit-signature');
+            btn.disabled = true;
+            btn.textContent = 'Enviando...';
+
+            try {
+                const response = await fetch(`/api/events/${eventId}/sign`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        signatureName: signName,
+                        signatureCPF: signCPF,
+                        signatureData: signData
+                    })
+                });
+
+                if (response.ok) {
+                    // Update views
+                    eventData.contractSigned = true;
+                    eventData.contractSignature = signData;
+                    eventData.contractSignatureName = signName;
+                    eventData.contractSignatureCPF = signCPF;
+                    
+                    fillContractTemplate();
+                    
+                    document.getElementById('contract-body-view').style.display = 'none';
+                    document.getElementById('contract-footer').style.display = 'none';
+                    document.getElementById('success-company-name').textContent = companyConfigs.company_name;
+                    document.getElementById('success-view').style.display = 'block';
+                    
+                    const badgeContainer = document.getElementById('status-badge-container');
+                    badgeContainer.innerHTML = `<span class="badge-status badge-success"><i data-lucide="check-circle-2"></i> Assinado Digitalmente</span>`;
+                    lucide.createIcons();
+                } else {
+                    const data = await response.json();
+                    showCustomAlertModal('Erro ao Assinar', 'Erro ao registrar assinatura: ' + data.error, 'alert-circle');
+                    btn.disabled = false;
+                    btn.textContent = 'Confirmar e Assinar';
+                }
+            } catch (err) {
+                console.error("Signature Error:", err);
+                showCustomAlertModal('Erro de Conexão', 'Não foi possível se conectar ao servidor. Verifique sua conexão e tente novamente.', 'alert-circle');
+                btn.disabled = false;
+                btn.textContent = 'Confirmar e Assinar';
+            }
+        }
+
+        function showAlreadySignedState() {
+            document.getElementById('sig-card').style.display = 'none';
+            document.getElementById('btn-submit-signature').style.display = 'none';
+            
+            const badgeContainer = document.getElementById('status-badge-container');
+            badgeContainer.innerHTML = `<span class="badge-status badge-success"><i data-lucide="check-circle-2"></i> Assinado Digitalmente</span>`;
+            lucide.createIcons();
+        }
+
+        let pixPollInterval = null;
+        function handlePixBlock(pixData) {
+            const pixCard = document.getElementById('pix-payment-card');
+            const sigCard = document.getElementById('sig-card');
+            const submitBtn = document.getElementById('btn-submit-signature');
+
+            if (!pixData || pixData.status === 'not_applicable' || pixData.status === 'approved') {
+                if (pixCard) pixCard.style.display = 'none';
+                if (sigCard) sigCard.style.display = 'block';
+                if (submitBtn) submitBtn.style.display = 'inline-flex';
+                
+                if (pixData && pixData.status === 'approved') {
+                    const badgeContainer = document.getElementById('status-badge-container');
+                    badgeContainer.innerHTML = `<span class="badge-status badge-success" style="background: rgba(34, 197, 94, 0.15); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.3);"><i data-lucide="check-circle-2"></i> Sinal Confirmado / Assinatura Liberada</span>`;
+                    lucide.createIcons();
+                }
+                return;
+            }
+
+            // PIX is pending
+            if (pixCard) pixCard.style.display = 'block';
+            if (sigCard) sigCard.style.display = 'none';
+            if (submitBtn) submitBtn.style.display = 'none';
+
+            // Populate PIX card fields
+            document.getElementById('pix-qrcode-img').src = pixData.qrCodeBase64 || '';
+            document.getElementById('pix-copiacola-input').value = pixData.copiaCola || '';
+            document.getElementById('pix-sinal-amount-val').textContent = 'R$ ' + parseFloat(pixData.sinalAmount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const badgeContainer = document.getElementById('status-badge-container');
+            
+            if (pixData.receiptPath) {
+                badgeContainer.innerHTML = `<span class="badge-status badge-waiting" style="background: rgba(234, 179, 8, 0.15); color: #eab308; border: 1px solid rgba(234, 179, 8, 0.3);"><i data-lucide="clock"></i> Comprovante Anexado</span>`;
+                // Add friendly message inside PIX card
+                const msgBox = document.createElement('div');
+                msgBox.id = 'pix-receipt-sent-msg';
+                msgBox.style.marginTop = '16px';
+                msgBox.style.padding = '12px';
+                msgBox.style.borderRadius = '6px';
+                msgBox.style.background = 'rgba(234, 179, 8, 0.1)';
+                msgBox.style.border = '1px solid rgba(234, 179, 8, 0.2)';
+                msgBox.style.color = '#eab308';
+                msgBox.style.fontSize = '12px';
+                msgBox.innerHTML = `<strong>Aviso:</strong> Você já enviou o seu comprovante. A assinatura será liberada automaticamente assim que o administrador confirmar o pagamento.`;
+                
+                const existingMsg = document.getElementById('pix-receipt-sent-msg');
+                if (existingMsg) existingMsg.remove();
+                pixCard.appendChild(msgBox);
+            } else {
+                badgeContainer.innerHTML = `<span class="badge-status badge-waiting" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);"><i data-lucide="clock"></i> Sinal Pendente (PIX)</span>`;
+            }
+            lucide.createIcons();
+
+            // Start polling status check
+            startPixPolling();
+        }
+
+        async function checkAndRenderPixStatus() {
+            try {
+                const pixRes = await fetch(`/api/events/${eventId}/pix-status`);
+                if (pixRes.ok) {
+                    const pixData = await pixRes.json();
+                    handlePixBlock(pixData);
+                }
+            } catch (e) {
+                console.error("Erro ao carregar status do PIX:", e);
+            }
+        }
+
+        function startPixPolling() {
+            if (pixPollInterval) return;
+            pixPollInterval = setInterval(async () => {
+                try {
+                    const res = await fetch(`/api/events/${eventId}/pix-status`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.status === 'approved') {
+                            clearInterval(pixPollInterval);
+                            pixPollInterval = null;
+                            showCustomAlertModal('Sinal Confirmado', 'Pagamento do sinal confirmado! A assinatura do contrato foi liberada.', 'check-circle', '', () => checkAndRenderPixStatus());
+                        }
+                    }
+                } catch (e) {
+                    console.error("Erro no polling do PIX:", e);
+                }
+            }, 5000);
+        }
+
+        let selectedReceiptBase64 = null;
+        let selectedReceiptName = null;
+
+        function handleReceiptUpload(fileInput) {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            selectedReceiptName = file.name;
+            document.getElementById('pix-receipt-filename').textContent = file.name;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                selectedReceiptBase64 = e.target.result;
+                document.getElementById('btn-submit-receipt').disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function submitReceipt() {
+            if (!selectedReceiptBase64 || !selectedReceiptName) return;
+
+            const btn = document.getElementById('btn-submit-receipt');
+            const fileLabel = document.getElementById('pix-receipt-file-label');
+            const spinner = document.getElementById('pix-upload-spinner');
+            const filenameSpan = document.getElementById('pix-receipt-filename');
+
+            btn.disabled = true;
+            btn.textContent = 'Enviando...';
+            if (fileLabel) {
+                fileLabel.style.pointerEvents = 'none';
+                fileLabel.style.opacity = '0.5';
+            }
+            if (spinner) {
+                spinner.style.display = 'inline-flex';
+            }
+            if (filenameSpan) {
+                filenameSpan.style.display = 'none';
+            }
+
+            try {
+                const res = await fetch(`/api/events/${eventId}/upload-receipt`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        receiptData: selectedReceiptBase64,
+                        fileName: selectedReceiptName
+                    })
+                });
+
+                if (res.ok) {
+                    showCustomAlertModal('Comprovante Enviado', 'Comprovante enviado com sucesso! Aguarde a confirmação pelo administrador.', 'clock', '', () => checkAndRenderPixStatus());
+                } else {
+                    const err = await res.json();
+                    showCustomAlertModal('Erro no Envio', 'Erro ao enviar comprovante: ' + err.error, 'alert-circle');
+                    resetUploadUI();
+                }
+            } catch (e) {
+                showCustomAlertModal('Erro de Rede', 'Erro de rede ao enviar comprovante. Tente novamente.', 'alert-circle');
+                resetUploadUI();
+            }
+
+            function resetUploadUI() {
+                btn.disabled = false;
+                btn.textContent = 'Enviar';
+                if (fileLabel) {
+                    fileLabel.style.pointerEvents = 'all';
+                    fileLabel.style.opacity = '1';
+                }
+                if (spinner) {
+                    spinner.style.display = 'none';
+                }
+                if (filenameSpan) {
+                    filenameSpan.style.display = 'inline';
+                }
+            }
+        }
+
+        function copyPixCode() {
+            const input = document.getElementById('pix-copiacola-input');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(input.value);
+            showCustomAlertModal('Código Copiado', 'Código Copia e Cola copiado para a área de transferência!', 'check-circle', '', null);
+        }
+
+        let onCustomModalCloseCallback = null;
+
+        function showCustomAlertModal(title, message, iconName = 'check-circle', iconColorClass = '', onCloseCallback = null) {
+            document.getElementById('custom-modal-title').textContent = title;
+            document.getElementById('custom-modal-text').textContent = message;
+            
+            const iconContainer = document.querySelector('.custom-modal-icon');
+            if (iconContainer) {
+                iconContainer.innerHTML = `<i data-lucide="${iconName}" style="width: 32px; height: 32px;"></i>`;
+                
+                if (iconName === 'alert-circle') {
+                    iconContainer.style.background = 'rgba(239, 68, 68, 0.15)';
+                    iconContainer.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+                    iconContainer.style.color = '#ef4444';
+                    document.querySelector('.custom-modal-btn').style.background = '#ef4444';
+                    document.querySelector('.custom-modal-btn').style.color = '#fff';
+                } else if (iconName === 'clock') {
+                    iconContainer.style.background = 'rgba(234, 179, 8, 0.15)';
+                    iconContainer.style.borderColor = 'rgba(234, 179, 8, 0.3)';
+                    iconContainer.style.color = '#eab308';
+                    document.querySelector('.custom-modal-btn').style.background = '#eab308';
+                    document.querySelector('.custom-modal-btn').style.color = '#000';
+                } else {
+                    iconContainer.style.background = 'rgba(34, 197, 94, 0.15)';
+                    iconContainer.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+                    iconContainer.style.color = '#22c55e';
+                    document.querySelector('.custom-modal-btn').style.background = '#22c55e';
+                    document.querySelector('.custom-modal-btn').style.color = '#fff';
+                }
+            }
+            
+            onCustomModalCloseCallback = onCloseCallback;
+            const modal = document.getElementById('custom-alert-modal');
+            modal.classList.add('active');
+            lucide.createIcons();
+        }
+
+        function closeCustomAlertModal() {
+            const modal = document.getElementById('custom-alert-modal');
+            modal.classList.remove('active');
+            if (onCustomModalCloseCallback) {
+                onCustomModalCloseCallback();
+                onCustomModalCloseCallback = null;
+            }
+        }
+
+        function closePage(btn) {
+            window.close();
+            // If the window is still open after 200ms, show fallback guidance for desktop
+            setTimeout(() => {
+                if (btn) {
+                    btn.innerHTML = `<i data-lucide="check-circle" style="width: 14px; height: 14px; color:var(--primary-green-glow)"></i> Pronto para Fechar`;
+                    btn.style.background = 'rgba(255, 255, 255, 0.05)';
+                    btn.style.border = '1px solid var(--border-glass)';
+                    btn.style.color = 'var(--text-secondary)';
+                    btn.style.cursor = 'default';
+                    btn.disabled = true;
+                    lucide.createIcons();
+                    
+                    let guideMsg = document.getElementById('close-guide-msg');
+                    if (!guideMsg) {
+                        guideMsg = document.createElement('div');
+                        guideMsg.id = 'close-guide-msg';
+                        guideMsg.style.fontSize = '12px';
+                        guideMsg.style.color = 'var(--secondary-yellow)';
+                        guideMsg.style.marginTop = '16px';
+                        guideMsg.style.textAlign = 'center';
+                        guideMsg.innerHTML = `O navegador bloqueou o fechamento automático. <strong>Você já pode fechar esta aba manualmente de forma segura!</strong>`;
+                        btn.parentNode.parentNode.appendChild(guideMsg);
+                    }
+                }
+            }, 200);
+        }
+    </script>
+
+    <!-- 🔔 Custom Modal Dialog -->
+    <div class="custom-modal-overlay" id="custom-alert-modal">
+        <div class="custom-modal-content">
+            <div class="custom-modal-icon">
+                <i data-lucide="check-circle" style="width: 32px; height: 32px;"></i>
+            </div>
+            <h3 class="custom-modal-title" id="custom-modal-title">Sucesso!</h3>
+            <p class="custom-modal-text" id="custom-modal-text">Mensagem de alerta...</p>
+            <button class="custom-modal-btn" onclick="closeCustomAlertModal()"><i data-lucide="check"></i> OK, Entendido</button>
+        </div>
+    </div>
+</body>
+</html>
