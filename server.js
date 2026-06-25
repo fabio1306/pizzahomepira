@@ -9,7 +9,7 @@ const PixService = require('./pixService');
 
 const app = express();
 const PORT = process.env.PORT || 3009;
-const SYSTEM_VERSION = '1.0.25';
+const SYSTEM_VERSION = '1.0.26';
 
 
 // Enable CORS and body parsers
@@ -2857,26 +2857,28 @@ app.post('/api/public/agenda/:token/unavailabilities', async (req, res) => {
         const existingDates = unavailRows.map(u => u.dateStr);
 
         // 2. Validate and enforce lock date values
-        let datesToSave = [];
-        if (lockEnabled === 'true') {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            
-            const isLocked = (dateStr) => {
-                const target = new Date(dateStr + 'T00:00:00');
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        const isLocked = (dateStr) => {
+            const target = new Date(dateStr + 'T00:00:00');
+            // Today and past dates are always locked
+            if (target <= today) {
+                return true;
+            }
+            if (lockEnabled === 'true') {
                 const diffTime = target - today;
-                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                return diffDays < lockDays;
-            };
-            
-            // Keep original state for locked dates
-            const lockedExisting = existingDates.filter(d => isLocked(d));
-            const unlockedNew = (dates || []).filter(d => !isLocked(d));
-            
-            datesToSave = [...new Set([...lockedExisting, ...unlockedNew])];
-        } else {
-            datesToSave = dates || [];
-        }
+                const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+                return diffDays <= lockDays;
+            }
+            return false;
+        };
+        
+        // Keep original state for locked dates
+        const lockedExisting = existingDates.filter(d => isLocked(d));
+        const unlockedNew = (dates || []).filter(d => !isLocked(d));
+        
+        let datesToSave = [...new Set([...lockedExisting, ...unlockedNew])];
 
         // Compare datesToSave vs existingDates to find status changes
         const newlyBlocked = datesToSave.filter(d => !existingDates.includes(d));

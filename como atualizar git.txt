@@ -1,0 +1,72 @@
+================================================================================
+GUIA RÁPIDO: FLUXO DE ATUALIZAÇÃO DO SISTEMA PIZZA HOME (GIT & DOCKER)
+================================================================================
+
+Este guia resume os passos para você trabalhar em computadores diferentes (ex: casa e trabalho) e enviar as atualizações diretamente para a VPS (servidor online).
+
+--------------------------------------------------------------------------------
+1. PRIMEIRA VEZ EM UM NOVO COMPUTADOR (Baixar o projeto do GitHub)
+--------------------------------------------------------------------------------
+Se você acabou de instalar o Git em um novo computador (ex: computador de casa), 
+abra o terminal (PowerShell ou Git Bash) em uma pasta vazia e rode:
+
+  git clone https://github.com/fabio1306/pizzahomepira.git
+
+Isso baixará todos os arquivos do projeto para a sua máquina.
+
+--------------------------------------------------------------------------------
+2. CICLO DE ATUALIZAÇÃO LOCAL (Fazer alterações e enviar para o GitHub)
+--------------------------------------------------------------------------------
+Toda vez que você fizer alterações no código no seu computador local (casa ou trabalho):
+
+Passo A - Salve todos os arquivos editados no seu editor (VS Code, etc).
+Passo B - Abra o terminal na pasta do projeto e execute os seguintes comandos:
+
+  # 1. Adiciona todas as modificações realizadas
+  git add .
+
+  # 2. Grava a versão com uma descrição curta do que foi feito
+  git commit -m "Descricao do ajuste realizado"
+
+  # 3. Envia os arquivos para o GitHub
+  git push origin main
+
+--------------------------------------------------------------------------------
+3. PUBLICANDO AS ALTERAÇÕES ONLINE NA VPS (Ubuntu Server)
+--------------------------------------------------------------------------------
+Após enviar o código novo para o GitHub, você precisa avisar o servidor online (VPS) 
+para carregar o novo código e atualizar o Docker.
+
+Passo A - Conecte-se na sua VPS via SSH.
+Passo B - Entre na pasta do projeto e rode os comandos:
+
+  # 1. Acessa a pasta do projeto na VPS
+  cd ~/PizzaHome
+
+  # 2. Puxa as atualizações do GitHub
+  git pull
+
+  # 3. Reconstrói o container da aplicação com o código novo e reinicia
+  docker compose up -d --build
+
+Pronto! O site estará atualizado na internet com o novo código.
+
+--------------------------------------------------------------------------------
+4. DICAS ÚTEIS
+--------------------------------------------------------------------------------
+* Salvar a senha na VPS:
+  Para não precisar colar o Token do GitHub toda vez que rodar "git pull" na VPS, 
+  execute este comando apenas uma vez no terminal da VPS:
+
+    git config --global credential.helper store
+
+* Ignorar o docker-compose.yml local da VPS (se houver diferenças de IP ou portas):
+  Execute este comando apenas uma vez no terminal da VPS:
+
+    git update-index --assume-unchanged docker-compose.yml
+
+* Pasta uploads:
+  A pasta "uploads" (onde ficam fotos, assinaturas e comprovantes) está listada no 
+  arquivo ".gitignore". Isso significa que ela NUNCA será modificada ou apagada 
+  pelo Git. Seus dados online de produção estão 100% seguros!
+================================================================================
