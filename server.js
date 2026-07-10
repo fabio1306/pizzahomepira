@@ -24,7 +24,7 @@ app.use((req, res, next) => {
         if (cleanPath === '/colaborador_agenda') {
             cleanPath = '/colaborador';
         } else if (cleanPath === '/index') {
-            cleanPath = '/';
+            cleanPath = '/sistema';
         }
         const query = req.url.substring(req.path.length);
         return res.redirect(301, cleanPath + query);
@@ -32,13 +32,25 @@ app.use((req, res, next) => {
     next();
 });
 
-// Clean routes for collaborator and client contract pages
+// Clean routes for website, collaborator, system and client contract pages
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'home.html'));
+});
+
+app.get('/sistema', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
+
 app.get('/colaborador', (req, res) => {
     res.sendFile(path.join(__dirname, 'colaborador_agenda.html'));
 });
 
 app.get('/contrato', (req, res) => {
     res.sendFile(path.join(__dirname, 'contrato.html'));
+});
+
+app.get('/home', (req, res) => {
+    res.sendFile(path.join(__dirname, 'home.html'));
 });
 
 // Serve static web app assets
