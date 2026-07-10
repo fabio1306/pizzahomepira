@@ -27,6 +27,16 @@ echo [SUCCESS] Dependencias instaladas com sucesso!
 echo.
 
 :run_app
+rem =======================================================
+rem CONFIGURAÇÃO DO BANCO DE DADOS LOCAL (HEIDISQL / MYSQL)
+rem Se o seu MySQL local exige senha, preencha abaixo:
+rem =======================================================
+set DB_HOST=127.0.0.1
+set DB_USER=root
+set DB_PASSWORD=svi70iq4
+set DB_PORT=3306
+set DB_NAME=PizzaHomePira
+
 echo [INFO] Iniciando o servidor Node.js na porta 3009...
 echo Conectando ao banco de dados MySQL: "PizzaHomePira"...
 echo.

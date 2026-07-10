@@ -6,6 +6,14 @@
     <title>Minha Agenda - Pizza Home</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍕</text></svg>">
     
+    <!-- PWA & Mobile Settings -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0d1117">
+    <link rel="apple-touch-icon" href="/img/logo.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pizza Home">
+
     <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -825,6 +833,120 @@
         input[type="password"]::-webkit-credentials-auto-fill-button {
             filter: invert(100%);
         }
+
+        /* 📲 PWA INSTALL BANNER */
+        .pwa-banner {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(150px);
+            width: calc(100% - 40px);
+            max-width: 450px;
+            background: var(--bg-panel-solid);
+            border: 1px solid var(--border-glass-hover);
+            border-radius: var(--border-radius-lg);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), var(--glow-green);
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 10000;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .pwa-banner.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .pwa-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pwa-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary-green) 0%, hsl(142, 60%, 15%) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-glass);
+            flex-shrink: 0;
+        }
+
+        .pwa-icon img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+        }
+
+        .pwa-title-container {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .pwa-title {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-pure);
+        }
+
+        .pwa-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin-top: 2px;
+        }
+
+        .pwa-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-pwa-dismiss {
+            background: transparent;
+            border: 1px solid var(--border-glass);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-pwa-dismiss:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-pure);
+        }
+
+        .btn-pwa-install {
+            background: linear-gradient(135deg, var(--primary-green) 0%, hsl(142, 60%, 20%) 100%);
+            border: 1px solid var(--primary-green-glow);
+            color: var(--text-pure);
+            padding: 8px 18px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            box-shadow: var(--glow-green);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-pwa-install:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px hsla(142, 72%, 45%, 0.4);
+        }
     </style>
 </head>
 <body>
@@ -927,6 +1049,11 @@
             </div>
 
         </div>
+
+        <!-- 🌐 FOOTER SIGNATURE & VERSION -->
+        <footer style="text-align: center; padding: 24px 0 12px 0; margin-top: 24px; border-top: 1px solid var(--border-glass); font-size: 12px; color: var(--text-muted); width: 100%; box-sizing: border-box;">
+            Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão do Sistema: <span style="font-family: monospace;">1.0.27</span>
+        </footer>
     </div>
 
     <!-- Custom Logout Confirmation Modal -->
@@ -1067,6 +1194,30 @@
                     </button>
                 </div>
             </div>
+            
+            <div style="text-align: center; margin-top: 24px; font-size: 11px; color: var(--text-muted);">
+                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão do Sistema: <span style="font-family: monospace;">1.0.27</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 📲 PWA INSTALL BANNER -->
+    <div id="pwa-install-banner" class="pwa-banner">
+        <div class="pwa-header">
+            <div class="pwa-icon">
+                <img src="/img/logo.png" alt="Pizza Home Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <i class="fa-solid fa-pizza-slice" style="color: var(--primary-green-glow); display: none;"></i>
+            </div>
+            <div class="pwa-title-container">
+                <div class="pwa-title">Pizza Home no seu Celular</div>
+                <div class="pwa-subtitle">Adicione o app à sua tela inicial para acessar sua agenda rapidamente!</div>
+            </div>
+        </div>
+        <div class="pwa-buttons">
+            <button class="btn-pwa-dismiss" onclick="dismissPwaBanner()">Depois</button>
+            <button class="btn-pwa-install" onclick="installPwa()">
+                <i class="fa-solid fa-download"></i> Instalar
+            </button>
         </div>
     </div>
 
@@ -1760,6 +1911,83 @@
                 container.appendChild(card);
             });
         }
+
+        // ==========================================
+        // 📲 PWA SERVICE WORKER & INSTALLATION LOGIC
+        // ==========================================
+        
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('Service Worker registrado:', reg.scope))
+                    .catch(err => console.error('Erro ao registrar Service Worker:', err));
+            });
+        }
+
+        let deferredPrompt = null;
+
+        // Detect installability
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            if (sessionStorage.getItem('pwa_prompt_dismissed') !== 'true') {
+                showPwaInstallBanner('android');
+            }
+        });
+
+        function showPwaInstallBanner(platform) {
+            const banner = document.getElementById('pwa-install-banner');
+            if (!banner) return;
+            
+            const title = banner.querySelector('.pwa-title');
+            const subtitle = banner.querySelector('.pwa-subtitle');
+            const installBtn = banner.querySelector('.btn-pwa-install');
+            
+            if (platform === 'ios') {
+                title.textContent = 'Instalar Pizza Home no iPhone';
+                subtitle.innerHTML = 'Toque em <i class="fa-solid fa-share-nodes"></i> (Compartilhar) e selecione <b>"Adicionar à Tela de Início"</b>.';
+                installBtn.style.display = 'none';
+            } else {
+                title.textContent = 'Pizza Home no seu Celular';
+                subtitle.textContent = 'Adicione o app à sua tela inicial para acessar sua agenda rapidamente!';
+                installBtn.style.display = 'flex';
+            }
+            
+            banner.classList.add('show');
+        }
+
+        function dismissPwaBanner() {
+            const banner = document.getElementById('pwa-install-banner');
+            if (banner) {
+                banner.classList.remove('show');
+            }
+            sessionStorage.setItem('pwa_prompt_dismissed', 'true');
+        }
+
+        async function installPwa() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log(`User response to PWA prompt: ${outcome}`);
+            deferredPrompt = null;
+            dismissPwaBanner();
+        }
+
+        // iOS Check to guide iOS users
+        window.addEventListener('DOMContentLoaded', () => {
+            const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+            
+            if (isIos && !isStandalone) {
+                setTimeout(() => {
+                    if (sessionStorage.getItem('pwa_prompt_dismissed') !== 'true') {
+                        showPwaInstallBanner('ios');
+                    }
+                }, 3000);
+            }
+        });
     </script>
 </body>
 </html>

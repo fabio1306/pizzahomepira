@@ -1,0 +1,22 @@
+{
+  "name": "Pizza Home - Área do Colaborador",
+  "short_name": "PH Colaborador",
+  "description": "Gerenciamento de agenda e escalas para colaboradores Pizza Home",
+  "start_url": "/colaborador",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/img/logo.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/img/logo.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

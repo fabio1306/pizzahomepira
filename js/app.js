@@ -6263,8 +6263,9 @@ window.handleLogin = async (event) => {
     event.preventDefault();
     
     // Captcha Validation Check (Google reCAPTCHA v2)
+    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const recaptchaToken = typeof grecaptcha !== 'undefined' ? grecaptcha.getResponse() : '';
-    if (!recaptchaToken) {
+    if (!isLocalhost && !recaptchaToken) {
         showToast('Por favor, marque a caixa "Não sou um robô"!', 'danger');
         
         // Add dynamic shake effect on captcha fail

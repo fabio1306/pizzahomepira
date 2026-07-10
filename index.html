@@ -1314,7 +1314,7 @@
 
             <!-- 🌐 FOOTER SIGNATURE & VERSION -->
             <footer style="text-align: center; padding: 24px 0 12px 0; margin-top: auto; border-top: 1px solid var(--border-glass); font-size: 12px; color: var(--text-muted); clear: both; width: 100%; box-sizing: border-box;">
-                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão do Sistema: <span style="font-family: monospace;">1.0.26</span>
+                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão do Sistema: <span style="font-family: monospace;">1.0.27</span>
             </footer>
         </main>
     </div>
@@ -2241,15 +2241,26 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-glass); padding-bottom: 12px; margin-bottom: 4px;">
                     <div>
                         <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); display: block;">Versão Atual</span>
-                        <strong style="font-size: 18px; color: var(--text-pure);">v1.0.26</strong>
+                        <strong style="font-size: 18px; color: var(--text-pure);">v1.0.27</strong>
                     </div>
                     <div style="text-align: right;">
                         <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); display: block;">Última Atualização</span>
-                        <strong style="font-size: 14px; color: var(--text-pure);">25/06/2026</strong>
+                        <strong style="font-size: 14px; color: var(--text-pure);">10/07/2026</strong>
                     </div>
                 </div>
 
                 <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <!-- Novidades Versão 1.0.27 -->
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); padding: 12px;">
+                        <h4 style="font-size: 13px; color: var(--text-pure); font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; margin-top: 0;">
+                            <span style="background: var(--accent-red-glow); color: #fff; font-size: 9px; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; font-weight: 800;">PWA</span>
+                            Área do Colaborador como Aplicativo (v1.0.27)
+                        </h4>
+                        <p style="font-size: 12px; line-height: 1.5; margin: 0; color: var(--text-secondary);">
+                            Adicionado suporte completo a PWA (Progressive Web App) na área do colaborador, permitindo que freelancers instalem a agenda na tela inicial do celular. Inclui cache automático de ativos para melhor velocidade de carregamento, suporte offline parcial e banner informativo dinâmico para facilitação de instalação no Android e iOS.
+                        </p>
+                    </div>
+
                     <!-- Novidades Versão 1.0.26 -->
                     <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); padding: 12px;">
                         <h4 style="font-size: 13px; color: var(--text-pure); font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; margin-top: 0;">
@@ -2437,7 +2448,7 @@
                 </div>
                 
                 <!-- Verificação Anti-Robô Google reCAPTCHA -->
-                <div class="form-group" style="margin-bottom: 24px; display: flex; justify-content: center;">
+                <div class="form-group" id="recaptcha-container" style="margin-bottom: 24px; display: flex; justify-content: center;">
                     <div class="g-recaptcha" data-sitekey="6LfpsCgtAAAAANDKsvcZUMEgO3aI2H4NmxNXLcaA" data-theme="dark"></div>
                 </div>
                 
@@ -2447,7 +2458,7 @@
             </form>
             
             <div style="text-align: center; margin-top: 20px; font-size: 11px; color: var(--text-muted);">
-                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão: <span style="font-family: monospace;">1.0.26</span>
+                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão: <span style="font-family: monospace;">1.0.27</span>
             </div>
         </div>
     </div>
@@ -2815,6 +2826,19 @@
     <!-- Custom Application Modules -->
     <script src="js/storage.js?v=2.3"></script>
     <script src="js/app.js?v=2.3"></script>
+
+    <!-- Ocultar reCAPTCHA no Localhost -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            if (isLocalhost) {
+                const recaptchaContainer = document.getElementById('recaptcha-container');
+                if (recaptchaContainer) {
+                    recaptchaContainer.style.display = 'none';
+                }
+            }
+        });
+    </script>
 
 </body>
 </html>

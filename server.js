@@ -9,7 +9,7 @@ const PixService = require('./pixService');
 
 const app = express();
 const PORT = process.env.PORT || 3009;
-const SYSTEM_VERSION = '1.0.26';
+const SYSTEM_VERSION = '1.0.27';
 
 
 // Enable CORS and body parsers
@@ -2169,23 +2169,28 @@ app.post('/api/auth/login', async (req, res) => {
     try {
         const { username, password, recaptchaToken } = req.body;
         
-        // Google reCAPTCHA Verification
-        if (!recaptchaToken) {
-            return res.json({ success: false, message: 'Verificação do reCAPTCHA é obrigatória!' });
-        }
+        // Detect if request is running on localhost/local environment
+        const isLocalhost = req.headers.host && (req.headers.host.includes('localhost') || req.headers.host.includes('127.0.0.1'));
         
-        const secretKey = '6LfpsCgtAAAAAAnjxEZJ8s4r8WjvNb7nCSpzxvvb';
-        const verifyUrl = 'https://www.google.com/recaptcha/api/siteverify';
-        
-        const verifyResponse = await fetch(verifyUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: `secret=${secretKey}&response=${recaptchaToken}`
-        });
-        
-        const verifyData = await verifyResponse.json();
-        if (!verifyData.success) {
-            return res.json({ success: false, message: 'Falha na validação do Captcha!' });
+        if (!isLocalhost) {
+            // Google reCAPTCHA Verification
+            if (!recaptchaToken) {
+                return res.json({ success: false, message: 'Verificação do reCAPTCHA é obrigatória!' });
+            }
+            
+            const secretKey = '6LfpsCgtAAAAAAnjxEZJ8s4r8WjvNb7nCSpzxvvb';
+            const verifyUrl = 'https://www.google.com/recaptcha/api/siteverify';
+            
+            const verifyResponse = await fetch(verifyUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `secret=${secretKey}&response=${recaptchaToken}`
+            });
+            
+            const verifyData = await verifyResponse.json();
+            if (!verifyData.success) {
+                return res.json({ success: false, message: 'Falha na validação do Captcha!' });
+            }
         }
         
         const [rows] = await dbPool.query('SELECT * FROM users WHERE username = ? AND password = ?', [username, password]);
