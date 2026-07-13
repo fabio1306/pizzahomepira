@@ -71,6 +71,12 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+            touch-action: manipulation;
+        }
+
         body {
             background-color: var(--bg-obsidian);
             color: var(--text-primary);
@@ -79,7 +85,6 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            overflow-x: hidden;
             padding: 20px;
         }
 
@@ -837,9 +842,9 @@
         /* 📲 PWA INSTALL BANNER */
         .pwa-banner {
             position: fixed;
-            bottom: 24px;
+            bottom: calc(24px + env(safe-area-inset-bottom));
             left: 50%;
-            transform: translateX(-50%) translateY(150px);
+            transform: translate3d(-50%, 160px, 0);
             width: calc(100% - 40px);
             max-width: 450px;
             background: var(--bg-panel-solid);
@@ -857,7 +862,7 @@
         }
 
         .pwa-banner.show {
-            transform: translateX(-50%) translateY(0);
+            transform: translate3d(-50%, 0, 0);
         }
 
         .pwa-header {
@@ -1949,6 +1954,10 @@
                 title.textContent = 'Instalar Pizza Home no iPhone';
                 subtitle.innerHTML = 'Toque em <i class="fa-solid fa-share-nodes"></i> (Compartilhar) e selecione <b>"Adicionar à Tela de Início"</b>.';
                 installBtn.style.display = 'none';
+            } else if (platform === 'android_fallback') {
+                title.textContent = 'Pizza Home no seu Android';
+                subtitle.innerHTML = 'Toque nos <i class="fa-solid fa-ellipsis-vertical"></i> três pontos do menu e selecione <b>"Adicionar à tela inicial"</b> ou <b>"Instalar aplicativo"</b>.';
+                installBtn.style.display = 'none';
             } else {
                 title.textContent = 'Pizza Home no seu Celular';
                 subtitle.textContent = 'Adicione o app à sua tela inicial para acessar sua agenda rapidamente!';
@@ -1975,17 +1984,27 @@
             dismissPwaBanner();
         }
 
-        // iOS Check to guide iOS users
+        // Platform Check to guide users (iOS and Android Manual Fallback)
         window.addEventListener('DOMContentLoaded', () => {
             const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const isAndroid = /Android/.test(navigator.userAgent);
             const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
             
-            if (isIos && !isStandalone) {
-                setTimeout(() => {
-                    if (sessionStorage.getItem('pwa_prompt_dismissed') !== 'true') {
-                        showPwaInstallBanner('ios');
-                    }
-                }, 3000);
+            if (!isStandalone) {
+                if (isIos) {
+                    setTimeout(() => {
+                        if (sessionStorage.getItem('pwa_prompt_dismissed') !== 'true') {
+                            showPwaInstallBanner('ios');
+                        }
+                    }, 1500);
+                } else if (isAndroid) {
+                    // Fallback for Android if beforeinstallprompt was not triggered automatically (e.g. over HTTP / Local IP testing)
+                    setTimeout(() => {
+                        if (!deferredPrompt && sessionStorage.getItem('pwa_prompt_dismissed') !== 'true') {
+                            showPwaInstallBanner('android_fallback');
+                        }
+                    }, 3500);
+                }
             }
         });
     </script>

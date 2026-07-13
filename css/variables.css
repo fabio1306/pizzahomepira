@@ -101,11 +101,16 @@ body.light-theme {
     -webkit-tap-highlight-color: transparent;
 }
 
+html, body {
+    overflow-x: hidden;
+    width: 100%;
+    touch-action: manipulation;
+}
+
 body {
     background-color: var(--bg-obsidian);
     color: var(--text-primary);
     font-family: var(--font-body);
-    overflow-x: hidden;
     min-height: 100vh;
     letter-spacing: -0.01em;
 }

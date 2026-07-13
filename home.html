@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Pizza Home - Buffet de Rodízio de Pizza em Domicílio</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍕</text></svg>">
     
@@ -61,6 +61,9 @@
 
         html {
             scroll-behavior: smooth;
+            overflow-x: hidden;
+            width: 100%;
+            touch-action: manipulation;
         }
 
         body {
@@ -68,7 +71,10 @@
             color: var(--text-primary);
             font-family: var(--font-body);
             overflow-x: hidden;
+            width: 100%;
+            position: relative;
             line-height: 1.6;
+            touch-action: manipulation;
         }
 
         /* Ambient Glow Backgrounds for Light Theme */
@@ -96,6 +102,17 @@
             bottom: 500px;
             right: -200px;
             background: radial-gradient(circle, rgba(220, 38, 38, 0.06) 0%, transparent 70%);
+        }
+
+        .ambient-glow-wrapper {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: -1;
         }
 
         /* 📞 TOP HEADER ANNOUNCEMENT */
@@ -586,7 +603,7 @@
         }
 
         .team-badge-item {
-            background: #ffffff;
+            background: var(--bg-card);
             border: 1px solid var(--border-light);
             padding: 10px 20px;
             border-radius: 30px;
@@ -659,7 +676,7 @@
         .ingredient-logo:hover {
             color: var(--primary-red-glow);
             border-color: var(--border-hover);
-            background: #ffffff;
+            background: var(--bg-clean);
             box-shadow: var(--shadow-subtle);
         }
 
@@ -1031,7 +1048,7 @@
             transform: translateY(-50%);
             width: 44px;
             height: 44px;
-            background: #ffffff;
+            background: var(--bg-card);
             border: 1px solid var(--border-light);
             border-radius: 50%;
             color: var(--primary-red);
@@ -1360,7 +1377,7 @@
 
         /* 📋 FOOTER */
         footer {
-            background: #ffffff;
+            background: var(--bg-clean);
             border-top: 1px solid var(--border-light);
             padding: 60px 8% 30px 8%;
             font-size: 13.5px;
@@ -1728,19 +1745,428 @@
                 padding: 18px;
             }
         }
+
+        /* 🚨 PROMOTIONAL MODAL POPUP */
+        .promo-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(10, 12, 16, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 9999999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .promo-popup-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .promo-popup-card {
+            background: radial-gradient(circle at top right, rgba(220, 38, 38, 0.04) 0%, transparent 60%), var(--bg-card);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: var(--border-radius-lg);
+            max-width: 500px;
+            width: 100%;
+            padding: 35px 30px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: var(--text-primary);
+        }
+
+        .promo-popup-overlay.show .promo-popup-card {
+            transform: scale(1);
+        }
+
+        .promo-popup-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            color: var(--text-muted);
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .promo-popup-close:hover {
+            color: var(--primary-red-glow);
+        }
+
+        .promo-popup-img-wrapper {
+            width: 100%;
+            border-radius: var(--border-radius-md);
+            overflow: hidden;
+            background: transparent;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-light);
+        }
+
+        .promo-popup-img-wrapper img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .promo-popup-title {
+            font-family: var(--font-heading);
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary-red);
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .promo-popup-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .promo-popup-btn {
+            background: linear-gradient(135deg, var(--primary-red) 0%, #580000 100%);
+            border: 1px solid var(--primary-red-glow);
+            color: var(--text-pure);
+            padding: 14px 28px;
+            border-radius: var(--border-radius-md);
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(139, 0, 0, 0.2);
+            transition: all 0.2s;
+        }
+
+        .promo-popup-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 0, 0, 0.35);
+        }
+
+        /* ♿ ACCESSIBILITY FLOATING BUTTON & TOOLBAR */
+        .access-float-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-red) 0%, #580000 100%);
+            border: 1px solid var(--primary-red-glow);
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            cursor: pointer;
+            z-index: 999999;
+            box-shadow: 0 4px 15px rgba(139, 0, 0, 0.35);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .access-float-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+        }
+
+        .access-menu {
+            position: fixed;
+            bottom: 84px;
+            right: 24px;
+            width: 280px;
+            background: rgba(255, 255, 255, 0.98);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--border-radius-md);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 20px;
+            z-index: 999998;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            color: var(--text-primary);
+        }
+
+        .access-menu.show {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .access-menu-header {
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 15px;
+            color: var(--primary-red);
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .access-menu-header i {
+            font-size: 16px;
+        }
+
+        .access-option-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .access-option-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .access-btn-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .access-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: var(--border-radius-sm);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .access-btn:hover {
+            background: var(--primary-red-soft);
+            border-color: var(--primary-red-glow);
+            color: var(--primary-red);
+        }
+
+        .access-btn-toggle {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: var(--text-primary);
+            padding: 6px 14px;
+            border-radius: var(--border-radius-sm);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .access-btn-toggle:hover, .access-btn-toggle.active {
+            background: var(--primary-red);
+            color: #ffffff;
+            border-color: var(--primary-red);
+        }
+
+        .access-reset-btn {
+            background: transparent;
+            border: 1px dashed var(--text-muted);
+            color: var(--text-muted);
+            padding: 8px;
+            border-radius: var(--border-radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+            margin-top: 6px;
+        }
+
+        .access-reset-btn:hover {
+            border-color: var(--primary-red-glow);
+            color: var(--primary-red-glow);
+            background: var(--primary-red-soft);
+        }
+
+        /* 🌓 DARK MODE & ACCESSIBILITY TEXT SCALING */
+        .access-font-normal {
+            font-size: 100% !important;
+        }
+        .access-font-md {
+            font-size: 115% !important;
+        }
+        .access-font-lg {
+            font-size: 130% !important;
+        }
+        
+        body.access-font-md p, body.access-font-md span, body.access-font-md a, body.access-font-md li, body.access-font-md h1, body.access-font-md h2, body.access-font-md h3, body.access-font-md h4 {
+            font-size: 1.15em !important;
+        }
+        body.access-font-lg p, body.access-font-lg span, body.access-font-lg a, body.access-font-lg li, body.access-font-lg h1, body.access-font-lg h2, body.access-font-lg h3, body.access-font-lg h4 {
+            font-size: 1.3em !important;
+        }
+
+        body.dark-theme {
+            --bg-clean: #0c0a09;
+            --bg-card: #171412;
+            --bg-gray: #12100e;
+            --text-primary: #f5f5f7;
+            --text-secondary: #d1d1d6;
+            --text-muted: #8e8e93;
+            --border-light: rgba(255, 255, 255, 0.08);
+            background-color: var(--bg-clean) !important;
+            color: var(--text-primary) !important;
+        }
+        body.dark-theme header,
+        body.dark-theme footer {
+            background-color: #171412 !important;
+        }
+        body.dark-theme nav.navbar {
+            background-color: rgba(23, 20, 18, 0.95) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+        body.dark-theme .navbar-brand img {
+            filter: drop-shadow(0px 0px 8px rgba(255,255,255,0.4)) !important;
+        }
+        body.dark-theme .card,
+        body.dark-theme .service-card,
+        body.dark-theme .testimonial-card,
+        body.dark-theme .benefit-card,
+        body.dark-theme .story-content {
+            background-color: #171412 !important;
+            border-color: rgba(255,255,255,0.06) !important;
+            color: #f5f5f7 !important;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5) !important;
+        }
+        body.dark-theme h1,
+        body.dark-theme h2,
+        body.dark-theme h3,
+        body.dark-theme h4,
+        body.dark-theme .user-name {
+            color: #ffffff !important;
+        }
+        body.dark-theme p,
+        body.dark-theme .user-meta,
+        body.dark-theme .testimonial-text {
+            color: #d1d1d6 !important;
+        }
+        body.dark-theme .hero-section {
+            background-image: linear-gradient(rgba(12, 10, 9, 0.8), rgba(12, 10, 9, 0.9)), url("img/hero-bg.jpg") !important;
+        }
+        body.dark-theme .promo-popup-card {
+            background-color: #1c1917 !important;
+            color: #ffffff !important;
+            border-color: rgba(255,255,255,0.1) !important;
+        }
+        body.dark-theme .promo-popup-text {
+            color: #d1d1d6 !important;
+        }
+        body.dark-theme .access-menu {
+            background: #1c1917 !important;
+            border-color: rgba(255,255,255,0.1) !important;
+            color: #ffffff !important;
+        }
+        body.dark-theme .access-menu-header {
+            color: #ff4d4d !important;
+            border-bottom-color: rgba(255,255,255,0.1) !important;
+        }
+        body.dark-theme .access-option-label {
+            color: #d1d1d6 !important;
+        }
+        body.dark-theme .access-btn,
+        body.dark-theme .access-btn-toggle {
+            background: #2e2a27 !important;
+            border-color: rgba(255,255,255,0.15) !important;
+            color: #ffffff !important;
+        }
+        body.dark-theme .access-btn:hover,
+        body.dark-theme .access-btn-toggle:hover,
+        body.dark-theme .access-btn-toggle.active {
+            background: #8b0000 !important;
+            color: #ffffff !important;
+            border-color: #8b0000 !important;
+        }
+
+        /* Reading Guide bar */
+        .reading-guide-line {
+            position: fixed;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background-color: var(--primary-red-glow);
+            box-shadow: 0 0 10px var(--primary-red-glow);
+            z-index: 99999999;
+            pointer-events: none;
+            display: none;
+        }
+
+        /* Contrast Mode styles */
+        body.access-contrast {
+            background-color: #000000 !important;
+            color: #ffff00 !important;
+        }
+
+        body.access-contrast * {
+            background-color: transparent !important;
+            color: #ffff00 !important;
+            border-color: #ffff00 !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+        }
+        
+        body.access-contrast a, body.access-contrast button {
+            color: #00ffff !important;
+            text-decoration: underline !important;
+        }
+
+        body.access-contrast img, body.access-contrast iframe {
+            filter: grayscale(1) contrast(1.5) !important;
+        }
+
+        /* Large Font styles */
+        body.access-font-lg * {
+            font-size: 1.15em !important;
+        }
+
+        /* Dyslexic Font style */
+        body.access-dyslexic * {
+            font-family: Arial, sans-serif !important;
+            letter-spacing: 0.05em !important;
+            word-spacing: 0.08em !important;
+        }
     </style>
 </head>
 <body>
 
-    <!-- Ambient Glows -->
-    <div class="ambient-glow glow-1"></div>
-    <div class="ambient-glow glow-2"></div>
-    <div class="ambient-glow glow-3"></div>
+    <!-- Ambient Glows Wrapper -->
+    <div class="ambient-glow-wrapper">
+        <div class="ambient-glow glow-1"></div>
+        <div class="ambient-glow glow-2"></div>
+        <div class="ambient-glow glow-3"></div>
+    </div>
 
     <!-- 📞 TOP ANNOUNCEMENT BAR -->
     <div class="top-bar">
         <span>🍕 Atendemos Piracicaba e região em um raio de até 200km!</span>
-        <a href="https://api.whatsapp.com/send?phone=5519996690579&text=Olá,%20gostaria%20de%20solicitar%20um%20orçamento%20para%20o%20rodízio%20de%20pizza!" target="_blank">
+        <a href="https://wa.me/5519996690579?text=Olá,%20gostaria%20de%20solicitar%20um%20orçamento%20para%20o%20rodízio%20de%20pizza!" target="_blank">
             <i class="fa-brands fa-whatsapp"></i> Falar com Atendente
         </a>
     </div>
@@ -1760,14 +2186,14 @@
             <li><a href="#parceiros">Parcerias</a></li>
             <li><a href="#faq">Dúvidas Frequentes</a></li>
             <li>
-                <a href="https://api.whatsapp.com/send?phone=5519996690579&text=Olá,%20gostaria%20de%20falar%20com%20um%20atendente." target="_blank" class="btn-cta-nav">
+                <a href="https://wa.me/5519996690579?text=Olá,%20gostaria%20de%20falar%20com%20um%20atendente." target="_blank" class="btn-cta-nav">
                     <i class="fa-brands fa-whatsapp"></i> Orçamento
                 </a>
             </li>
         </ul>
 
         <!-- Mobile-only CTA button -->
-        <a href="https://api.whatsapp.com/send?phone=5519996690579&text=Olá,%20gostaria%20de%20solicitar%20um%20orçamento%20para%20o%20rodízio%20de%20pizza!" target="_blank" class="btn-cta-mobile-nav">
+        <a href="https://wa.me/5519996690579?text=Olá,%20gostaria%20de%20solicitar%20um%20orçamento%20para%20o%20rodízio%20de%20pizza!" target="_blank" class="btn-cta-mobile-nav">
             <i class="fa-brands fa-whatsapp"></i> Orçamento
         </a>
     </nav>
@@ -1786,7 +2212,7 @@
                 Levamos a pizzaria completa até você: forno profissional, pizzaiolo qualificado, garçons e ingredientes nobres. Tudo preparado na hora para tornar o seu evento inesquecível e sem qualquer preocupação.
             </p>
             <div class="hero-actions">
-                <a href="https://api.whatsapp.com/send?phone=5519996690579&text=Olá,%20gostaria%20de%20solicitar%20um%20orçamento%20para%20o%20rodízio%20de%20pizza!" target="_blank" class="btn-primary">
+                <a href="https://wa.me/5519996690579?text=Olá,%20gostaria%20de%20solicitar%20um%20orçamento%20para%20o%20rodízio%20de%20pizza!" target="_blank" class="btn-primary">
                     <i class="fa-solid fa-calendar-days"></i> Solicitar Orçamento
                 </a>
                 <a href="#como-funciona" class="btn-secondary">
@@ -1836,7 +2262,7 @@
                 </div>
                 <h3 class="step-card-title">Montagem e Preparo</h3>
                 <p class="step-card-desc">
-                    Chegamos ao local do evento com **2 horas de antecedência**. Montamos nosso forno profissional a gás e organizamos os ingredientes premium para iniciar o preparo.
+                    Chegamos ao local do evento com <strong>2 a 3 horas de antecedência</strong>. Montamos nosso forno profissional a gás e organizamos os ingredientes premium para iniciar o preparo.
                 </p>
             </div>
             <div class="step-card">
@@ -1846,7 +2272,7 @@
                 </div>
                 <h3 class="step-card-title">Assado na Hora</h3>
                 <p class="step-card-desc">
-                    Nosso pizzaiolo profissional monta as pizzas na hora com nossa massa artesanal de fabricação própria, assando-as em nosso forno de alta temperatura para ficarem superfinas e crocantes.
+                    Nossas pizzas de massa artesanal superfina de fabricação própria são montadas e preparadas por nossa equipe no local do evento durante a antecedência, prontas para serem assadas na hora no forno de alta temperatura, garantindo a máxima crocância.
                 </p>
             </div>
             <div class="step-card">
@@ -1856,7 +2282,7 @@
                 </div>
                 <h3 class="step-card-title">Rodízio à Vontade</h3>
                 <p class="step-card-desc">
-                    Nossos garçons servem os convidados continuamente com fatias quentinhas. O rodízio dura **3 horas** (20 a 39 convidados) ou **4 horas** (a partir de 40 pessoas) sem limite de consumo.
+                    Nossos garçons servem os convidados continuamente com fatias quentinhas. O rodízio dura <strong>3 horas</strong> (20 a 39 convidados) ou <strong>4 horas</strong> (a partir de 40 pessoas) sem limite de consumo.
                 </p>
             </div>
         </div>
@@ -1867,7 +2293,7 @@
         <div class="team-profile-content">
             <h2 class="team-profile-title">Equipe Profissional Pizza Home</h2>
             <p class="team-profile-desc">
-                Para oferecer máxima qualidade e soluções de atendimento aos nossos clientes, a equipe da Pizza Home Piracicaba passa por treinamentos constantes com um profissional certificado pela **Sucesso em Vendas**, a maior consultoria de atendimento do Brasil. Levamos garçons, pizzaiolos e forneiros altamente capacitados para fazer da sua festa um verdadeiro sucesso.
+                Para oferecer máxima qualidade e soluções de atendimento aos nossos clientes, a equipe da Pizza Home Piracicaba passa por treinamentos constantes com um profissional certificado pela <strong>Sucesso em Vendas</strong>, a maior consultoria de atendimento do Brasil. Levamos garçons, pizzaiolos e forneiros altamente capacitados para fazer da sua festa um verdadeiro sucesso.
             </p>
             <div class="team-badge-row">
                 <div class="team-badge-item"><i class="fa-solid fa-star"></i> Profissionais Treinados</div>
@@ -1942,7 +2368,7 @@
                 </div>
                 <div class="pizza-info">
                     <h3 class="pizza-card-title">Calabresa Defumada</h3>
-                    <p class="pizza-card-desc">Calabresa selecionada com cebola fresca e azeitonas pretas nobres.</p>
+                    <p class="pizza-card-desc">Calabresa selecionada de qualidade premium e molho de tomate artesanal sobre queijo derretido.</p>
                 </div>
             </div>
 
@@ -1966,7 +2392,7 @@
                 </div>
                 <div class="pizza-info">
                     <h3 class="pizza-card-title">Apresentação Exclusiva</h3>
-                    <p class="pizza-card-desc">Servido no formato finger food ou em pratos, sempre quente e apetitosa.</p>
+                    <p class="pizza-card-desc">Servido na moda italiana no guardanapo de papel (ou em pratos por conta do contratante), sempre quente e apetitosa.</p>
                 </div>
             </div>
 
@@ -2032,7 +2458,7 @@
                 <span class="partner-tag">Experiência Musical</span>
                 <h3 class="partner-title">Música acústica ao vivo para o seu evento</h3>
                 <p class="partner-desc">
-                    Fechamos uma parceria maravilhosa com a cantora **Layla Schmidt** para proporcionar uma trilha sonora acústica inesquecível para o seu rodízio. Deixe o seu evento ainda mais especial, integrando a melhor gastronomia artesanal com música ao vivo refinada!
+                    Fechamos uma parceria maravilhosa com a cantora <strong>Layla Schmidt</strong> para proporcionar uma trilha sonora acústica inesquecível para o seu rodízio. Deixe o seu evento ainda mais especial, integrando a melhor gastronomia artesanal com música ao vivo refinada!
                 </p>
                 <div class="partner-music-note">
                     <i class="fa-solid fa-music"></i>
@@ -2168,7 +2594,7 @@
         <div class="section-header" style="margin-bottom: 24px;">
             <span class="section-tag"><i class="fa-brands fa-instagram"></i> Instagram</span>
             <h2 class="section-title">Acompanhe no Instagram</h2>
-            <p class="section-subtitle">Fique por dentro das novidades, veja fotos dos eventos e interaja conosco no perfil oficial **@pizzahome_piracicaba**.</p>
+            <p class="section-subtitle">Fique por dentro das novidades, veja fotos dos eventos e interaja conosco no perfil oficial <strong>@pizzahome_piracicaba</strong>.</p>
         </div>
 
         <div class="instagram-action">
@@ -2246,13 +2672,13 @@
             <p class="cta-desc">
                 Clique no botão abaixo para iniciar uma conversa no WhatsApp. Faremos um orçamento sob medida para o seu aniversário, casamento ou confraternização corporativa.
             </p>
-            <a href="https://api.whatsapp.com/send?phone=5519996690579&text=Olá,%20gostaria%20de%20solicitar%20um%20orçamento%20para%20o%20rodízio%20de%20pizza!" target="_blank" class="btn-cta-large">
+            <a href="https://wa.me/5519996690579?text=Olá,%20gostaria%20de%20solicitar%20um%20orçamento%20para%20o%20rodízio%20de%20pizza!" target="_blank" class="btn-cta-large">
                 <i class="fa-brands fa-whatsapp"></i> Fazer Orçamento no WhatsApp
             </a>
             
             <div class="contact-numbers">
-                <a href="tel:+5519996690579" class="phone-link"><i class="fa-solid fa-phone"></i> Piracicaba: (19) 9 9669-0579</a>
-                <a href="tel:+5516997676613" class="phone-link"><i class="fa-solid fa-phone"></i> São Carlos / Região: (16) 9 9767-6613</a>
+                <a href="tel:+5519996690579" id="link-phone-pira" class="phone-link"><i class="fa-solid fa-phone"></i> Piracicaba: (19) 9 9669-0579</a>
+                <a href="tel:+5516997676613" id="link-phone-sc" class="phone-link"><i class="fa-solid fa-phone"></i> São Carlos / Região: (16) 9 9767-6613</a>
             </div>
         </div>
     </section>
@@ -2269,8 +2695,8 @@
                 </p>
                 <div class="social-icons-footer">
                     <a href="#" class="social-btn"><i class="fa-brands fa-facebook-f"></i></a>
-                    <a href="https://instagram.com" target="_blank" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="https://api.whatsapp.com/send?phone=5519996690579" target="_blank" class="social-btn"><i class="fa-brands fa-whatsapp"></i></a>
+                    <a href="https://www.instagram.com/pizzahome_piracicaba/" target="_blank" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://wa.me/5519996690579" target="_blank" class="social-btn"><i class="fa-brands fa-whatsapp"></i></a>
                 </div>
             </div>
             
@@ -2288,8 +2714,9 @@
             <div class="footer-col">
                 <h4 class="footer-title">Área Restrita</h4>
                 <ul class="footer-links">
-                    <li><a href="http://137.131.171.124:3009/sistema" target="_blank"><i class="fa-solid fa-lock" style="margin-right: 6px; font-size: 11px; color: var(--primary-red-glow);"></i> Sistema Interno</a></li>
-                    <li><a href="http://137.131.171.124:3009/colaborador" target="_blank"><i class="fa-solid fa-calendar-days" style="margin-right: 6px; font-size: 11px; color: var(--primary-red-glow);"></i> Área do Colaborador</a></li>
+                    <li><a href="/admin" target="_blank"><i class="fa-solid fa-screwdriver-wrench" style="margin-right: 6px; font-size: 11px; color: var(--primary-red-glow);"></i> Administrador do Site</a></li>
+                    <li><a href="/sistema" target="_blank"><i class="fa-solid fa-lock" style="margin-right: 6px; font-size: 11px; color: var(--primary-red-glow);"></i> Sistema Interno</a></li>
+                    <li><a href="/colaborador" target="_blank"><i class="fa-solid fa-calendar-days" style="margin-right: 6px; font-size: 11px; color: var(--primary-red-glow);"></i> Área do Colaborador</a></li>
                 </ul>
             </div>
             
@@ -2309,6 +2736,75 @@
             </div>
         </div>
     </footer>
+
+    <!-- 🚨 PROMOTIONAL MODAL POPUP -->
+    <div id="promoPopup" class="promo-popup-overlay">
+        <div class="promo-popup-card">
+            <span class="promo-popup-close" onclick="closePromoPopup()">&times;</span>
+            <a href="" id="promoPopupLink" target="_blank" style="display: block; text-decoration: none;">
+                <div id="promoPopupImgWrapper" class="promo-popup-img-wrapper" style="display: none;">
+                    <img id="promoPopupImg" src="" alt="Destaque">
+                </div>
+            </a>
+            <h3 id="promoPopupTitle" class="promo-popup-title">Aviso Especial</h3>
+            <p id="promoPopupMessage" class="promo-popup-text">Mensagem promocional aqui.</p>
+            <a href="" id="promoPopupBtn" target="_blank" class="promo-popup-btn">
+                <i class="fa-brands fa-whatsapp"></i> Falar no WhatsApp
+            </a>
+        </div>
+    </div>
+
+    <!-- ♿ ACCESSIBILITY TOOLBAR & CONTROLS -->
+    <div id="readingGuide" class="reading-guide-line"></div>
+
+    <button id="accessBtn" class="access-float-btn" onclick="toggleAccessMenu(event)" aria-label="Menu de Acessibilidade" title="Acessibilidade">
+        <i class="fa-solid fa-universal-access"></i>
+    </button>
+
+    <div id="accessMenu" class="access-menu">
+        <div class="access-menu-header">
+            <span>Acessibilidade</span>
+            <i class="fa-solid fa-universal-access"></i>
+        </div>
+        
+        <!-- Font Size Row -->
+        <div class="access-option-row">
+            <span class="access-option-label"><i class="fa-solid fa-text-height"></i> Tamanho do Texto</span>
+            <div class="access-btn-group">
+                <button class="access-btn" onclick="adjustTextSize(-1)" title="Diminuir fonte">A-</button>
+                <button class="access-btn" onclick="adjustTextSize(1)" title="Aumentar fonte">A+</button>
+            </div>
+        </div>
+
+        <!-- Dark Mode Row -->
+        <div class="access-option-row">
+            <span class="access-option-label"><i class="fa-solid fa-moon"></i> Modo Escuro</span>
+            <button id="btnDarkMode" class="access-btn-toggle" style="width: auto;" onclick="toggleDarkMode()">Ativar</button>
+        </div>
+
+        <!-- High Contrast Row -->
+        <div class="access-option-row">
+            <span class="access-option-label"><i class="fa-solid fa-circle-half-stroke"></i> Alto Contraste</span>
+            <button id="btnContrast" class="access-btn-toggle" style="width: auto;" onclick="toggleContrast()">Ativar</button>
+        </div>
+
+        <!-- Dyslexic Font Row -->
+        <div class="access-option-row">
+            <span class="access-option-label"><i class="fa-solid fa-font"></i> Fonte Limpa</span>
+            <button id="btnDyslexic" class="access-btn-toggle" style="width: auto;" onclick="toggleDyslexic()">Ativar</button>
+        </div>
+
+        <!-- Reading Guide Row -->
+        <div class="access-option-row">
+            <span class="access-option-label"><i class="fa-solid fa-eye-slash"></i> Guia de Leitura</span>
+            <button id="btnReadingGuide" class="access-btn-toggle" style="width: auto;" onclick="toggleReadingGuide()">Ativar</button>
+        </div>
+
+        <!-- Reset Button -->
+        <button class="access-reset-btn" onclick="resetAccessibility()">
+            <i class="fa-solid fa-rotate-left"></i> Resetar Configurações
+        </button>
+    </div>
 
     <!-- 🍪 COOKIE CONSENT BANNER -->
     <div id="cookieBanner" class="cookie-banner">
@@ -2399,7 +2895,257 @@
                     });
                 }
             }
+
+            // Init Website Dynamic Content from API
+            initDynamicContent();
         });
-    </script>
+
+        async function initDynamicContent() {
+            try {
+                const response = await fetch('/api/public/site-data');
+                if (!response.ok) return; // Fallback to HTML defaults if API fails
+                
+                const data = await response.json();
+                if (!data) return;
+
+                // 1. Top Announcement
+                if (data.topAnnouncement) {
+                    const topBarSpan = document.querySelector('.top-bar span');
+                    if (topBarSpan) topBarSpan.textContent = data.topAnnouncement;
+                }
+
+                // 2. WhatsApp links update
+                const waUrl = `https://wa.me/${data.whatsappNumber}?text=${encodeURIComponent(data.whatsappText)}`;
+                
+                // Target top-bar WhatsApp button
+                const topBarBtn = document.querySelector('.top-bar a');
+                if (topBarBtn) topBarBtn.href = waUrl;
+
+                // Target navbar WhatsApp button
+                const navBarBtn = document.querySelector('.btn-cta-nav');
+                if (navBarBtn) navBarBtn.href = waUrl;
+
+                // Target mobile navbar WhatsApp button
+                const mobileNavBtn = document.querySelector('.btn-cta-mobile-nav');
+                if (mobileNavBtn) mobileNavBtn.href = waUrl;
+
+                // Target hero CTA button
+                const heroBtn = document.querySelector('.hero-actions .btn-primary');
+                if (heroBtn) heroBtn.href = waUrl;
+
+                // Target main CTA button
+                const mainCtaBtn = document.querySelector('.btn-cta-large');
+                if (mainCtaBtn) mainCtaBtn.href = waUrl;
+
+                // Target footer WhatsApp social link
+                const footerWaBtn = document.querySelector('.social-icons-footer a[href*="wa.me"]');
+                if (footerWaBtn) footerWaBtn.href = `https://wa.me/${data.whatsappNumber}`;
+
+                // 3. Instagram URL update
+                if (data.instagramUrl) {
+                    const instagramLinks = document.querySelectorAll('a[href*="instagram.com"]');
+                    instagramLinks.forEach(link => {
+                        link.href = data.instagramUrl;
+                    });
+                }
+
+                // 4. Phone links update
+                if (data.phonePira) {
+                    const cleanPira = data.phonePira.replace(/\D/g, '');
+                    const linkPira = document.getElementById('link-phone-pira');
+                    if (linkPira) {
+                        linkPira.href = `tel:+55${cleanPira}`;
+                        linkPira.innerHTML = `<i class="fa-solid fa-phone"></i> Piracicaba: ${data.phonePira}`;
+                    }
+                }
+
+                if (data.phoneSaoCarlos) {
+                    const cleanSC = data.phoneSaoCarlos.replace(/\D/g, '');
+                    const linkSC = document.getElementById('link-phone-sc');
+                    if (linkSC) {
+                        linkSC.href = `tel:+55${cleanSC}`;
+                        linkSC.innerHTML = `<i class="fa-solid fa-phone"></i> São Carlos / Região: ${data.phoneSaoCarlos}`;
+                    }
+                }
+
+                // 5. Dynamic gallery render
+                if (data.gallery && data.gallery.length > 0) {
+                    const track = document.querySelector('.gallery-track');
+                    if (track) {
+                        const publishedItems = data.gallery.filter(item => {
+                            if (typeof item === 'string') return true;
+                            return item.published !== false;
+                        });
+                        track.innerHTML = publishedItems.map(item => {
+                            const url = typeof item === 'string' ? item : item.url;
+                            const title = typeof item === 'string' ? "Registro de Evento Pizza Home" : (item.title || "Registro de Evento Pizza Home");
+                            return `
+                                <div class="gallery-item" title="${title}">
+                                    <img src="${url}" alt="${title}" loading="lazy">
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                }
+
+                // 6. Promotional Popup Modal trigger
+                if (data.popup && data.popup.active) {
+                    document.getElementById('promoPopupTitle').textContent = data.popup.title || "Aviso Especial";
+                    document.getElementById('promoPopupMessage').textContent = data.popup.message || "";
+                    
+                    const popupLink = data.popup.linkUrl || waUrl;
+                    
+                    const popupBtn = document.getElementById('promoPopupBtn');
+                    if (popupBtn) {
+                        popupBtn.href = popupLink;
+                        if (data.popup.linkUrl) {
+                            popupBtn.innerHTML = `<i class="fa-solid fa-arrow-up-right-from-square"></i> Ver Mais Detalhes`;
+                        } else {
+                            popupBtn.innerHTML = `<i class="fa-brands fa-whatsapp"></i> Falar no WhatsApp`;
+                        }
+                    }
+
+                    const pLink = document.getElementById('promoPopupLink');
+                    if (pLink) pLink.href = popupLink;
+
+                    const popupImg = document.getElementById('promoPopupImg');
+                    const imgWrapper = document.getElementById('promoPopupImgWrapper');
+                    if (data.popup.imageUrl) {
+                        popupImg.src = data.popup.imageUrl;
+                        imgWrapper.style.display = 'block';
+                    } else {
+                        imgWrapper.style.display = 'none';
+                    }
+
+                    // Show immediately when loading
+                    const pPopup = document.getElementById('promoPopup');
+                    if (pPopup) pPopup.classList.add('show');
+                }
+
+            } catch (err) {
+                console.warn("Could not load dynamic website configurations, using HTML fallbacks.", err);
+            }
+        }
+
+        window.closePromoPopup = function() {
+            const popup = document.getElementById('promoPopup');
+            if (popup) popup.classList.remove('show');
+        }
+// ♿ ACCESSIBILITY SCRIPTS
+let currentTextSizeLevel = 0; // 0: 100%, 1: 115%, 2: 130%
+const fontClasses = ['access-font-normal', 'access-font-md', 'access-font-lg'];
+
+function toggleAccessMenu(e) {
+    if (e) e.stopPropagation();
+    const menu = document.getElementById('accessMenu');
+    if (menu) menu.classList.toggle('show');
+}
+
+window.addEventListener('click', (e) => {
+    const menu = document.getElementById('accessMenu');
+    const btn = document.getElementById('accessBtn');
+    if (menu && menu.classList.contains('show') && !menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.remove('show');
+    }
+});
+
+function adjustTextSize(amount) {
+    document.body.classList.remove(...fontClasses);
+    currentTextSizeLevel = Math.max(0, Math.min(1, currentTextSizeLevel + amount));
+    document.body.classList.add(fontClasses[currentTextSizeLevel]);
+}
+
+function toggleDarkMode() {
+    const active = document.body.classList.toggle('dark-theme');
+    const btn = document.getElementById('btnDarkMode');
+    if (btn) {
+        btn.textContent = active ? "Desativar" : "Ativar";
+        btn.classList.toggle('active', active);
+    }
+}
+
+function toggleContrast() {
+    const active = document.body.classList.toggle('access-contrast');
+    const btn = document.getElementById('btnContrast');
+    if (btn) {
+        btn.textContent = active ? "Desativar" : "Ativar";
+        btn.classList.toggle('active', active);
+    }
+}
+
+function toggleDyslexic() {
+    const active = document.body.classList.toggle('access-dyslexic');
+    const btn = document.getElementById('btnDyslexic');
+    if (btn) {
+        btn.textContent = active ? "Desativar" : "Ativar";
+        btn.classList.toggle('active', active);
+    }
+}
+
+let readingGuideActive = false;
+function toggleReadingGuide() {
+    readingGuideActive = !readingGuideActive;
+    const line = document.getElementById('readingGuide');
+    const btn = document.getElementById('btnReadingGuide');
+    if (line) {
+        line.style.display = readingGuideActive ? 'block' : 'none';
+    }
+    if (btn) {
+        btn.textContent = readingGuideActive ? "Desativar" : "Ativar";
+        btn.classList.toggle('active', readingGuideActive);
+    }
+}
+
+window.addEventListener('mousemove', (e) => {
+    if (readingGuideActive) {
+        const line = document.getElementById('readingGuide');
+        if (line) {
+            line.style.top = `${e.clientY - 2}px`;
+        }
+    }
+});
+
+window.addEventListener('touchmove', (e) => {
+    if (readingGuideActive && e.touches.length > 0) {
+        const line = document.getElementById('readingGuide');
+        if (line) {
+            line.style.top = `${e.touches[0].clientY - 2}px`;
+        }
+    }
+});
+
+function resetAccessibility() {
+    document.body.classList.remove('access-font-md', 'access-font-lg', 'access-contrast', 'access-dyslexic', 'dark-theme');
+    currentTextSizeLevel = 0;
+    
+    readingGuideActive = false;
+    const line = document.getElementById('readingGuide');
+    if (line) line.style.display = 'none';
+
+    const btnContrast = document.getElementById('btnContrast');
+    if (btnContrast) {
+        btnContrast.textContent = "Ativar";
+        btnContrast.classList.remove('active');
+    }
+
+    const btnDarkMode = document.getElementById('btnDarkMode');
+    if (btnDarkMode) {
+        btnDarkMode.textContent = "Ativar";
+        btnDarkMode.classList.remove('active');
+    }
+
+    const btnDyslexic = document.getElementById('btnDyslexic');
+    if (btnDyslexic) {
+        btnDyslexic.textContent = "Ativar";
+        btnDyslexic.classList.remove('active');
+    }
+
+    const btnReading = document.getElementById('btnReadingGuide');
+    if (btnReading) {
+        btnReading.textContent = "Ativar";
+        btnReading.classList.remove('active');
+    }
+}
+</script>
 </body>
 </html>

@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Painel Administrativo - Pizza Home</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍕</text></svg>">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-light: #fbf9f6;
+            --bg-card: #ffffff;
+            --border-light: rgba(139, 0, 0, 0.08);
+            --text-primary: #2d3436;
+            --text-secondary: #636e72;
+            --text-muted: #b2bec3;
+            --primary-red: #8b0000;
+            --primary-red-hover: #a61c1c;
+            --primary-red-soft: rgba(139, 0, 0, 0.04);
+            --secondary-gold: #d48c00;
+            --secondary-gold-soft: rgba(212, 140, 0, 0.06);
+            --border-radius-md: 10px;
+            --border-radius-lg: 16px;
+            --border-radius-sm: 6px;
+            --shadow-premium: 0 10px 45px rgba(139, 0, 0, 0.04), 0 2px 10px rgba(0, 0, 0, 0.02);
+            --font-heading: 'Outfit', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-light);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            touch-action: manipulation;
+        }
+
+        /* 🔐 TELA DE LOGIN */
+        .login-wrapper {
+            display: flex;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at 10% 20%, rgba(139, 0, 0, 0.03) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 80%, rgba(212, 140, 0, 0.03) 0%, transparent 40%);
+        }
+
+        .login-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--border-radius-lg);
+            padding: 45px 35px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: var(--shadow-premium);
+        }
+
+        .login-logo {
+            font-family: var(--font-heading);
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--primary-red);
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .login-logo span {
+            color: var(--secondary-gold);
+        }
+
+        .login-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 35px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-control {
+            width: 100%;
+            background: #faf8f5;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            color: var(--text-primary);
+            padding: 12px 16px;
+            border-radius: var(--border-radius-md);
+            font-size: 14.5px;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-red);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.06);
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-red) 0%, #680000 100%);
+            border: none;
+            color: #ffffff;
+            padding: 14px;
+            border-radius: var(--border-radius-md);
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(139, 0, 0, 0.15);
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, var(--primary-red-hover) 0%, #7e0000 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(139, 0, 0, 0.25);
+        }
+
+        .login-footer {
+            margin-top: 35px;
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        /* 🖥️ PAINEL LAYOUT - SIDEBAR */
+        .dashboard-wrapper {
+            display: none; /* Shown dynamically */
+            min-height: 100vh;
+            flex-direction: row;
+        }
+
+        /* Sidebar */
+        aside.dash-sidebar {
+            width: 280px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            padding: 30px 20px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .sidebar-brand {
+            font-family: var(--font-heading);
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--primary-red);
+            letter-spacing: -0.5px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 10px;
+        }
+
+        .sidebar-brand span {
+            color: var(--secondary-gold);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-grow: 1;
+        }
+
+        .menu-item-btn {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 12px 16px;
+            border-radius: var(--border-radius-md);
+            font-size: 14.5px;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .menu-item-btn i {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            transition: color 0.2s ease;
+        }
+
+        .menu-item-btn:hover {
+            background: var(--primary-red-soft);
+            color: var(--primary-red);
+        }
+
+        .menu-item-btn:hover i {
+            color: var(--primary-red);
+        }
+
+        .menu-item-btn.active {
+            background: linear-gradient(135deg, var(--primary-red) 0%, #680000 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(139, 0, 0, 0.1);
+        }
+
+        .menu-item-btn.active i {
+            color: #ffffff;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--border-light);
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .user-badge-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 10px;
+        }
+
+        .user-badge-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--primary-red-soft);
+            color: var(--primary-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            border: 1px solid var(--border-light);
+        }
+
+        .user-badge-meta {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-badge-name {
+            font-weight: 700;
+            font-size: 13.5px;
+            color: var(--text-primary);
+        }
+
+        .user-badge-role {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--secondary-gold);
+        }
+
+        .btn-logout-sidebar {
+            background: transparent;
+            border: 1px solid rgba(139,0,0,0.15);
+            color: var(--primary-red);
+            padding: 10px;
+            border-radius: var(--border-radius-md);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-logout-sidebar:hover {
+            background: var(--primary-red);
+            color: white;
+        }
+
+        /* Main Content Container */
+        main.dash-main {
+            flex-grow: 1;
+            padding: 40px 4%;
+            max-width: 1100px;
+            overflow-y: auto;
+            height: 100vh;
+        }
+
+        /* Panels Styles */
+        .admin-panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--border-radius-lg);
+            padding: 35px;
+            box-shadow: var(--shadow-premium);
+            margin-bottom: 30px;
+        }
+
+        .panel-heading {
+            font-family: var(--font-heading);
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 24px;
+            color: var(--primary-red);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 14px;
+        }
+
+        .panel-heading i {
+            color: var(--secondary-gold);
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .col-span-2 {
+            grid-column: span 2;
+        }
+
+        /* Custom Selector Style */
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg fill='%232d3436' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 40px;
+        }
+
+        /* Switch toggler */
+        .switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--primary-red-soft);
+            padding: 20px;
+            border-radius: var(--border-radius-md);
+            border: 1px solid var(--border-light);
+            margin-bottom: 24px;
+        }
+
+        .switch-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .switch-title {
+            font-weight: 800;
+            font-size: 14.5px;
+            color: var(--primary-red);
+        }
+
+        .switch-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .switch-control {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+        }
+
+        .switch-control input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #dfe6e9;
+            transition: 0.3s;
+            border-radius: 34px;
+        }
+
+        .switch-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        input:checked + .switch-slider {
+            background-color: var(--primary-red);
+        }
+
+        input:checked + .switch-slider:before {
+            transform: translateX(22px);
+        }
+
+        /* 🔐 MODAL STYLING FOR DIALOGS (Instead of underneath layout) */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(12, 10, 9, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none; /* Flex when show class is added */
+            align-items: center;
+            justify-content: center;
+            z-index: 1000000;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--border-radius-lg);
+            padding: 35px;
+            max-width: 650px;
+            width: 100%;
+            box-shadow: var(--shadow-premium);
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalFadeIn 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        @keyframes modalFadeIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            background: transparent;
+            border: none;
+            font-size: 24px;
+            font-weight: 300;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+
+        .modal-close-btn:hover {
+            color: var(--primary-red);
+        }
+
+        /* Checkbox permissions list inside modal */
+        .permissions-box-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #faf8f5;
+            padding: 20px;
+            border-radius: var(--border-radius-md);
+            border: 1px solid rgba(0,0,0,0.06);
+            margin-top: 15px;
+        }
+
+        .permission-checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .permission-checkbox-item input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-red);
+            cursor: pointer;
+        }
+
+        /* 📸 PORTFOLIO GALLERY DESIGN */
+        .gallery-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .gallery-title-group h3 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .gallery-title-group p {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .btn-add-gallery-label {
+            background: linear-gradient(135deg, var(--primary-red) 0%, #680000 100%);
+            color: white;
+            border-radius: var(--border-radius-md);
+            padding: 12px 20px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(139, 0, 0, 0.1);
+        }
+
+        .btn-add-gallery-label:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(139, 0, 0, 0.2);
+            background: linear-gradient(135deg, var(--primary-red-hover) 0%, #7e0000 100%);
+        }
+
+        .access-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: var(--text-primary);
+            padding: 10px 20px;
+            border-radius: var(--border-radius-md);
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .access-btn:hover {
+            background: var(--primary-red-soft);
+            border-color: rgba(139,0,0,0.2);
+            color: var(--primary-red);
+        }
+
+        .gallery-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .gallery-item-card {
+            background: #ffffff;
+            border: 1px solid rgba(0,0,0,0.06);
+            border-radius: var(--border-radius-md);
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 4/3;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .gallery-item-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(139,0,0,0.08);
+        }
+
+        .gallery-item-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .gallery-item-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(139, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .gallery-item-card:hover .gallery-item-overlay {
+            opacity: 1;
+        }
+
+        .gallery-item-card.unpublished {
+            border-color: rgba(255, 71, 87, 0.4);
+            opacity: 0.7;
+        }
+
+        .gallery-item-card.unpublished::after {
+            content: "NÃO PUBLICADO";
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #ff4757;
+            color: white;
+            padding: 4px 8px;
+            border-radius: var(--border-radius-sm);
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            pointer-events: none;
+            box-shadow: 0 2px 8px rgba(255,71,87,0.3);
+        }
+
+        .gallery-action-btn {
+            background: white;
+            border: none;
+            color: var(--text-primary);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .gallery-action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .gallery-action-btn.btn-star-gold {
+            color: #d48c00;
+        }
+        .gallery-action-btn.btn-star-gold:hover {
+            background: #fbf0db;
+        }
+        .gallery-action-btn.btn-edit-blue {
+            color: #3498db;
+        }
+        .gallery-action-btn.btn-edit-blue:hover {
+            background: rgba(52, 152, 219, 0.1);
+        }
+        .gallery-action-btn.btn-delete-red {
+            color: #ff4757;
+        }
+        .gallery-action-btn.btn-delete-red:hover {
+            background: #ff4757;
+            color: white;
+        }
+
+        /* Popup Image preview box */
+        .popup-preview-box {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: #faf8f5;
+            padding: 16px;
+            border-radius: var(--border-radius-md);
+            border: 1px solid var(--border-light);
+            margin-bottom: 20px;
+        }
+
+        .popup-preview-img-wrapper {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--border-radius-sm);
+            overflow: hidden;
+            background: #eee;
+            border: 1px solid rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .popup-preview-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .popup-preview-details {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .popup-preview-details p {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .btn-remove-popup-img {
+            background: transparent;
+            border: 1px solid rgba(139, 0, 0, 0.2);
+            color: var(--primary-red);
+            padding: 6px 12px;
+            border-radius: var(--border-radius-sm);
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-remove-popup-img:hover {
+            background: var(--primary-red);
+            color: white;
+            border-color: var(--primary-red);
+        }
+
+        /* 👥 USER TABLE DESIGN */
+        table.users-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            margin-top: 10px;
+        }
+
+        table.users-table th {
+            padding: 14px 16px;
+            font-family: var(--font-heading);
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border-light);
+            letter-spacing: 0.5px;
+        }
+
+        table.users-table td {
+            padding: 14px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+        }
+
+        .badge-role {
+            font-weight: 800;
+            font-size: 10.5px;
+            text-transform: uppercase;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .badge-master {
+            background: var(--secondary-gold-soft);
+            color: var(--secondary-gold);
+        }
+
+        .badge-editor {
+            background: rgba(52,152,219,0.06);
+            color: #3498db;
+        }
+
+        /* Beautiful outlined button */
+        .btn-action-alt-senha {
+            background: transparent;
+            border: 1px solid rgba(212, 140, 0, 0.4);
+            color: var(--secondary-gold);
+            padding: 8px 14px;
+            border-radius: var(--border-radius-sm);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-action-alt-senha:hover {
+            background: var(--secondary-gold-soft);
+            border-color: var(--secondary-gold);
+            color: var(--secondary-gold);
+        }
+
+        /* 🔔 TOAST NOTIFICATIONS */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 14px 24px;
+            border-radius: var(--border-radius-md);
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 700;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(139, 0, 0, 0.08);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-left: 4px solid #2ed573;
+        }
+
+        .toast.success i {
+            color: #2ed573;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ff4757;
+        }
+
+        .toast.error i {
+            color: #ff4757;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(0,0,0,0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary-red);
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+        }
+
+        .btn-submit .spinner {
+            border: 2px solid rgba(255,255,255,0.2);
+            border-top-color: white;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Mobile Styles */
+        @media (max-width: 900px) {
+            .dashboard-wrapper {
+                flex-direction: column;
+            }
+            aside.dash-sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 20px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-light);
+            }
+            .sidebar-brand {
+                margin-bottom: 20px;
+            }
+            .sidebar-menu {
+                flex-direction: row;
+                overflow-x: auto;
+                padding-bottom: 10px;
+                flex-grow: 0;
+            }
+            .sidebar-footer {
+                display: none;
+            }
+            main.dash-main {
+                height: auto;
+                padding: 25px 16px;
+            }
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+            .col-span-2 {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 🔐 TELA DE LOGIN -->
+    <div id="login-screen" class="login-wrapper">
+        <div class="login-card">
+            <h2 class="login-logo"><i class="fa-solid fa-fire-burner"></i> Pizza<span>Home</span></h2>
+            <p class="login-subtitle">Acesso administrativo ao site institucional</p>
+            
+            <form id="login-form" onsubmit="submitLogin(event)">
+                <div class="form-group">
+                    <label class="form-label" for="admin-user">Usuário</label>
+                    <input type="text" id="admin-user" class="form-control" placeholder="Digite seu usuário" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="admin-pass">Senha</label>
+                    <input type="password" id="admin-pass" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-submit" id="btn-login-text">Entrar no Painel</button>
+            </form>
+            
+            <div class="login-footer">
+                Versão do Sistema: 1.0.2
+            </div>
+        </div>
+    </div>
+
+    <!-- 🖥️ PAINEL ADMINISTRATIVO -->
+    <div id="admin-dashboard" class="dashboard-wrapper">
+        <!-- Sidebar Menu -->
+        <aside class="dash-sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-fire-burner"></i>
+                <span>Pizza</span>Home
+            </div>
+
+            <nav style="flex-grow: 1;">
+                <ul class="sidebar-menu">
+                    <li>
+                        <button id="menu-btn-config" class="menu-item-btn active" onclick="switchSidebarTab('tab-config', this)">
+                            <i class="fa-solid fa-gear"></i> Configurações Gerais
+                        </button>
+                    </li>
+                    <li>
+                        <button id="menu-btn-popup" class="menu-item-btn" onclick="switchSidebarTab('tab-popup', this)">
+                            <i class="fa-solid fa-message"></i> Popup Promocional
+                        </button>
+                    </li>
+                    <li>
+                        <button id="menu-btn-gallery" class="menu-item-btn" onclick="switchSidebarTab('tab-gallery', this)">
+                            <i class="fa-solid fa-images"></i> Galeria de Fotos
+                        </button>
+                    </li>
+                    <li>
+                        <button id="menu-btn-users" class="menu-item-btn" style="display: none;" onclick="switchSidebarTab('tab-users', this)">
+                            <i class="fa-solid fa-users"></i> Gerenciar Usuários
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-badge-info">
+                    <div id="userAvatar" class="user-badge-avatar">A</div>
+                    <div class="user-badge-meta">
+                        <span id="userProfileName" class="user-badge-name">Admin</span>
+                        <span id="userProfileRole" class="user-badge-role">Master</span>
+                    </div>
+                </div>
+                <button class="btn-logout-sidebar" onclick="performLogout()">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sair do Painel
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dash-main">
+            
+            <!-- ABA CONFIGURAÇÕES -->
+            <section id="tab-config" class="tab-content active">
+                <div class="admin-panel-card">
+                    <h2 class="panel-heading"><i class="fa-solid fa-sliders"></i> Informações Gerais do Site</h2>
+                    <form id="config-form" onsubmit="submitConfig(event)" class="grid-layout">
+                        
+                        <div class="form-group col-span-2">
+                            <label class="form-label">Aviso no Topo (Barra de Anúncio)</label>
+                            <input type="text" id="topAnnouncement" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Telefone Piracicaba (Exibição)</label>
+                            <input type="text" id="phonePira" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Telefone São Carlos / Região (Exibição)</label>
+                            <input type="text" id="phoneSaoCarlos" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Número do WhatsApp (Sem símbolos, Ex: 5519996690579)</label>
+                            <input type="text" id="whatsappNumber" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Texto Padrão do WhatsApp (Enviado no clique)</label>
+                            <input type="text" id="whatsappText" class="form-control" required>
+                        </div>
+
+                        <div class="form-group col-span-2">
+                            <label class="form-label">Link do Perfil no Instagram</label>
+                            <input type="url" id="instagramUrl" class="form-control" required>
+                        </div>
+
+                        <div class="form-group col-span-2" style="margin-top: 10px; border-top: 1px solid var(--border-light); padding-top: 25px;">
+                            <label class="form-label" style="color: var(--secondary-gold);">Alterar Minha Senha (Deixe em branco para manter a senha atual)</label>
+                            <input type="password" id="newAdminPassword" class="form-control" placeholder="Digite a nova senha se desejar mudar">
+                        </div>
+
+                        <div class="col-span-2" style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                            <button type="submit" class="btn-submit" style="width: auto; padding: 14px 40px;" id="btn-save-config">Salvar Configurações</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ABA POPUPS PROMOCIONAIS -->
+            <section id="tab-popup" class="tab-content" style="display: none;">
+                <div class="admin-panel-card">
+                    <div class="gallery-header-row">
+                        <div class="gallery-title-group">
+                            <h2 class="panel-heading" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">
+                                <i class="fa-solid fa-window-maximize"></i> Banners Popups Promocionais
+                            </h2>
+                            <p style="margin-top: 5px; color: var(--text-secondary); font-size: 13px;">Programe avisos na tela inicial do site por data e horário de início/fim.</p>
+                        </div>
+                        <div>
+                            <button class="btn-add-gallery-label" onclick="showPopupForm()">
+                                <i class="fa-solid fa-plus"></i> Criar Popup
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x: auto; margin-top: 20px;">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Status</th>
+                                    <th>Inicia Em</th>
+                                    <th>Termina Em</th>
+                                    <th style="text-align: right;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="popups-table-body">
+                                <!-- Popups list loaded via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA USUÁRIOS E PERMISSÕES (ESTILO DO PRINT ENVIADO PELO USER) -->
+            <section id="tab-users" class="tab-content" style="display: none;">
+                <!-- Lista de Usuários -->
+                <div class="admin-panel-card">
+                    <div class="gallery-header-row">
+                        <div class="gallery-title-group">
+                            <h2 class="panel-heading" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">
+                                <i class="fa-solid fa-user-gear"></i> Usuários
+                            </h2>
+                            <p style="margin-top: 5px; color: var(--text-secondary); font-size: 13px;">Lista de administradores que possuem credenciais de acesso ao painel.</p>
+                        </div>
+                        <div>
+                            <button class="btn-add-gallery-label" onclick="showCreateUserModal()">
+                                <i class="fa-solid fa-user-plus"></i> Adicionar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x: auto; margin-top: 20px;">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Login</th>
+                                    <th>Cargo</th>
+                                    <th style="text-align: right;">Opções</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <!-- Dynamic user rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Lista de Grupos com Cadeados de Permissão de Ações e Páginas -->
+                <div class="admin-panel-card">
+                    <div class="gallery-header-row">
+                        <div class="gallery-title-group">
+                            <h2 class="panel-heading" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">
+                                <i class="fa-solid fa-users-viewfinder"></i> Grupos / Cargos
+                            </h2>
+                            <p style="margin-top: 5px; color: var(--text-secondary); font-size: 13px;">Configure as permissões gerais e as páginas de edição para cada nível de acesso.</p>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x: auto; margin-top: 20px;">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Nome do Grupo</th>
+                                    <th style="text-align: right;">Opções de Configuração</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="font-weight: 700; padding: 14px 16px;">Master</td>
+                                    <td style="text-align: right; padding: 14px 16px; color: var(--text-secondary); font-style: italic; font-size: 12.5px;">
+                                        <i class="fa-solid fa-shield-halved"></i> Acesso Master irrestrito e total
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 700; padding: 14px 16px;">Editor</td>
+                                    <td style="text-align: right; padding: 14px 16px;">
+                                        <button class="btn-action-alt-senha" style="border-color: rgba(52,152,219,0.3); color:#3498db; margin-right:8px;" onclick="showGroupActionsModal()" title="Permissões de Ação do Grupo">
+                                            <i class="fa-solid fa-lock-open"></i> Permissões do Grupo
+                                        </button>
+                                        <button class="btn-action-alt-senha" style="border-color: rgba(230,126,34,0.3); color:#e67e22;" onclick="showGroupPagesModal()" title="Páginas de Acesso para Edição">
+                                            <i class="fa-solid fa-lock"></i> Páginas de Acesso
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA GALERIA DE FOTOS -->
+            <section id="tab-gallery" class="tab-content" style="display: none;">
+                <div class="admin-panel-card">
+                    <div class="gallery-header-row">
+                        <div class="gallery-title-group">
+                            <h2 class="panel-heading" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">
+                                <i class="fa-solid fa-images"></i> Galeria de Registro de Eventos
+                            </h2>
+                            <p style="margin-top: 5px; color: var(--text-secondary); font-size: 13px;">Selecione novas fotos para serem exibidas na galeria de fotos do site.</p>
+                        </div>
+                        
+                        <div>
+                            <label for="gallery-file-input" class="btn-add-gallery-label">
+                                <i class="fa-solid fa-plus"></i> Adicionar Foto
+                            </label>
+                            <input type="file" id="gallery-file-input" style="display: none;" accept="image/*" multiple onchange="uploadGalleryImages(event)">
+                        </div>
+                    </div>
+
+                    <div id="gallery-loading-indicator" style="display: none; background: var(--primary-red-soft); border: 1px solid var(--border-light); padding: 15px; border-radius: var(--border-radius-md); text-align: center; margin-bottom: 20px; font-weight: 700; color: var(--primary-red);">
+                        <span class="spinner"></span> Enviando fotos para o servidor, por favor aguarde...
+                    </div>
+                    
+                    <div class="gallery-preview-grid" id="gallery-container">
+                        <!-- Imagens renderizadas dinamicamente -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 🔐 DIALOG MODAL 1: ADICIONAR/EDITAR POPUP PROMOCIONAL -->
+    <div id="popup-modal-overlay" class="modal-overlay">
+        <div id="popup-form-panel" class="modal-card">
+            <button type="button" class="modal-close-btn" onclick="closePopupForm()">&times;</button>
+            <h2 class="panel-heading" id="popup-form-title"><i class="fa-solid fa-pen-to-square"></i> Cadastrar Popup</h2>
+            
+            <form id="popup-form" onsubmit="submitPopupForm(event)">
+                <div class="switch-row" style="background: white; border: 1px solid rgba(0,0,0,0.06); padding: 16px; margin-bottom: 20px;">
+                    <div class="switch-info">
+                        <h3 class="switch-title" style="font-size:14px; font-weight:700;">Popup Ativo</h3>
+                        <p class="switch-desc">Ative para permitir a exibição deste aviso promocional.</p>
+                    </div>
+                    <label class="switch-control">
+                        <input type="checkbox" id="popupActive">
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+
+                <div class="grid-layout">
+                    <div class="form-group col-span-2">
+                        <label class="form-label">Título do Popup</label>
+                        <input type="text" id="popupTitle" class="form-control" placeholder="Ex: Promoção de Fim de Semana!" required>
+                    </div>
+
+                    <div class="form-group col-span-2">
+                        <label class="form-label">Mensagem / Texto do Banner</label>
+                        <textarea id="popupMessage" class="form-control" rows="3" style="resize: none;" placeholder="Descreva a novidade para os visitantes..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Iniciar Em (Opcional)</label>
+                        <input type="datetime-local" id="popupStartDate" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Terminar Em (Opcional)</label>
+                        <input type="datetime-local" id="popupEndDate" class="form-control">
+                    </div>
+
+                    <div class="form-group col-span-2">
+                        <label class="form-label">Link da Imagem (Opcional - Ex: WhatsApp do Buffet)</label>
+                        <input type="url" id="popupLinkUrl" class="form-control" placeholder="https://wa.me/...">
+                    </div>
+
+                    <div class="form-group col-span-2">
+                        <label class="form-label">Imagem do Popup</label>
+                        
+                        <div id="popup-img-preview-box" class="popup-preview-box" style="display: none;">
+                            <div class="popup-preview-img-wrapper">
+                                <img id="popup-preview-img" src="" alt="Imagem Banner">
+                            </div>
+                            <div class="popup-preview-details">
+                                <p>Imagem ativa no popup</p>
+                                <button type="button" class="btn-remove-popup-img" onclick="deleteActivePopupImage()">Remover Imagem</button>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 10px;">
+                            <label for="popup-file-input" class="btn-add-gallery-label" style="background: white; border: 1px solid var(--primary-red); color: var(--primary-red); cursor: pointer;">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> Carregar Imagem
+                            </label>
+                            <input type="file" id="popup-file-input" style="display: none;" accept="image/*" onchange="uploadPopupImage(event)">
+                        </div>
+                    </div>
+
+                    <div class="col-span-2" style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 15px; border-top: 1px solid var(--border-light); padding-top: 20px;">
+                        <button type="button" class="access-btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px 24px; border-radius: var(--border-radius-md);" onclick="closePopupForm()">Cancelar</button>
+                        <button type="submit" class="btn-submit" style="width: auto; padding: 12px 40px; margin-top: 0;" id="btn-save-popup">Salvar Popup</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 🔐 DIALOG MODAL 2: CADASTRAR NOVO USUÁRIO -->
+    <div id="user-modal-overlay" class="modal-overlay">
+        <div class="modal-card">
+            <button type="button" class="modal-close-btn" onclick="closeCreateUserModal()">&times;</button>
+            <h2 class="panel-heading"><i class="fa-solid fa-user-plus"></i> Cadastrar Novo Administrador</h2>
+            <form id="create-user-form" onsubmit="submitCreateUser(event)" class="grid-layout">
+                <div class="form-group col-span-2">
+                    <label class="form-label">Nome de Usuário (Login)</label>
+                    <input type="text" id="newUsername" class="form-control" placeholder="Ex: fabio" required>
+                </div>
+                <div class="form-group col-span-2">
+                    <label class="form-label">Senha Inicial</label>
+                    <input type="password" id="newUserPassword" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div class="form-group col-span-2">
+                    <label class="form-label">Nível de Permissão (Cargo)</label>
+                    <select id="newUserRole" class="form-control" required>
+                        <option value="editor">Editor (Permissões configuradas por grupo)</option>
+                        <option value="master">Master (Acesso total)</option>
+                    </select>
+                </div>
+                <div class="col-span-2" style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 10px; border-top: 1px solid var(--border-light); padding-top: 20px;">
+                    <button type="button" class="access-btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px 24px; border-radius: var(--border-radius-md);" onclick="closeCreateUserModal()">Cancelar</button>
+                    <button type="submit" class="btn-submit" style="width: auto; padding: 12px 40px; margin-top:0;" id="btn-create-user">Criar Usuário</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 🔐 DIALOG MODAL 3: PERMISSÕES DE AÇÕES DO GRUPO EDITOR -->
+    <div id="group-actions-modal-overlay" class="modal-overlay">
+        <div class="modal-card">
+            <button type="button" class="modal-close-btn" onclick="closeGroupActionsModal()">&times;</button>
+            <h2 class="panel-heading"><i class="fa-solid fa-lock-open"></i> Permissões de Ação do Grupo (Editor)</h2>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px;">Defina quais ações ativas de manipulação de dados os Editores podem executar no painel:</p>
+            
+            <form id="permissions-actions-form" onsubmit="submitActionsPermissions(event)">
+                <div class="permissions-box-list">
+                    <label class="permission-checkbox-item">
+                        <input type="checkbox" id="perm_act_upload" value="upload_images">
+                        <span>Fazer Upload de Novas Fotos (Galeria e Popups)</span>
+                    </label>
+                    <label class="permission-checkbox-item">
+                        <input type="checkbox" id="perm_act_delete" value="delete_images">
+                        <span>Excluir Fotos Existentes (Galeria e Popups)</span>
+                    </label>
+                    <label class="permission-checkbox-item">
+                        <input type="checkbox" id="perm_act_create_popup" value="create_popups">
+                        <span>Criar Novos Popups Promocionais</span>
+                    </label>
+                    <label class="permission-checkbox-item">
+                        <input type="checkbox" id="perm_act_delete_popup" value="delete_popups">
+                        <span>Excluir Popups Promocionais Cadastrados</span>
+                    </label>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 25px; border-top: 1px solid var(--border-light); padding-top: 20px;">
+                    <button type="button" class="access-btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px 24px; border-radius: var(--border-radius-md);" onclick="closeGroupActionsModal()">Cancelar</button>
+                    <button type="submit" class="btn-submit" style="width: auto; padding: 12px 35px; margin-top:0;" id="btn-save-actions-perm">Salvar Permissões de Ação</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 🔐 DIALOG MODAL 4: PÁGINAS DE ACESSO PARA EDIÇÃO DO GRUPO EDITOR -->
+    <div id="group-pages-modal-overlay" class="modal-overlay">
+        <div class="modal-card">
+            <button type="button" class="modal-close-btn" onclick="closeGroupPagesModal()">&times;</button>
+            <h2 class="panel-heading"><i class="fa-solid fa-lock"></i> Páginas de Acesso para Edição (Grupo Editor)</h2>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px;">Selecione quais seções/páginas do site os editores possuem permissão para reconfigurar:</p>
+            
+            <form id="permissions-pages-form" onsubmit="submitPagesPermissions(event)">
+                <div class="permissions-box-list">
+                    <label class="permission-checkbox-item">
+                        <input type="checkbox" id="perm_pg_announcement" value="edit_announcement">
+                        <span>Editar Barra de Anúncio (Topo do site)</span>
+                    </label>
+                    <label class="permission-checkbox-item">
+                        <input type="checkbox" id="perm_pg_contacts" value="edit_contacts">
+                        <span>Editar Telefones de Contato (Piracicaba e São Carlos)</span>
+                    </label>
+                    <label class="permission-checkbox-item">
+                        <input type="checkbox" id="perm_pg_socials" value="edit_socials">
+                        <span>Editar Redes Sociais e Texto de Orçamento</span>
+                    </label>
+                    <label class="permission-checkbox-item">
+                        <input type="checkbox" id="perm_pg_popups" value="edit_popups">
+                        <span>Editar Módulo de Popups Promocionais</span>
+                    </label>
+                    <label class="permission-checkbox-item">
+                        <input type="checkbox" id="perm_pg_gallery" value="edit_gallery">
+                        <span>Editar Módulo da Galeria de Fotos</span>
+                    </label>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 25px; border-top: 1px solid var(--border-light); padding-top: 20px;">
+                    <button type="button" class="access-btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px 24px; border-radius: var(--border-radius-md);" onclick="closeGroupPagesModal()">Cancelar</button>
+                    <button type="submit" class="btn-submit" style="width: auto; padding: 12px 35px; margin-top:0;" id="btn-save-pages-perm">Salvar Páginas de Acesso</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 🔐 DIALOG MODAL 5: CONFIRMAÇÃO DE EXCLUSÃO CUSTOMIZADA -->
+    <div id="confirm-modal-overlay" class="modal-overlay">
+        <div class="modal-card" style="max-width: 450px; text-align: center; padding: 30px;">
+            <div style="font-size: 40px; color: var(--primary-red); margin-bottom: 15px;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; margin-bottom: 10px;" id="confirm-title">Confirmar Exclusão</h3>
+            <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 25px; line-height: 1.5;" id="confirm-message">Deseja realmente prosseguir com esta ação?</p>
+            
+            <div style="display: flex; justify-content: center; gap: 15px;">
+                <button type="button" class="access-btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 10px 24px; border-radius: var(--border-radius-md);" onclick="closeConfirmModal(false)">Cancelar</button>
+                <button type="button" class="btn-submit" style="width: auto; padding: 10px 30px; margin-top: 0; background: #ff4757; color: white; border-color: #ff4757;" onclick="closeConfirmModal(true)">Sim, Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert toast feedback -->
+    <div id="toast-msg" class="toast">
+        <i id="toast-icon" class="fa-solid"></i>
+        <span id="toast-text">Feedback</span>
+    </div>
+
+    <!-- JS Logic -->
+    <script>
+        let confirmResolve = null;
+
+        window.customConfirm = function(title, message) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            document.getElementById('confirm-modal-overlay').classList.add('show');
+            return new Promise((resolve) => {
+                confirmResolve = resolve;
+            });
+        }
+
+        window.closeConfirmModal = function(result) {
+            document.getElementById('confirm-modal-overlay').classList.remove('show');
+            if (confirmResolve) {
+                confirmResolve(result);
+                confirmResolve = null;
+            }
+        }
+
+        const AUTH_TOKEN_KEY = "pizza_home_admin_token";
+        let activeToken = localStorage.getItem(AUTH_TOKEN_KEY) || "";
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (activeToken) {
+                showDashboard();
+            } else {
+                showLogin();
+            }
+        });
+
+        // Show/Hide page elements
+        function showLogin() {
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('admin-dashboard').style.display = 'none';
+        }
+
+        function showDashboard() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('admin-dashboard').style.display = 'flex';
+            
+            const role = localStorage.getItem("pizza_home_admin_role") || "editor";
+            const username = localStorage.getItem("pizza_home_admin_username") || "Admin";
+
+            // Update user badge info in sidebar
+            const avatar = document.getElementById('userAvatar');
+            if (avatar) avatar.textContent = username.substring(0, 1).toUpperCase();
+            
+            const profileName = document.getElementById('userProfileName');
+            if (profileName) profileName.textContent = username;
+
+            const profileRole = document.getElementById('userProfileRole');
+            if (profileRole) profileRole.textContent = role;
+
+            const usersNavBtn = document.getElementById('menu-btn-users');
+            if (role === "master") {
+                if (usersNavBtn) usersNavBtn.style.display = 'block';
+                loadUsers();
+                loadPermissions();
+            } else {
+                if (usersNavBtn) usersNavBtn.style.display = 'none';
+            }
+            
+            loadSiteData();
+            loadPopups();
+        }
+
+        // Action Toast Feedback
+        function showToast(text, type = "success") {
+            const toast = document.getElementById('toast-msg');
+            const icon = document.getElementById('toast-icon');
+            const label = document.getElementById('toast-text');
+
+            toast.className = `toast ${type} show`;
+            label.textContent = text;
+
+            if (type === "success") {
+                icon.className = "fa-solid fa-circle-check";
+            } else {
+                icon.className = "fa-solid fa-circle-exclamation";
+            }
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Submit Login Form
+        async function submitLogin(event) {
+            event.preventDefault();
+            const userInput = document.getElementById('admin-user');
+            const passInput = document.getElementById('admin-pass');
+            const submitBtn = document.getElementById('btn-login-text');
+            const originalText = submitBtn.textContent;
+
+            submitBtn.innerHTML = `<span class="spinner"></span> Entrando...`;
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: userInput.value, password: passInput.value })
+                });
+
+                const resData = await response.json();
+                if (resData.success) {
+                    activeToken = resData.token;
+                    localStorage.setItem(AUTH_TOKEN_KEY, activeToken);
+                    localStorage.setItem("pizza_home_admin_role", resData.role);
+                    localStorage.setItem("pizza_home_admin_username", resData.username);
+                    showToast("Login efetuado com sucesso!", "success");
+                    userInput.value = "";
+                    passInput.value = "";
+                    showDashboard();
+                } else {
+                    showToast(resData.error || "Usuário ou senha inválidos.", "error");
+                }
+            } catch (err) {
+                showToast("Erro de comunicação com o servidor.", "error");
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Logout action
+        function performLogout() {
+            activeToken = "";
+            localStorage.removeItem(AUTH_TOKEN_KEY);
+            localStorage.removeItem("pizza_home_admin_role");
+            localStorage.removeItem("pizza_home_admin_username");
+            showToast("Sessão finalizada.");
+            showLogin();
+        }
+
+        // Switch panel tabs via Sidebar
+        function switchSidebarTab(tabId, button) {
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.style.display = 'none';
+            });
+            document.querySelectorAll('.menu-item-btn').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            document.getElementById(tabId).style.display = 'block';
+            button.classList.add('active');
+            
+            // Auto reload lists
+            if (tabId === 'tab-popup') {
+                loadPopups();
+                closePopupForm(); 
+            } else if (tabId === 'tab-users') {
+                loadUsers();
+                loadPermissions();
+            }
+        }
+
+        // Load all data from API
+        let currentSiteData = {};
+        async function loadSiteData() {
+            try {
+                const response = await fetch('/api/public/site-data');
+                const data = await response.json();
+                currentSiteData = data;
+
+                // Load Info Tab Values
+                document.getElementById('topAnnouncement').value = data.topAnnouncement || "";
+                document.getElementById('phonePira').value = data.phonePira || "";
+                document.getElementById('phoneSaoCarlos').value = data.phoneSaoCarlos || "";
+                document.getElementById('whatsappNumber').value = data.whatsappNumber || "";
+                document.getElementById('whatsappText').value = data.whatsappText || "";
+                document.getElementById('instagramUrl').value = data.instagramUrl || "";
+                document.getElementById('newAdminPassword').value = ""; // Always start empty
+
+                // Load Gallery Grid
+                renderGalleryGrid(data.gallery || []);
+
+            } catch (err) {
+                showToast("Falha ao carregar dados do site.", "error");
+            }
+        }
+
+        // Render Gallery Photos Grid
+        function renderGalleryGrid(images) {
+            const container = document.getElementById('gallery-container');
+            container.innerHTML = "";
+
+            if (images.length === 0) {
+                container.innerHTML = `<div style="grid-column: span 10; text-align: center; color: var(--text-secondary); font-size: 13.5px; padding: 40px 0;">Nenhuma imagem cadastrada na galeria de fotos. O site está rodando com as imagens padrões locais.</div>`;
+                return;
+            }
+
+            images.forEach(img => {
+                const isObj = (typeof img === 'object' && img !== null);
+                const id = isObj ? img.id : img;
+                const url = isObj ? img.url : img;
+                const published = isObj ? img.published !== false : true;
+                const title = isObj ? (img.title || "") : "";
+
+                const card = document.createElement('div');
+                card.className = "gallery-item-card" + (published ? "" : " unpublished");
+                
+                const starIcon = published ? 'fa-solid fa-star' : 'fa-regular fa-star';
+                const starTitle = published ? 'Despublicar foto (retirar do site)' : 'Publicar foto no site';
+
+                card.innerHTML = `
+                    <img src="${url}" alt="${title || "Foto da Galeria"}" title="${title}">
+                    <div class="gallery-item-overlay">
+                        <button class="gallery-action-btn btn-star-gold" onclick="togglePublishGalleryImage('${id}', ${published})" title="${starTitle}">
+                            <i class="${starIcon}"></i>
+                        </button>
+                        <button class="gallery-action-btn btn-edit-blue" onclick="editGalleryImageTitle('${id}', '${title.replace(/'/g, "\\'")}')" title="Editar legenda/título">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button class="gallery-action-btn btn-delete-red" onclick="deleteGalleryImage('${id}')" title="Excluir foto permanentemente">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Submit Configurations Tab
+        async function submitConfig(event) {
+            event.preventDefault();
+            const saveBtn = document.getElementById('btn-save-config');
+            const originalText = saveBtn.textContent;
+            saveBtn.innerHTML = `<span class="spinner"></span> Salvando...`;
+            saveBtn.disabled = true;
+
+            const payload = {
+                topAnnouncement: document.getElementById('topAnnouncement').value,
+                phonePira: document.getElementById('phonePira').value,
+                phoneSaoCarlos: document.getElementById('phoneSaoCarlos').value,
+                whatsappNumber: document.getElementById('whatsappNumber').value,
+                whatsappText: document.getElementById('whatsappText').value,
+                instagramUrl: document.getElementById('instagramUrl').value
+            };
+
+            try {
+                // 1. Save general configurations
+                let response = await fetch('/api/admin/site-data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${activeToken}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                let result = await response.json();
+                if (!result.success) {
+                    showToast(result.error || "Erro ao salvar.", "error");
+                    return;
+                }
+
+                // 2. Change own password if requested
+                const newPass = document.getElementById('newAdminPassword').value.trim();
+                if (newPass) {
+                    const currentUsername = localStorage.getItem("pizza_home_admin_username");
+                    const passResponse = await fetch(`/api/admin/users/${currentUsername}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${activeToken}`
+                        },
+                        body: JSON.stringify({ password: newPass })
+                    });
+                    const passResult = await passResponse.json();
+                    if (!passResult.success) {
+                        showToast("Configurações salvas, mas houve erro ao atualizar sua senha.", "error");
+                        return;
+                    }
+                    showToast("Configurações e senha atualizadas!", "success");
+                } else {
+                    showToast("Configurações atualizadas!", "success");
+                }
+
+                document.getElementById('newAdminPassword').value = "";
+                loadSiteData();
+
+            } catch (err) {
+                showToast("Erro ao comunicar com o servidor.", "error");
+            } finally {
+                saveBtn.textContent = originalText;
+                saveBtn.disabled = false;
+            }
+        }
+
+        // --- MULTIPLE POPUPS LOGIC ---
+        let currentPopups = [];
+        let editingPopupId = null;
+        let popupImageUrl = "";
+
+        async function loadPopups() {
+            try {
+                const response = await fetch('/api/admin/popups', {
+                    headers: { 'Authorization': `Bearer ${activeToken}` }
+                });
+                if (!response.ok) return;
+                currentPopups = await response.json();
+                renderPopupsTable(currentPopups);
+            } catch (err) {
+                showToast("Falha ao carregar lista de popups.", "error");
+            }
+        }
+
+        function renderPopupsTable(popups) {
+            const tbody = document.getElementById('popups-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = "";
+
+            if (popups.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-secondary); padding: 25px 0;">Nenhum popup cadastrado. Clique no botão "Criar Popup" para criar o seu primeiro banner agendado.</td></tr>`;
+                return;
+            }
+
+            popups.forEach(p => {
+                const tr = document.createElement('tr');
+                
+                const statusBadge = p.active 
+                    ? `<span style="background: rgba(46, 213, 115, 0.08); color: #2ed573; padding: 4px 8px; border-radius: 4px; font-weight:700; font-size:11px; text-transform:uppercase;">Ativo</span>`
+                    : `<span style="background: rgba(255, 71, 87, 0.08); color: #ff4757; padding: 4px 8px; border-radius: 4px; font-weight:700; font-size:11px; text-transform:uppercase;">Inativo</span>`;
+
+                const startStr = p.startDate ? new Date(p.startDate).toLocaleString('pt-BR') : "Imediato";
+                const endStr = p.endDate ? new Date(p.endDate).toLocaleString('pt-BR') : "Indeterminado";
+
+                tr.innerHTML = `
+                    <td style="font-weight:700;">${p.title}</td>
+                    <td>${statusBadge}</td>
+                    <td style="font-size:13px; color:var(--text-secondary);">${startStr}</td>
+                    <td style="font-size:13px; color:var(--text-secondary);">${endStr}</td>
+                    <td style="text-align: right;">
+                        <button class="btn-action-alt-senha" style="border-color: rgba(52,152,219,0.3); color:#3498db; margin-right:8px;" onclick="editPopup('${p.id}')"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
+                        <button class="btn-remove-popup-img" onclick="deletePopup('${p.id}')"><i class="fa-solid fa-trash"></i> Excluir</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Show edit/create popup modal dialog
+        function showPopupForm(popupId = null) {
+            const modal = document.getElementById('popup-modal-overlay');
+            const formTitle = document.getElementById('popup-form-title');
+            
+            editingPopupId = popupId;
+
+            // Clear inputs if creating
+            if (!popupId) {
+                formTitle.innerHTML = `<i class="fa-solid fa-plus"></i> Cadastrar Novo Popup`;
+                document.getElementById('popupActive').checked = true;
+                document.getElementById('popupTitle').value = "";
+                document.getElementById('popupMessage').value = "";
+                document.getElementById('popupStartDate').value = "";
+                document.getElementById('popupEndDate').value = "";
+                document.getElementById('popupLinkUrl').value = "";
+                popupImageUrl = "";
+                
+                document.getElementById('popup-img-preview-box').style.display = 'none';
+                document.getElementById('popup-preview-img').src = "";
+            } else {
+                formTitle.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Editar Popup Selecionado`;
+                const popup = currentPopups.find(p => p.id === popupId);
+                if (!popup) return;
+
+                document.getElementById('popupActive').checked = popup.active;
+                document.getElementById('popupTitle').value = popup.title;
+                document.getElementById('popupMessage').value = popup.message;
+                
+                // Format datetime values (YYYY-MM-DDTHH:MM)
+                document.getElementById('popupStartDate').value = popup.startDate || "";
+                document.getElementById('popupEndDate').value = popup.endDate || "";
+                document.getElementById('popupLinkUrl').value = popup.linkUrl || "";
+                popupImageUrl = popup.imageUrl || "";
+
+                const previewBox = document.getElementById('popup-img-preview-box');
+                const previewImg = document.getElementById('popup-preview-img');
+                if (popupImageUrl) {
+                    previewImg.src = popupImageUrl;
+                    previewBox.style.display = 'flex';
+                } else {
+                    previewImg.src = "";
+                    previewBox.style.display = 'none';
+                }
+            }
+
+            modal.classList.add('show');
+        }
+
+        function closePopupForm() {
+            document.getElementById('popup-modal-overlay').classList.remove('show');
+            editingPopupId = null;
+            popupImageUrl = "";
+        }
+
+        // Upload image specifically for active editing popup form
+        async function uploadPopupImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            showToast("Fazendo upload do banner do popup...");
+
+            try {
+                const base64Data = await fileToBase64(file);
+                const response = await fetch('/api/admin/gallery/upload', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${activeToken}`
+                    },
+                    body: JSON.stringify({
+                        fileData: base64Data,
+                        fileName: file.name,
+                        isPopup: true
+                    })
+                });
+
+                const res = await response.json();
+                if (res.success) {
+                    showToast("Imagem de banner carregada!", "success");
+                    popupImageUrl = res.path;
+                    
+                    const previewBox = document.getElementById('popup-img-preview-box');
+                    const previewImg = document.getElementById('popup-preview-img');
+                    previewImg.src = popupImageUrl;
+                    previewBox.style.display = 'flex';
+                } else {
+                    showToast(res.error || "Erro no upload da imagem.", "error");
+                }
+            } catch (e) {
+                showToast("Falha ao processar arquivo.", "error");
+            } finally {
+                document.getElementById('popup-file-input').value = "";
+            }
+        }
+
+        function deleteActivePopupImage() {
+            popupImageUrl = "";
+            document.getElementById('popup-img-preview-box').style.display = 'none';
+            document.getElementById('popup-preview-img').src = "";
+            showToast("Imagem desassociada do popup.");
+        }
+
+        // Submit popup create/edit form
+        async function submitPopupForm(event) {
+            event.preventDefault();
+            const saveBtn = document.getElementById('btn-save-popup');
+            const originalText = saveBtn.textContent;
+            saveBtn.innerHTML = `<span class="spinner"></span> Salvando...`;
+            saveBtn.disabled = true;
+
+            const payload = {
+                title: document.getElementById('popupTitle').value,
+                message: document.getElementById('popupMessage').value,
+                active: document.getElementById('popupActive').checked,
+                startDate: document.getElementById('popupStartDate').value,
+                endDate: document.getElementById('popupEndDate').value,
+                linkUrl: document.getElementById('popupLinkUrl').value,
+                imageUrl: popupImageUrl
+            };
+
+            const url = editingPopupId ? `/api/admin/popups/${editingPopupId}` : '/api/admin/popups';
+            const method = editingPopupId ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${activeToken}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showToast(editingPopupId ? "Popup atualizado com sucesso!" : "Novo popup cadastrado!", "success");
+                    closePopupForm();
+                    loadPopups();
+                } else {
+                    showToast(result.error || "Erro ao salvar.", "error");
+                }
+            } catch (err) {
+                showToast("Erro ao se conectar ao servidor.", "error");
+            } finally {
+                saveBtn.textContent = originalText;
+                saveBtn.disabled = false;
+            }
+        }
+
+        // Edit popup click
+        function editPopup(popupId) {
+            showPopupForm(popupId);
+        }
+
+        // Delete popup
+        async function deletePopup(popupId) {
+            const confirmed = await customConfirm("Excluir Popup", "Deseja realmente remover permanentemente este popup agendado?");
+            if (!confirmed) return;
+
+            try {
+                const response = await fetch(`/api/admin/popups/${popupId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${activeToken}` }
+                });
+                const res = await response.json();
+                if (res.success) {
+                    showToast("Popup removido do painel.", "success");
+                    loadPopups();
+                } else {
+                    showToast(res.error || "Erro ao excluir popup.", "error");
+                }
+            } catch (err) {
+                showToast("Erro de comunicação com o servidor.", "error");
+            }
+        }
+
+        // Helper to convert File object to Base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // --- GALERIA DE FOTOS ---
+        async function uploadGalleryImages(event) {
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+
+            const loadingIndicator = document.getElementById('gallery-loading-indicator');
+            if (loadingIndicator) loadingIndicator.style.display = 'block';
+
+            let countSuccess = 0;
+            let countError = 0;
+
+            for (let file of files) {
+                try {
+                    const base64Data = await fileToBase64(file);
+                    const response = await fetch('/api/admin/gallery/upload', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${activeToken}`
+                        },
+                        body: JSON.stringify({
+                            fileData: base64Data,
+                            fileName: file.name,
+                            isPopup: false
+                        })
+                    });
+
+                    const res = await response.json();
+                    if (res.success) {
+                        countSuccess++;
+                    } else {
+                        countError++;
+                    }
+                } catch (e) {
+                    countError++;
+                }
+            }
+
+            if (loadingIndicator) loadingIndicator.style.display = 'none';
+            document.getElementById('gallery-file-input').value = "";
+
+            if (countSuccess > 0) {
+                showToast(`Sucesso! Adicionado ${countSuccess} foto(s) na galeria.`, "success");
+                loadSiteData();
+            }
+            if (countError > 0) {
+                showToast(`Falha ao carregar ${countError} foto(s).`, "error");
+            }
+        }
+
+        async function togglePublishGalleryImage(id, currentPublished) {
+            try {
+                const response = await fetch(`/api/admin/gallery/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${activeToken}`
+                    },
+                    body: JSON.stringify({ published: !currentPublished })
+                });
+                const res = await response.json();
+                if (res.success) {
+                    showToast(!currentPublished ? "Foto publicada no site!" : "Foto despublicada com sucesso.", "success");
+                    loadSiteData();
+                } else {
+                    showToast(res.error || "Erro ao atualizar status de publicação.", "error");
+                }
+            } catch (err) {
+                showToast("Erro ao se conectar com o servidor.", "error");
+            }
+        }
+
+        async function editGalleryImageTitle(id, currentTitle) {
+            const newTitle = prompt("Digite a legenda ou título para esta foto da galeria:", currentTitle);
+            if (newTitle === null) return;
+
+            try {
+                const response = await fetch(`/api/admin/gallery/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${activeToken}`
+                    },
+                    body: JSON.stringify({ title: newTitle.trim() })
+                });
+                const res = await response.json();
+                if (res.success) {
+                    showToast("Legenda da foto atualizada!", "success");
+                    loadSiteData();
+                } else {
+                    showToast(res.error || "Erro ao atualizar legenda.", "error");
+                }
+            } catch (err) {
+                showToast("Erro de comunicação com o servidor.", "error");
+            }
+        }
+
+        async function deleteGalleryImage(id) {
+            const confirmed = await customConfirm("Excluir Foto", "Deseja realmente remover esta foto da galeria?");
+            if (!confirmed) return;
+
+            try {
+                const response = await fetch(`/api/admin/gallery/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${activeToken}` }
+                });
+                const res = await response.json();
+                if (res.success) {
+                    showToast("Foto excluída com sucesso.", "success");
+                    loadSiteData();
+                } else {
+                    showToast(res.error || "Erro ao excluir foto.", "error");
+                }
+            } catch (err) {
+                showToast("Erro ao se conectar com o servidor.", "error");
+            }
+        }
+
+        // --- USER MANAGEMENT SCRIPTS (Master Only) ---
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/admin/users', {
+                    headers: { 'Authorization': `Bearer ${activeToken}` }
+                });
+                if (!response.ok) return;
+                const users = await response.json();
+                renderUsersTable(users);
+            } catch (err) {
+                console.error("Error loading users:", err);
+            }
+        }
+
+        function renderUsersTable(users) {
+            const tbody = document.getElementById('users-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = "";
+            
+            const currentUser = localStorage.getItem("pizza_home_admin_username");
+
+            users.forEach(u => {
+                const tr = document.createElement('tr');
+                
+                const isCurrentUser = currentUser && currentUser.toLowerCase() === u.username.toLowerCase();
+                
+                const deleteBtn = isCurrentUser 
+                    ? `<span style="font-size:12px; color: var(--text-secondary); font-style:italic;">(Você)</span>` 
+                    : `<button class="btn-remove-popup-img" style="margin-left: 10px;" onclick="deleteUser('${u.username}')"><i class="fa-solid fa-trash"></i> Excluir</button>`;
+                
+                tr.innerHTML = `
+                    <td style="padding: 14px 16px; font-weight: 700;">${u.username}</td>
+                    <td style="padding: 14px 16px;"><span class="badge-role ${u.role === 'master' ? 'badge-master' : 'badge-editor'}">${u.role}</span></td>
+                    <td style="padding: 14px 16px; text-align: right;">
+                        <button class="btn-action-alt-senha" onclick="changeUserPasswordPrompt('${u.username}')"><i class="fa-solid fa-key"></i> Alterar Senha</button>
+                        ${deleteBtn}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Modals overlay controls
+        function showCreateUserModal() {
+            document.getElementById('newUsername').value = "";
+            document.getElementById('newUserPassword').value = "";
+            document.getElementById('newUserRole').value = "editor";
+            document.getElementById('user-modal-overlay').classList.add('show');
+        }
+
+        function closeCreateUserModal() {
+            document.getElementById('user-modal-overlay').classList.remove('show');
+        }
+
+        async function submitCreateUser(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('newUsername');
+            const passwordInput = document.getElementById('newUserPassword');
+            const roleSelect = document.getElementById('newUserRole');
+            const createBtn = document.getElementById('btn-create-user');
+            
+            const originalText = createBtn.textContent;
+            createBtn.innerHTML = `<span class="spinner"></span> Criando...`;
+            createBtn.disabled = true;
+
+            const payload = {
+                username: usernameInput.value,
+                password: passwordInput.value,
+                role: roleSelect.value
+            };
+
+            try {
+                const response = await fetch('/api/admin/users', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${activeToken}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const res = await response.json();
+                if (res.success) {
+                    showToast("Usuário cadastrado com sucesso!", "success");
+                    closeCreateUserModal();
+                    loadUsers();
+                } else {
+                    showToast(res.error || "Erro ao cadastrar usuário.", "error");
+                }
+            } catch (e) {
+                showToast("Erro ao comunicar com o servidor.", "error");
+            } finally {
+                createBtn.textContent = originalText;
+                createBtn.disabled = false;
+            }
+        }
+
+        async function changeUserPasswordPrompt(username) {
+            const newPass = prompt(`Digite a nova senha para o usuário "${username}":`);
+            if (newPass === null) return;
+            if (newPass.trim() === "") {
+                alert("A senha não pode estar em branco.");
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/users/${username}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${activeToken}`
+                    },
+                    body: JSON.stringify({ password: newPass })
+                });
+                const res = await response.json();
+                if (res.success) {
+                    showToast(`Senha de "${username}" atualizada com sucesso!`, "success");
+                } else {
+                    showToast(res.error || "Erro ao atualizar senha.", "error");
+                }
+            } catch (e) {
+                showToast("Erro ao se conectar ao servidor.", "error");
+            }
+        }
+
+        async function deleteUser(username) {
+            const confirmed = await customConfirm("Excluir Usuário", `Tem certeza que deseja excluir permanentemente o usuário "${username}"?`);
+            if (!confirmed) return;
+
+            try {
+                const response = await fetch(`/api/admin/users/${username}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${activeToken}` }
+                });
+                const res = await response.json();
+                if (res.success) {
+                    showToast(`Usuário "${username}" removido.`, "success");
+                    loadUsers();
+                } else {
+                    showToast(res.error || "Erro ao remover usuário.", "error");
+                }
+            } catch (err) {
+                showToast("Erro ao comunicar com o servidor.", "error");
+            }
+        }
+
+        // --- GROUP PERMISSIONS MODALS ---
+        let currentRolePermissions = { editor: { actions: [], pages: [] } };
+
+        async function loadPermissions() {
+            try {
+                const response = await fetch('/api/admin/permissions', {
+                    headers: { 'Authorization': `Bearer ${activeToken}` }
+                });
+                if (!response.ok) return;
+                const permissions = await response.json();
+                currentRolePermissions = permissions;
+            } catch (e) {
+                console.error("Error loading group permissions:", e);
+            }
+        }
+
+        // 1. Group Actions Modal
+        function showGroupActionsModal() {
+            // Fill checkboxes based on loaded permissions
+            const actions = currentRolePermissions.editor?.actions || [];
+            document.getElementById('perm_act_upload').checked = actions.includes('upload_images');
+            document.getElementById('perm_act_delete').checked = actions.includes('delete_images');
+            document.getElementById('perm_act_create_popup').checked = actions.includes('create_popups');
+            document.getElementById('perm_act_delete_popup').checked = actions.includes('delete_popups');
+
+            document.getElementById('group-actions-modal-overlay').classList.add('show');
+        }
+
+        function closeGroupActionsModal() {
+            document.getElementById('group-actions-modal-overlay').classList.remove('show');
+        }
+
+        async function submitActionsPermissions(event) {
+            event.preventDefault();
+            const saveBtn = document.getElementById('btn-save-actions-perm');
+            const originalText = saveBtn.textContent;
+            saveBtn.innerHTML = `<span class="spinner"></span> Gravando...`;
+            saveBtn.disabled = true;
+
+            const selectedActions = [];
+            if (document.getElementById('perm_act_upload').checked) selectedActions.push('upload_images');
+            if (document.getElementById('perm_act_delete').checked) selectedActions.push('delete_images');
+            if (document.getElementById('perm_act_create_popup').checked) selectedActions.push('create_popups');
+            if (document.getElementById('perm_act_delete_popup').checked) selectedActions.push('delete_popups');
+
+            // Merge with existing pages permissions
+            const pages = currentRolePermissions.editor?.pages || [];
+            const payload = {
+                editor: {
+                    actions: selectedActions,
+                    pages: pages
+                }
+            };
+
+            try {
+                const response = await fetch('/api/admin/permissions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${activeToken}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const res = await response.json();
+                if (res.success) {
+                    showToast("Permissões de ações atualizadas!", "success");
+                    closeGroupActionsModal();
+                    loadPermissions();
+                } else {
+                    showToast(res.error || "Erro ao salvar permissões.", "error");
+                }
+            } catch (e) {
+                showToast("Erro de comunicação com o servidor.", "error");
+            } finally {
+                saveBtn.textContent = originalText;
+                saveBtn.disabled = false;
+            }
+        }
+
+        // 2. Access Pages Modal
+        function showGroupPagesModal() {
+            // Fill checkboxes based on loaded permissions
+            const pages = currentRolePermissions.editor?.pages || [];
+            document.getElementById('perm_pg_announcement').checked = pages.includes('edit_announcement');
+            document.getElementById('perm_pg_contacts').checked = pages.includes('edit_contacts');
+            document.getElementById('perm_pg_socials').checked = pages.includes('edit_socials');
+            document.getElementById('perm_pg_popups').checked = pages.includes('edit_popups');
+            document.getElementById('perm_pg_gallery').checked = pages.includes('edit_gallery');
+
+            document.getElementById('group-pages-modal-overlay').classList.add('show');
+        }
+
+        function closeGroupPagesModal() {
+            document.getElementById('group-pages-modal-overlay').classList.remove('show');
+        }
+
+        async function submitPagesPermissions(event) {
+            event.preventDefault();
+            const saveBtn = document.getElementById('btn-save-pages-perm');
+            const originalText = saveBtn.textContent;
+            saveBtn.innerHTML = `<span class="spinner"></span> Gravando...`;
+            saveBtn.disabled = true;
+
+            const selectedPages = [];
+            if (document.getElementById('perm_pg_announcement').checked) selectedPages.push('edit_announcement');
+            if (document.getElementById('perm_pg_contacts').checked) selectedPages.push('edit_contacts');
+            if (document.getElementById('perm_pg_socials').checked) selectedPages.push('edit_socials');
+            if (document.getElementById('perm_pg_popups').checked) selectedPages.push('edit_popups');
+            if (document.getElementById('perm_pg_gallery').checked) selectedPages.push('edit_gallery');
+
+            // Merge with existing actions permissions
+            const actions = currentRolePermissions.editor?.actions || [];
+            const payload = {
+                editor: {
+                    actions: actions,
+                    pages: selectedPages
+                }
+            };
+
+            try {
+                const response = await fetch('/api/admin/permissions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${activeToken}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const res = await response.json();
+                if (res.success) {
+                    showToast("Páginas de acesso de edição atualizadas!", "success");
+                    closeGroupPagesModal();
+                    loadPermissions();
+                } else {
+                    showToast(res.error || "Erro ao salvar permissões.", "error");
+                }
+            } catch (e) {
+                showToast("Erro de comunicação com o servidor.", "error");
+            } finally {
+                saveBtn.textContent = originalText;
+                saveBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

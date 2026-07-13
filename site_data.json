@@ -1,0 +1,88 @@
+{
+  "users": [
+    {
+      "username": "admin",
+      "password": "admin123",
+      "role": "master"
+    }
+  ],
+  "topAnnouncement": "🍕 Atendemos Piracicaba e região em um raio de até 200km!",
+  "whatsappNumber": "5519996690579",
+  "whatsappText": "Olá, gostaria de solicitar um orçamento para o rodízio de pizza!",
+  "instagramUrl": "https://www.instagram.com/pizzahome_piracicaba/",
+  "phonePira": "(19) 9 9669-0579",
+  "phoneSaoCarlos": "(16) 9 9767-6613",
+  "gallery": [
+    {
+      "id": "g1",
+      "url": "img/gallery1.jpg",
+      "published": true,
+      "title": "Buffet Completo Pizza Home"
+    },
+    {
+      "id": "g2",
+      "url": "img/gallery2.jpg",
+      "published": true,
+      "title": "Rodízio a Domicílio"
+    },
+    {
+      "id": "g3",
+      "url": "img/gallery3.jpg",
+      "published": true,
+      "title": "Forno de Pizza Profissional"
+    },
+    {
+      "id": "g4",
+      "url": "img/gallery4.png",
+      "published": true,
+      "title": "Pizzaiolos Preparando Ingredientes"
+    },
+    {
+      "id": "g5",
+      "url": "img/gallery5.jpg",
+      "published": true,
+      "title": "Pizzas de Sabores Nobres"
+    },
+    {
+      "id": "g6",
+      "url": "img/gallery6.jpg",
+      "published": true,
+      "title": "Atendimento Diferenciado"
+    },
+    {
+      "id": "g7",
+      "url": "img/gallery7.jpg",
+      "published": true,
+      "title": "Massa Fina e Crocante"
+    }
+  ],
+  "popups": [
+    {
+      "id": "1783964794775",
+      "active": false,
+      "title": "Novidades da Pizza Home",
+      "message": "Temos datas disponíveis para este final de semana! Clique no botão abaixo para falar conosco e reservar o seu buffet de rodízio.",
+      "imageUrl": "",
+      "linkUrl": "",
+      "startDate": "",
+      "endDate": ""
+    }
+  ],
+  "rolePermissions": {
+    "editor": {
+      "actions": [
+        "upload_images",
+        "delete_images",
+        "create_popups",
+        "delete_popups"
+      ],
+      "pages": [
+        "edit_announcement",
+        "edit_contacts",
+        "edit_socials",
+        "edit_popups",
+        "edit_gallery"
+      ]
+    }
+  }
+}

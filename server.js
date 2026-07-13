@@ -53,6 +53,625 @@ app.get('/home', (req, res) => {
     res.sendFile(path.join(__dirname, 'home.html'));
 });
 
+app.get('/admin', (req, res) => {
+    res.sendFile(path.join(__dirname, 'admin.html'));
+});
+
+// --- PORTABLE WEBSITE ADMIN API ENDPOINTS ---
+const siteDataPath = path.join(__dirname, 'site_data.json');
+const galleryDir = path.join(__dirname, 'img', 'gallery');
+
+// Ensure gallery folder exists
+if (!fs.existsSync(galleryDir)) {
+    fs.mkdirSync(galleryDir, { recursive: true });
+}
+
+// Function to read site data
+function readSiteData() {
+    let data;
+    try {
+        if (fs.existsSync(siteDataPath)) {
+            const raw = fs.readFileSync(siteDataPath, 'utf8');
+            data = JSON.parse(raw);
+        }
+    } catch (e) {
+        console.error("Error reading site_data.json:", e.message);
+    }
+    
+    if (!data) {
+        data = {
+            users: [
+                {
+                    username: "admin",
+                    password: "admin123",
+                    role: "master"
+                }
+            ],
+            topAnnouncement: "🍕 Atendemos Piracicaba e região em um raio de até 200km!",
+            whatsappNumber: "5519996690579",
+            whatsappText: "Olá, gostaria de solicitar um orçamento para o rodízio de pizza!",
+            instagramUrl: "https://www.instagram.com/pizzahome_piracicaba/",
+            phonePira: "(19) 9 9669-0579",
+            phoneSaoCarlos: "(16) 9 9767-6613",
+            popups: [],
+            gallery: [],
+            rolePermissions: {
+                editor: {
+                    actions: ["upload_images", "delete_images", "create_popups", "delete_popups"],
+                    pages: ["edit_announcement", "edit_contacts", "edit_socials", "edit_popups", "edit_gallery"]
+                }
+            }
+        };
+        writeSiteData(data);
+    }
+
+    // Automatically migrate from adminPassword to users array
+    if (data.adminPassword) {
+        data.users = [
+            {
+                username: "admin",
+                password: data.adminPassword,
+                role: "master"
+            }
+        ];
+        delete data.adminPassword;
+        writeSiteData(data);
+    }
+
+    if (!data.users || !Array.isArray(data.users)) {
+        data.users = [
+            {
+                username: "admin",
+                password: "admin123",
+                role: "master"
+            }
+        ];
+        writeSiteData(data);
+    }
+
+    // Automatically migrate from single popup config to popups list
+    if (data.popup && !data.popups) {
+        data.popups = [
+            {
+                id: String(Date.now()),
+                active: data.popup.active === true,
+                title: data.popup.title || "Novidade Especial",
+                message: data.popup.message || "",
+                imageUrl: data.popup.imageUrl || "",
+                linkUrl: "",
+                startDate: "",
+                endDate: ""
+            }
+        ];
+        delete data.popup;
+        writeSiteData(data);
+    }
+
+    if (!data.popups) {
+        data.popups = [];
+        writeSiteData(data);
+    }
+
+    // Automatically setup rolePermissions config
+    if (!data.rolePermissions || Array.isArray(data.rolePermissions.editor)) {
+        data.rolePermissions = {
+            editor: {
+                actions: ["upload_images", "delete_images", "create_popups", "delete_popups"],
+                pages: ["edit_announcement", "edit_contacts", "edit_socials", "edit_popups", "edit_gallery"]
+            }
+        };
+        writeSiteData(data);
+    }
+
+    // Automatically setup/migrate gallery config with default pictures
+    if (!data.gallery || data.gallery.length === 0) {
+        data.gallery = [
+            { id: "g1", url: "img/gallery1.jpg", published: true, title: "Buffet Completo Pizza Home" },
+            { id: "g2", url: "img/gallery2.jpg", published: true, title: "Rodízio a Domicílio" },
+            { id: "g3", url: "img/gallery3.jpg", published: true, title: "Forno de Pizza Profissional" },
+            { id: "g4", url: "img/gallery4.png", published: true, title: "Pizzaiolos Preparando Ingredientes" },
+            { id: "g5", url: "img/gallery5.jpg", published: true, title: "Pizzas de Sabores Nobres" },
+            { id: "g6", url: "img/gallery6.jpg", published: true, title: "Atendimento Diferenciado" },
+            { id: "g7", url: "img/gallery7.jpg", published: true, title: "Massa Fina e Crocante" }
+        ];
+        writeSiteData(data);
+    } else if (data.gallery.length > 0 && typeof data.gallery[0] === 'string') {
+        data.gallery = data.gallery.map((img, idx) => ({
+            id: `mig_${idx}_${Date.now()}`,
+            url: img,
+            published: true,
+            title: ""
+        }));
+        writeSiteData(data);
+    }
+
+    return data;
+}
+
+// Function to write site data
+function writeSiteData(data) {
+    try {
+        fs.writeFileSync(siteDataPath, JSON.stringify(data, null, 2), 'utf8');
+        return true;
+    } catch (e) {
+        console.error("Error writing site_data.json:", e.message);
+        return false;
+    }
+}
+
+// Check permissions utilities
+function hasActionPermission(role, actionName, data) {
+    if (role === 'master') return true;
+    const actions = data.rolePermissions?.[role]?.actions || [];
+    return actions.includes(actionName);
+}
+
+function hasPagePermission(role, pageName, data) {
+    if (role === 'master') return true;
+    const pages = data.rolePermissions?.[role]?.pages || [];
+    return pages.includes(pageName);
+}
+
+// Public API: Get website data and gallery (exclui usuários e permissões de roles da resposta pública)
+app.get('/api/public/site-data', (req, res) => {
+    const data = readSiteData();
+    const { users, rolePermissions, popups, ...publicData } = data;
+    
+    // Find the active scheduled popup based on current datetime
+    const now = new Date();
+    const activePopup = (popups || []).find(p => {
+        if (!p.active) return false;
+        if (p.startDate && new Date(p.startDate) > now) return false;
+        if (p.endDate && new Date(p.endDate) < now) return false;
+        return true;
+    });
+
+    publicData.popup = activePopup || null;
+    res.json(publicData);
+});
+
+// Admin API: Login with username and password
+app.post('/api/admin/login', (req, res) => {
+    const { username, password } = req.body;
+    if (!username || !password) {
+        return res.status(400).json({ success: false, error: "Usuário e senha necessários." });
+    }
+    const data = readSiteData();
+    const user = data.users.find(u => u.username.toLowerCase() === username.trim().toLowerCase() && u.password === password);
+    
+    if (user) {
+        const token = `pizza_home_admin_${user.username}_${user.role}_token_1.0.2`;
+        res.json({ success: true, token, username: user.username, role: user.role });
+    } else {
+        res.status(401).json({ success: false, error: "Usuário ou senha incorreta." });
+    }
+});
+
+// Auth middleware for admin endpoints
+const requireAdminAuth = (req, res, next) => {
+    const tokenHeader = req.headers['authorization'];
+    if (!tokenHeader) {
+        return res.status(401).json({ success: false, error: "Acesso não autorizado." });
+    }
+    
+    const token = tokenHeader.replace("Bearer ", "");
+    if (token.startsWith("pizza_home_admin_")) {
+        const parts = token.split('_');
+        if (parts.length >= 6 && parts[2] === "admin") {
+            req.adminUser = {
+                username: parts[3],
+                role: parts[4]
+            };
+            return next();
+        }
+    }
+    res.status(401).json({ success: false, error: "Sessão inválida." });
+};
+
+// Admin API: Save site text and configurations
+app.post('/api/admin/site-data', requireAdminAuth, (req, res) => {
+    const data = readSiteData();
+    
+    const { topAnnouncement, whatsappNumber, whatsappText, instagramUrl, phonePira, phoneSaoCarlos } = req.body;
+
+    if (topAnnouncement !== undefined && !hasPagePermission(req.adminUser.role, 'edit_announcement', data)) {
+        return res.status(403).json({ success: false, error: "Sem permissão de página para alterar o anúncio do topo." });
+    }
+    if ((phonePira !== undefined || phoneSaoCarlos !== undefined) && !hasPagePermission(req.adminUser.role, 'edit_contacts', data)) {
+        return res.status(403).json({ success: false, error: "Sem permissão de página para alterar contatos de telefone." });
+    }
+    if ((whatsappNumber !== undefined || whatsappText !== undefined || instagramUrl !== undefined) && !hasPagePermission(req.adminUser.role, 'edit_socials', data)) {
+        return res.status(403).json({ success: false, error: "Sem permissão de página para alterar links de redes sociais." });
+    }
+
+    if (topAnnouncement !== undefined) data.topAnnouncement = topAnnouncement;
+    if (whatsappNumber !== undefined) data.whatsappNumber = whatsappNumber;
+    if (whatsappText !== undefined) data.whatsappText = whatsappText;
+    if (instagramUrl !== undefined) data.instagramUrl = instagramUrl;
+    if (phonePira !== undefined) data.phonePira = phonePira;
+    if (phoneSaoCarlos !== undefined) data.phoneSaoCarlos = phoneSaoCarlos;
+
+    if (writeSiteData(data)) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false, error: "Erro ao salvar os dados." });
+    }
+});
+
+// Admin API: Get all popups
+app.get('/api/admin/popups', requireAdminAuth, (req, res) => {
+    const data = readSiteData();
+    if (!hasPagePermission(req.adminUser.role, 'edit_popups', data)) {
+        return res.status(403).json({ success: false, error: "Sem permissão de página para visualizar popups." });
+    }
+    res.json(data.popups || []);
+});
+
+// Admin API: Create new popup
+app.post('/api/admin/popups', requireAdminAuth, (req, res) => {
+    const data = readSiteData();
+    if (!hasPagePermission(req.adminUser.role, 'edit_popups', data)) {
+        return res.status(403).json({ success: false, error: "Sem permissão de página para gerenciar popups." });
+    }
+    if (!hasActionPermission(req.adminUser.role, 'create_popups', data)) {
+        return res.status(403).json({ success: false, error: "Sem permissão do grupo para criar popups." });
+    }
+    
+    const { title, message, active, linkUrl, startDate, endDate, imageUrl } = req.body;
+    if (!title || !message) {
+        return res.status(400).json({ success: false, error: "Título e mensagem são obrigatórios." });
+    }
+
+    const newPopup = {
+        id: String(Date.now()),
+        active: active === true,
+        title,
+        message,
+        linkUrl: linkUrl || "",
+        startDate: startDate || "",
+        endDate: endDate || "",
+        imageUrl: imageUrl || ""
+    };
+
+    data.popups.push(newPopup);
+
+    if (writeSiteData(data)) {
+        res.json({ success: true, popup: newPopup });
+    } else {
+        res.status(500).json({ success: false, error: "Erro ao salvar popup." });
+    }
+});
+
+// Admin API: Edit popup
+app.put('/api/admin/popups/:id', requireAdminAuth, (req, res) => {
+    const data = readSiteData();
+    if (!hasPagePermission(req.adminUser.role, 'edit_popups', data)) {
+        return res.status(403).json({ success: false, error: "Sem permissão de página para editar popups." });
+    }
+    
+    const popupId = req.params.id;
+    const { title, message, active, linkUrl, startDate, endDate, imageUrl } = req.body;
+    
+    const popup = data.popups.find(p => p.id === popupId);
+    if (!popup) {
+        return res.status(404).json({ success: false, error: "Popup não localizado." });
+    }
+
+    if (title !== undefined) popup.title = title;
+    if (message !== undefined) popup.message = message;
+    if (active !== undefined) popup.active = active === true;
+    if (linkUrl !== undefined) popup.linkUrl = linkUrl;
+    if (startDate !== undefined) popup.startDate = startDate;
+    if (endDate !== undefined) popup.endDate = endDate;
+    if (imageUrl !== undefined) popup.imageUrl = imageUrl;
+
+    if (writeSiteData(data)) {
+        res.json({ success: true, popup });
+    } else {
+        res.status(500).json({ success: false, error: "Erro ao salvar popup." });
+    }
+});
+
+// Admin API: Delete popup
+app.delete('/api/admin/popups/:id', requireAdminAuth, (req, res) => {
+    const data = readSiteData();
+    if (!hasPagePermission(req.adminUser.role, 'edit_popups', data)) {
+        return res.status(403).json({ success: false, error: "Sem permissão de página para excluir popups." });
+    }
+    if (!hasActionPermission(req.adminUser.role, 'delete_popups', data)) {
+        return res.status(403).json({ success: false, error: "Sem permissão do grupo para excluir popups." });
+    }
+
+    const popupId = req.params.id;
+    const popupIndex = data.popups.findIndex(p => p.id === popupId);
+    if (popupIndex === -1) {
+        return res.status(404).json({ success: false, error: "Popup não localizado." });
+    }
+
+    const popup = data.popups[popupIndex];
+    if (popup.imageUrl && popup.imageUrl.startsWith("img/gallery/")) {
+        const filename = popup.imageUrl.split('/').pop();
+        const filePath = path.join(galleryDir, filename);
+        try {
+            if (fs.existsSync(filePath)) {
+                fs.unlinkSync(filePath);
+            }
+        } catch (e) {
+            console.error("Error deleting physical popup file:", e);
+        }
+    }
+
+    data.popups.splice(popupIndex, 1);
+
+    if (writeSiteData(data)) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false, error: "Erro ao salvar lista após exclusão." });
+    }
+});
+
+// Admin API: Get all users (master only)
+app.get('/api/admin/users', requireAdminAuth, (req, res) => {
+    if (req.adminUser.role !== 'master') {
+        return res.status(403).json({ success: false, error: "Apenas administradores masters podem gerenciar usuários." });
+    }
+    const data = readSiteData();
+    const safeUsers = data.users.map(u => ({ username: u.username, role: u.role }));
+    res.json(safeUsers);
+});
+
+// Admin API: Create new user (master only)
+app.post('/api/admin/users', requireAdminAuth, (req, res) => {
+    if (req.adminUser.role !== 'master') {
+        return res.status(403).json({ success: false, error: "Apenas administradores masters podem criar usuários." });
+    }
+    const { username, password, role } = req.body;
+    if (!username || !password || !role) {
+        return res.status(400).json({ success: false, error: "Todos os campos são obrigatórios." });
+    }
+    
+    const cleanUsername = username.trim().toLowerCase();
+    if (cleanUsername.length < 3) {
+        return res.status(400).json({ success: false, error: "Nome de usuário deve ter pelo menos 3 caracteres." });
+    }
+
+    const data = readSiteData();
+    if (data.users.some(u => u.username.toLowerCase() === cleanUsername)) {
+        return res.status(400).json({ success: false, error: "Este usuário já existe." });
+    }
+
+    data.users.push({
+        username: username.trim(),
+        password: password,
+        role: role
+    });
+
+    if (writeSiteData(data)) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false, error: "Erro ao salvar o usuário." });
+    }
+});
+
+// Admin API: Edit user password
+app.put('/api/admin/users/:username', requireAdminAuth, (req, res) => {
+    const usernameParam = req.params.username.toLowerCase();
+    const isSelf = req.adminUser.username.toLowerCase() === usernameParam;
+    
+    if (req.adminUser.role !== 'master' && !isSelf) {
+        return res.status(403).json({ success: false, error: "Acesso negado." });
+    }
+
+    const { password, role } = req.body;
+    const data = readSiteData();
+    const user = data.users.find(u => u.username.toLowerCase() === usernameParam);
+
+    if (!user) {
+        return res.status(404).json({ success: false, error: "Usuário não localizado." });
+    }
+
+    if (password && password.trim() !== "") {
+        user.password = password;
+    }
+    
+    if (role && req.adminUser.role === 'master' && !isSelf) {
+        user.role = role;
+    }
+
+    if (writeSiteData(data)) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false, error: "Erro ao atualizar o usuário." });
+    }
+});
+
+// Admin API: Delete user (master only, cannot delete self)
+app.delete('/api/admin/users/:username', requireAdminAuth, (req, res) => {
+    if (req.adminUser.role !== 'master') {
+        return res.status(403).json({ success: false, error: "Apenas administradores masters podem excluir usuários." });
+    }
+    
+    const usernameParam = req.params.username.toLowerCase();
+    if (req.adminUser.username.toLowerCase() === usernameParam) {
+        return res.status(400).json({ success: false, error: "Você não pode excluir o seu próprio usuário logado." });
+    }
+
+    const data = readSiteData();
+    const userIndex = data.users.findIndex(u => u.username.toLowerCase() === usernameParam);
+    if (userIndex === -1) {
+        return res.status(404).json({ success: false, error: "Usuário não localizado." });
+    }
+
+    data.users.splice(userIndex, 1);
+
+    if (writeSiteData(data)) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false, error: "Erro ao remover o usuário." });
+    }
+});
+
+// Admin API: Get Group permissions (master only)
+app.get('/api/admin/permissions', requireAdminAuth, (req, res) => {
+    if (req.adminUser.role !== 'master') {
+        return res.status(403).json({ success: false, error: "Acesso restrito." });
+    }
+    const data = readSiteData();
+    res.json(data.rolePermissions || { editor: [] });
+});
+
+// Admin API: Save Group permissions (master only)
+app.post('/api/admin/permissions', requireAdminAuth, (req, res) => {
+    if (req.adminUser.role !== 'master') {
+        return res.status(403).json({ success: false, error: "Apenas administradores masters podem alterar permissões de grupos." });
+    }
+    
+    const { editor } = req.body;
+    if (!editor || !Array.isArray(editor)) {
+        return res.status(400).json({ success: false, error: "Formato de permissões inválido." });
+    }
+
+    const data = readSiteData();
+    data.rolePermissions = {
+        editor: editor
+    };
+
+    if (writeSiteData(data)) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false, error: "Erro ao salvar as permissões." });
+    }
+});
+
+// Admin API: Upload gallery or popup image
+app.post('/api/admin/gallery/upload', requireAdminAuth, (req, res) => {
+    const { fileData, fileName, isPopup } = req.body;
+    if (!fileData || !fileName) {
+        return res.status(400).json({ success: false, error: "Arquivo ou nome ausente." });
+    }
+
+    const data = readSiteData();
+    if (isPopup) {
+        if (!hasPagePermission(req.adminUser.role, 'edit_popups', data) || !hasActionPermission(req.adminUser.role, 'create_popups', data)) {
+            return res.status(403).json({ success: false, error: "Sem permissão de grupo ou página para carregar imagem no popup." });
+        }
+    } else {
+        if (!hasPagePermission(req.adminUser.role, 'edit_gallery', data) || !hasActionPermission(req.adminUser.role, 'upload_images', data)) {
+            return res.status(403).json({ success: false, error: "Sem permissão de grupo ou página para fazer upload na galeria." });
+        }
+    }
+
+    try {
+        const base64Content = fileData.split(';base64,').pop();
+        const buffer = Buffer.from(base64Content, 'base64');
+        const cleanName = `${Date.now()}_${fileName.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+        
+        const filePath = path.join(galleryDir, cleanName);
+        fs.writeFileSync(filePath, buffer);
+
+        const relativePath = `img/gallery/${cleanName}`;
+
+        if (!isPopup) {
+            const newImg = {
+                id: String(Date.now()),
+                url: relativePath,
+                published: true,
+                title: fileName.split('.').slice(0, -1).join('.')
+            };
+            data.gallery.push(newImg);
+            writeSiteData(data);
+        }
+
+        res.json({ success: true, path: relativePath });
+    } catch (err) {
+        console.error("Error uploading image:", err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// Admin API: Edit gallery image metadata (title, published status)
+app.put('/api/admin/gallery/:id', requireAdminAuth, (req, res) => {
+    const data = readSiteData();
+    if (!hasPagePermission(req.adminUser.role, 'edit_gallery', data)) {
+        return res.status(403).json({ success: false, error: "Sem permissão de página para editar a galeria." });
+    }
+
+    const itemId = req.params.id;
+    const { title, published } = req.body;
+
+    const item = (data.gallery || []).find(g => g.id === itemId);
+    if (!item) {
+        return res.status(404).json({ success: false, error: "Imagem não localizada na galeria." });
+    }
+
+    if (title !== undefined) item.title = title;
+    if (published !== undefined) item.published = published === true;
+
+    if (writeSiteData(data)) {
+        res.json({ success: true, item });
+    } else {
+        res.status(500).json({ success: false, error: "Erro ao salvar alteração na imagem." });
+    }
+});
+
+// Admin API: Delete image (by ID or filename)
+app.delete('/api/admin/gallery/:idOrFilename', requireAdminAuth, (req, res) => {
+    const param = req.params.idOrFilename;
+    const data = readSiteData();
+
+    if (param.includes('.')) {
+        // Delete popup image by filename
+        const filename = param;
+        const relativePath = `img/gallery/${filename}`;
+        
+        if (!hasPagePermission(req.adminUser.role, 'edit_popups', data) || !hasActionPermission(req.adminUser.role, 'delete_popups', data)) {
+            return res.status(403).json({ success: false, error: "Sem permissão de grupo ou página para excluir imagem do popup." });
+        }
+        
+        try {
+            const filePath = path.join(galleryDir, filename);
+            if (fs.existsSync(filePath)) {
+                fs.unlinkSync(filePath);
+            }
+            data.popups.forEach(p => {
+                if (p.imageUrl === relativePath) p.imageUrl = "";
+            });
+            writeSiteData(data);
+            res.json({ success: true });
+        } catch (e) {
+            res.status(500).json({ success: false, error: e.message });
+        }
+    } else {
+        // Delete gallery item by ID
+        const itemId = param;
+        if (!hasPagePermission(req.adminUser.role, 'edit_gallery', data) || !hasActionPermission(req.adminUser.role, 'delete_images', data)) {
+            return res.status(403).json({ success: false, error: "Sem permissão de grupo ou página para remover imagem da galeria." });
+        }
+
+        const itemIndex = (data.gallery || []).findIndex(g => g.id === itemId);
+        if (itemIndex === -1) {
+            return res.status(404).json({ success: false, error: "Imagem não localizada." });
+        }
+
+        const item = data.gallery[itemIndex];
+        if (item.url.startsWith("img/gallery/")) {
+            const filename = item.url.split('/').pop();
+            const filePath = path.join(galleryDir, filename);
+            try {
+                if (fs.existsSync(filePath)) {
+                    fs.unlinkSync(filePath);
+                }
+            } catch (e) {
+                console.error("Error deleting physical file:", e);
+            }
+        }
+
+        data.gallery.splice(itemIndex, 1);
+        writeSiteData(data);
+        res.json({ success: true });
+    }
+});
+
 // Serve static web app assets
 app.use(express.static(path.join(__dirname)));
 
