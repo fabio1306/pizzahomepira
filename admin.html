@@ -1043,9 +1043,20 @@
                 grid-column: span 1;
             }
             
-            /* Modal padding reduction on mobile */
+            /* Modal overrides on mobile */
+            .modal-overlay {
+                padding: 15px 10px;
+                align-items: flex-start !important;
+                justify-content: center !important;
+                overflow-y: auto !important;
+            }
+
             .modal-card {
                 padding: 20px 15px;
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+                margin: 20px auto !important;
             }
             
             .modal-close-btn {
@@ -1750,8 +1761,14 @@
             document.querySelectorAll('.modal-overlay').forEach(modal => {
                 observer.observe(modal, { attributes: true });
                 
-                // Prevent touch scroll on the dark backdrop overlay itself
                 modal.addEventListener('touchmove', (e) => {
+                    // Block scrolling completely on overlays that don't need scroll
+                    const noScrollModals = ['gallery-actions-modal-overlay', 'prompt-modal-overlay', 'confirm-modal-overlay'];
+                    if (noScrollModals.includes(modal.id)) {
+                        e.preventDefault();
+                        return;
+                    }
+                    // For scrollable overlays, only block scroll when touching the backdrop itself
                     if (e.target === modal) {
                         e.preventDefault();
                     }
