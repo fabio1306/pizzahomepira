@@ -405,6 +405,7 @@
             display: inline-block;
             width: 50px;
             height: 28px;
+            flex-shrink: 0;
         }
 
         .switch-control input {
@@ -428,7 +429,7 @@
             height: 20px;
             width: 20px;
             left: 4px;
-            bottom: 4px;
+            top: 4px;
             background-color: white;
             transition: 0.3s;
             border-radius: 50%;
@@ -736,12 +737,19 @@
             background: transparent;
             border: 1px solid rgba(139, 0, 0, 0.2);
             color: var(--primary-red);
-            padding: 6px 12px;
+            padding: 8px 14px;
             border-radius: var(--border-radius-sm);
-            font-size: 11.5px;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            vertical-align: middle;
+            height: 32px;
+            box-sizing: border-box;
         }
 
         .btn-remove-popup-img:hover {
@@ -808,13 +816,27 @@
             transition: all 0.2s;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
+            vertical-align: middle;
+            height: 32px;
+            box-sizing: border-box;
         }
 
         .btn-action-alt-senha:hover {
             background: var(--secondary-gold-soft);
             border-color: var(--secondary-gold);
             color: var(--secondary-gold);
+        }
+
+        /* Container for action buttons inside table cells */
+        .table-actions-cell {
+            display: inline-flex;
+            gap: 8px;
+            justify-content: flex-end;
+            align-items: center;
+            vertical-align: middle;
+            flex-wrap: wrap;
         }
 
         /* 🔔 TOAST NOTIFICATIONS */
@@ -880,40 +902,183 @@
             to { transform: rotate(360deg); }
         }
 
+        /* Mobile elements defaults (hidden on desktop) */
+        .mobile-top-bar {
+            display: none;
+        }
+        .sidebar-overlay {
+            display: none;
+        }
+
         /* Responsive Mobile Styles */
         @media (max-width: 900px) {
             .dashboard-wrapper {
                 flex-direction: column;
             }
+            
+            /* Sliding drawer sidebar */
             aside.dash-sidebar {
-                width: 100%;
-                height: auto;
-                position: relative;
-                padding: 20px;
-                border-right: none;
-                border-bottom: 1px solid var(--border-light);
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                width: 280px;
+                height: 100vh;
+                background: var(--bg-card);
+                border-right: 1px solid var(--border-light);
+                z-index: 10000;
+                transform: translateX(-100%);
+                transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                padding: 30px 20px;
+                display: flex;
+                flex-direction: column;
+                box-shadow: 4px 0 25px rgba(0, 0, 0, 0.1);
             }
-            .sidebar-brand {
+            
+            aside.dash-sidebar.open {
+                transform: translateX(0);
+            }
+
+            /* Overlay backdrop for sidebar drawer */
+            .sidebar-overlay {
+                position: fixed;
+                top: 0; left: 0; right: 0; bottom: 0;
+                background: rgba(0, 0, 0, 0.4);
+                backdrop-filter: blur(3px);
+                -webkit-backdrop-filter: blur(3px);
+                z-index: 9999;
+                display: none;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+            
+            .sidebar-overlay.show {
+                display: block;
+                opacity: 1;
+            }
+
+            /* Mobile top sticky navigation header */
+            .mobile-top-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                background: var(--bg-card);
+                border-bottom: 1px solid var(--border-light);
+                padding: 12px 18px;
+                margin: -20px -12px 25px -12px;
+                position: sticky;
+                top: 0;
+                z-index: 999;
+                box-shadow: 0 4px 15px rgba(139, 0, 0, 0.02);
+            }
+            
+            .mobile-menu-toggle-btn {
+                background: var(--primary-red-soft);
+                border: 1px solid rgba(139, 0, 0, 0.1);
+                color: var(--primary-red);
+                padding: 8px 16px;
+                border-radius: var(--border-radius-md);
+                font-size: 13.5px;
+                font-weight: 700;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                transition: all 0.2s;
+            }
+            
+            .mobile-menu-toggle-btn:active {
+                background: rgba(139, 0, 0, 0.1);
+            }
+
+            .mobile-brand {
+                font-family: var(--font-heading);
+                font-size: 19px;
+                font-weight: 900;
+                color: var(--primary-red);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .mobile-brand span {
+                color: var(--secondary-gold);
+            }
+
+            /* Adjust main content container padding */
+            main.dash-main {
+                height: 100vh;
+                padding: 20px 12px;
+                width: 100%;
+            }
+            
+            .admin-panel-card {
+                padding: 20px 15px;
                 margin-bottom: 20px;
             }
-            .sidebar-menu {
-                flex-direction: row;
-                overflow-x: auto;
+            
+            .panel-heading {
+                font-size: 18px;
+                margin-bottom: 16px;
                 padding-bottom: 10px;
-                flex-grow: 0;
             }
-            .sidebar-footer {
-                display: none;
-            }
-            main.dash-main {
-                height: auto;
-                padding: 25px 16px;
-            }
+
             .grid-layout {
                 grid-template-columns: 1fr;
+                gap: 15px;
             }
+            
             .col-span-2 {
                 grid-column: span 1;
+            }
+            
+            /* Modal padding reduction on mobile */
+            .modal-card {
+                padding: 20px 15px;
+            }
+            
+            .modal-close-btn {
+                top: 15px;
+                right: 15px;
+            }
+
+            /* Responsive tables adjustments */
+            table.users-table th, 
+            table.users-table td {
+                padding: 10px 8px;
+                font-size: 13px;
+            }
+            
+            .btn-action-alt-senha, 
+            .btn-remove-popup-img {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                vertical-align: middle;
+                height: 30px;
+                padding: 0 10px;
+                font-size: 11.5px;
+                gap: 5px;
+            }
+
+            /* Gallery items - 2 columns on mobile */
+            .gallery-preview-grid {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 12px;
+            }
+            
+            .gallery-item-card.unpublished::after {
+                font-size: 8px;
+                padding: 2px 4px;
+                top: 6px;
+                left: 6px;
+            }
+            
+            .gallery-item-overlay {
+                display: none !important;
+            }
+            .gallery-item-card img {
+                cursor: pointer;
             }
         }
     </style>
@@ -939,13 +1104,16 @@
             </form>
             
             <div class="login-footer">
-                Versão do Sistema: 1.0.2
+                Versão do Sistema: 1.0.3
             </div>
         </div>
     </div>
 
     <!-- 🖥️ PAINEL ADMINISTRATIVO -->
     <div id="admin-dashboard" class="dashboard-wrapper">
+        <!-- Sidebar Backdrop Overlay for Mobile -->
+        <div id="sidebar-overlay" class="sidebar-overlay" onclick="closeMobileSidebar()"></div>
+
         <!-- Sidebar Menu -->
         <aside class="dash-sidebar">
             <div class="sidebar-brand">
@@ -956,7 +1124,7 @@
             <nav style="flex-grow: 1;">
                 <ul class="sidebar-menu">
                     <li>
-                        <button id="menu-btn-config" class="menu-item-btn active" onclick="switchSidebarTab('tab-config', this)">
+                        <button id="menu-btn-config" class="menu-item-btn" onclick="switchSidebarTab('tab-config', this)">
                             <i class="fa-solid fa-gear"></i> Configurações Gerais
                         </button>
                     </li>
@@ -979,24 +1147,38 @@
             </nav>
 
             <div class="sidebar-footer">
-                <div class="user-badge-info">
-                    <div id="userAvatar" class="user-badge-avatar">A</div>
-                    <div class="user-badge-meta">
-                        <span id="userProfileName" class="user-badge-name">Admin</span>
-                        <span id="userProfileRole" class="user-badge-role">Master</span>
-                    </div>
-                </div>
                 <button class="btn-logout-sidebar" onclick="performLogout()">
-                    <i class="fa-solid fa-right-from-bracket"></i> Sair do Painel
+                    <i class="fa-solid fa-right-from-bracket"></i> <span>Sair do Painel</span>
                 </button>
+                <div style="font-size: 10px; color: var(--text-secondary); text-align: center; margin-top: 10px; opacity: 0.7; font-weight: 700; letter-spacing: 0.5px;">VERSÃO 1.0.3</div>
             </div>
         </aside>
 
         <!-- Main Content -->
         <main class="dash-main">
+            <!-- Mobile Top Bar -->
+            <div class="mobile-top-bar">
+                <button class="mobile-menu-toggle-btn" onclick="openMobileSidebar()">
+                    <i class="fa-solid fa-bars"></i> Menu
+                </button>
+                <div class="mobile-brand">
+                    <i class="fa-solid fa-fire-burner"></i> Pizza<span>Home</span>
+                </div>
+            </div>
+            
+            <!-- ABA BOAS-VINDAS / LANDING NEUTRO -->
+            <section id="tab-welcome" class="tab-content active">
+                <div class="admin-panel-card" style="text-align: center; padding: 50px 20px; max-width: 500px; margin: 40px auto;">
+                    <div style="font-size: 50px; color: var(--primary-red); margin-bottom: 20px;">
+                        <i class="fa-solid fa-fire-burner"></i>
+                    </div>
+                    <h2 style="font-family: var(--font-heading); font-size: 22px; font-weight: 800; color: var(--primary-red); margin-bottom: 10px;">Painel Administrativo</h2>
+                    <p style="color: var(--text-secondary); line-height: 1.6; font-size: 14px;">Selecione uma opção no menu lateral para visualizar ou configurar as informações do site.</p>
+                </div>
+            </section>
             
             <!-- ABA CONFIGURAÇÕES -->
-            <section id="tab-config" class="tab-content active">
+            <section id="tab-config" class="tab-content" style="display: none;">
                 <div class="admin-panel-card">
                     <h2 class="panel-heading"><i class="fa-solid fa-sliders"></i> Informações Gerais do Site</h2>
                     <form id="config-form" onsubmit="submitConfig(event)" class="grid-layout">
@@ -1142,12 +1324,14 @@
                                 <tr>
                                     <td style="font-weight: 700; padding: 14px 16px;">Editor</td>
                                     <td style="text-align: right; padding: 14px 16px;">
-                                        <button class="btn-action-alt-senha" style="border-color: rgba(52,152,219,0.3); color:#3498db; margin-right:8px;" onclick="showGroupActionsModal()" title="Permissões de Ação do Grupo">
-                                            <i class="fa-solid fa-lock-open"></i> Permissões do Grupo
-                                        </button>
-                                        <button class="btn-action-alt-senha" style="border-color: rgba(230,126,34,0.3); color:#e67e22;" onclick="showGroupPagesModal()" title="Páginas de Acesso para Edição">
-                                            <i class="fa-solid fa-lock"></i> Páginas de Acesso
-                                        </button>
+                                        <div class="table-actions-cell">
+                                            <button class="btn-action-alt-senha" style="border-color: rgba(52,152,219,0.3); color:#3498db;" onclick="showGroupActionsModal()" title="Permissões de Ação do Grupo">
+                                                <i class="fa-solid fa-lock-open"></i> Permissões do Grupo
+                                            </button>
+                                            <button class="btn-action-alt-senha" style="border-color: rgba(230,126,34,0.3); color:#e67e22;" onclick="showGroupPagesModal()" title="Páginas de Acesso para Edição">
+                                                <i class="fa-solid fa-lock"></i> Páginas de Acesso
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             </tbody>
@@ -1378,6 +1562,47 @@
         </div>
     </div>
 
+    <!-- 🔐 DIALOG MODAL 6: PROMPT DE ENTRADA DE TEXTO CUSTOMIZADO -->
+    <div id="prompt-modal-overlay" class="modal-overlay">
+        <div class="modal-card" style="max-width: 450px; padding: 30px;">
+            <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; margin-bottom: 15px; color: var(--primary-red);" id="prompt-title">Inserir Texto</h3>
+            <div class="form-group" style="margin-bottom: 25px;">
+                <input type="text" id="prompt-input" class="form-control" placeholder="">
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 15px;">
+                <button type="button" class="access-btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 10px 24px; border-radius: var(--border-radius-md);" onclick="closePromptModal(null)">Cancelar</button>
+                <button type="button" class="btn-submit" style="width: auto; padding: 10px 30px; margin-top: 0;" onclick="submitPromptModal()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔐 DIALOG MODAL 7: AÇÕES DE IMAGEM DA GALERIA (MOBILE) -->
+    <div id="gallery-actions-modal-overlay" class="modal-overlay">
+        <div class="modal-card" style="max-width: 400px; text-align: center; padding: 25px;">
+            <button type="button" class="modal-close-btn" onclick="closeGalleryActionsModal()">&times;</button>
+            <h3 style="font-family: var(--font-heading); font-size: 18px; font-weight: 800; margin-bottom: 15px; color: var(--primary-red);">Opções da Foto</h3>
+            
+            <div style="width: 100%; aspect-ratio: 4/3; border-radius: var(--border-radius-md); overflow: hidden; border: 1px solid var(--border-light); margin-bottom: 15px; background: #eee;">
+                <img id="gallery-modal-img-preview" src="" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            
+            <p id="gallery-modal-img-title" style="font-size: 13.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 25px; font-style: italic; word-wrap: break-word;"></p>
+            
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <button type="button" id="gallery-modal-btn-publish" class="btn-submit" style="margin-top: 0; background: linear-gradient(135deg, var(--secondary-gold) 0%, #a06b00 100%);">
+                    <i class="fa-solid fa-star"></i> Alternar Publicação
+                </button>
+                <button type="button" id="gallery-modal-btn-edit" class="btn-submit" style="margin-top: 0; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);">
+                    <i class="fa-solid fa-pen"></i> Editar Legenda
+                </button>
+                <button type="button" id="gallery-modal-btn-delete" class="btn-submit" style="margin-top: 0; background: #ff4757;">
+                    <i class="fa-solid fa-trash"></i> Excluir Foto
+                </button>
+                <button type="button" class="access-btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px; border-radius: var(--border-radius-md); font-weight: 700;" onclick="closeGalleryActionsModal()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Alert toast feedback -->
     <div id="toast-msg" class="toast">
         <i id="toast-icon" class="fa-solid"></i>
@@ -1405,16 +1630,115 @@
             }
         }
 
+        let promptResolve = null;
+
+        window.customPrompt = function(title, defaultValue = "") {
+            document.getElementById('prompt-title').textContent = title;
+            const input = document.getElementById('prompt-input');
+            input.value = defaultValue;
+            document.getElementById('prompt-modal-overlay').classList.add('show');
+            setTimeout(() => {
+                input.focus();
+                input.select();
+            }, 100);
+            return new Promise((resolve) => {
+                promptResolve = resolve;
+            });
+        }
+
+        window.closePromptModal = function(value) {
+            document.getElementById('prompt-modal-overlay').classList.remove('show');
+            if (promptResolve) {
+                promptResolve(value);
+                promptResolve = null;
+            }
+        }
+
+        window.submitPromptModal = function() {
+            const value = document.getElementById('prompt-input').value;
+            closePromptModal(value);
+        }
+
+        // Mobile Gallery Actions Modal Logic
+        let activeGalleryItem = null;
+
+        window.handleGalleryCardClick = function(event, id, url, published, title) {
+            if (window.innerWidth <= 900) {
+                event.stopPropagation();
+                showGalleryActionsModal(id, url, published, title);
+            }
+        }
+
+        function showGalleryActionsModal(id, url, published, title) {
+            activeGalleryItem = { id, url, published, title };
+            
+            document.getElementById('gallery-modal-img-preview').src = url;
+            document.getElementById('gallery-modal-img-title').textContent = title ? `"${title}"` : "(Sem legenda)";
+            
+            const publishBtn = document.getElementById('gallery-modal-btn-publish');
+            if (published) {
+                publishBtn.innerHTML = `<i class="fa-solid fa-star-slash"></i> Despublicar (Retirar do site)`;
+            } else {
+                publishBtn.innerHTML = `<i class="fa-solid fa-star"></i> Publicar no site`;
+            }
+            
+            publishBtn.onclick = async () => {
+                closeGalleryActionsModal();
+                await togglePublishGalleryImage(id, published);
+            };
+            
+            document.getElementById('gallery-modal-btn-edit').onclick = async () => {
+                closeGalleryActionsModal();
+                await editGalleryImageTitle(id, title);
+            };
+            
+            document.getElementById('gallery-modal-btn-delete').onclick = async () => {
+                closeGalleryActionsModal();
+                await deleteGalleryImage(id);
+            };
+            
+            document.getElementById('gallery-actions-modal-overlay').classList.add('show');
+        }
+
+        window.closeGalleryActionsModal = function() {
+            document.getElementById('gallery-actions-modal-overlay').classList.remove('show');
+            activeGalleryItem = null;
+        }
+
         const AUTH_TOKEN_KEY = "pizza_home_admin_token";
         let activeToken = localStorage.getItem(AUTH_TOKEN_KEY) || "";
 
         window.addEventListener('DOMContentLoaded', () => {
+            const promptInput = document.getElementById('prompt-input');
+            if (promptInput) {
+                promptInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        submitPromptModal();
+                    }
+                });
+            }
+
             if (activeToken) {
                 showDashboard();
             } else {
                 showLogin();
             }
         });
+
+        // Mobile Sidebar Drawer Controls
+        function openMobileSidebar() {
+            const sidebar = document.querySelector('aside.dash-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (sidebar) sidebar.classList.add('open');
+            if (overlay) overlay.classList.add('show');
+        }
+
+        function closeMobileSidebar() {
+            const sidebar = document.querySelector('aside.dash-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (sidebar) sidebar.classList.remove('open');
+            if (overlay) overlay.classList.remove('show');
+        }
 
         // Show/Hide page elements
         function showLogin() {
@@ -1426,18 +1750,28 @@
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('admin-dashboard').style.display = 'flex';
             
+            // Reset active tabs - show only welcome landing page by default
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.style.display = 'none';
+                el.classList.remove('active');
+            });
+            document.querySelectorAll('.menu-item-btn').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            const welcomeTab = document.getElementById('tab-welcome');
+            if (welcomeTab) {
+                welcomeTab.style.display = 'block';
+                welcomeTab.classList.add('active');
+            }
+            
+            // Auto open sidebar on mobile so they can choose
+            if (window.innerWidth <= 900) {
+                openMobileSidebar();
+            }
+            
             const role = localStorage.getItem("pizza_home_admin_role") || "editor";
             const username = localStorage.getItem("pizza_home_admin_username") || "Admin";
-
-            // Update user badge info in sidebar
-            const avatar = document.getElementById('userAvatar');
-            if (avatar) avatar.textContent = username.substring(0, 1).toUpperCase();
-            
-            const profileName = document.getElementById('userProfileName');
-            if (profileName) profileName.textContent = username;
-
-            const profileRole = document.getElementById('userProfileRole');
-            if (profileRole) profileRole.textContent = role;
 
             const usersNavBtn = document.getElementById('menu-btn-users');
             if (role === "master") {
@@ -1517,6 +1851,7 @@
             localStorage.removeItem(AUTH_TOKEN_KEY);
             localStorage.removeItem("pizza_home_admin_role");
             localStorage.removeItem("pizza_home_admin_username");
+            closeMobileSidebar();
             showToast("Sessão finalizada.");
             showLogin();
         }
@@ -1525,13 +1860,30 @@
         function switchSidebarTab(tabId, button) {
             document.querySelectorAll('.tab-content').forEach(el => {
                 el.style.display = 'none';
+                el.classList.remove('active');
             });
             document.querySelectorAll('.menu-item-btn').forEach(el => {
                 el.classList.remove('active');
             });
             
-            document.getElementById(tabId).style.display = 'block';
-            button.classList.add('active');
+            const targetTab = document.getElementById(tabId);
+            if (targetTab) {
+                targetTab.style.display = 'block';
+                targetTab.classList.add('active');
+            }
+            if (button) {
+                button.classList.add('active');
+            }
+            
+            // Hide welcome landing screen
+            const welcomeTab = document.getElementById('tab-welcome');
+            if (welcomeTab) {
+                welcomeTab.style.display = 'none';
+                welcomeTab.classList.remove('active');
+            }
+            
+            // Auto close mobile drawer
+            closeMobileSidebar();
             
             // Auto reload lists
             if (tabId === 'tab-popup') {
@@ -1592,7 +1944,7 @@
                 const starTitle = published ? 'Despublicar foto (retirar do site)' : 'Publicar foto no site';
 
                 card.innerHTML = `
-                    <img src="${url}" alt="${title || "Foto da Galeria"}" title="${title}">
+                    <img src="${url}" alt="${title || "Foto da Galeria"}" title="${title}" onclick="handleGalleryCardClick(event, '${id}', '${url}', ${published}, '${title.replace(/'/g, "\\'")}')">
                     <div class="gallery-item-overlay">
                         <button class="gallery-action-btn btn-star-gold" onclick="togglePublishGalleryImage('${id}', ${published})" title="${starTitle}">
                             <i class="${starIcon}"></i>
@@ -1720,8 +2072,10 @@
                     <td style="font-size:13px; color:var(--text-secondary);">${startStr}</td>
                     <td style="font-size:13px; color:var(--text-secondary);">${endStr}</td>
                     <td style="text-align: right;">
-                        <button class="btn-action-alt-senha" style="border-color: rgba(52,152,219,0.3); color:#3498db; margin-right:8px;" onclick="editPopup('${p.id}')"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
-                        <button class="btn-remove-popup-img" onclick="deletePopup('${p.id}')"><i class="fa-solid fa-trash"></i> Excluir</button>
+                        <div class="table-actions-cell">
+                            <button class="btn-action-alt-senha" style="border-color: rgba(52,152,219,0.3); color:#3498db;" onclick="editPopup('${p.id}')"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
+                            <button class="btn-remove-popup-img" onclick="deletePopup('${p.id}')"><i class="fa-solid fa-trash"></i> Excluir</button>
+                        </div>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1988,7 +2342,7 @@
         }
 
         async function editGalleryImageTitle(id, currentTitle) {
-            const newTitle = prompt("Digite a legenda ou título para esta foto da galeria:", currentTitle);
+            const newTitle = await customPrompt("Digite a legenda ou título para esta foto da galeria:", currentTitle);
             if (newTitle === null) return;
 
             try {
@@ -2060,15 +2414,17 @@
                 const isCurrentUser = currentUser && currentUser.toLowerCase() === u.username.toLowerCase();
                 
                 const deleteBtn = isCurrentUser 
-                    ? `<span style="font-size:12px; color: var(--text-secondary); font-style:italic;">(Você)</span>` 
-                    : `<button class="btn-remove-popup-img" style="margin-left: 10px;" onclick="deleteUser('${u.username}')"><i class="fa-solid fa-trash"></i> Excluir</button>`;
+                    ? `<span style="font-size:12px; color: var(--text-secondary); font-style:italic; vertical-align: middle;">(Você)</span>` 
+                    : `<button class="btn-remove-popup-img" onclick="deleteUser('${u.username}')"><i class="fa-solid fa-trash"></i> Excluir</button>`;
                 
                 tr.innerHTML = `
                     <td style="padding: 14px 16px; font-weight: 700;">${u.username}</td>
                     <td style="padding: 14px 16px;"><span class="badge-role ${u.role === 'master' ? 'badge-master' : 'badge-editor'}">${u.role}</span></td>
                     <td style="padding: 14px 16px; text-align: right;">
-                        <button class="btn-action-alt-senha" onclick="changeUserPasswordPrompt('${u.username}')"><i class="fa-solid fa-key"></i> Alterar Senha</button>
-                        ${deleteBtn}
+                        <div class="table-actions-cell">
+                            <button class="btn-action-alt-senha" onclick="changeUserPasswordPrompt('${u.username}')"><i class="fa-solid fa-key"></i> Alterar Senha</button>
+                            ${deleteBtn}
+                        </div>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -2130,10 +2486,10 @@
         }
 
         async function changeUserPasswordPrompt(username) {
-            const newPass = prompt(`Digite a nova senha para o usuário "${username}":`);
+            const newPass = await customPrompt(`Digite a nova senha para o usuário "${username}":`);
             if (newPass === null) return;
             if (newPass.trim() === "") {
-                alert("A senha não pode estar em branco.");
+                showToast("A senha não pode estar em branco.", "error");
                 return;
             }
 
