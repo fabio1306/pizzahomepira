@@ -58,6 +58,11 @@
             height: 100vh !important;
         }
 
+        body.modal-open .dash-main,
+        body.modal-open .dash-sidebar {
+            overflow-y: hidden !important;
+        }
+
         /* 🔐 TELA DE LOGIN */
         .login-wrapper {
             display: flex;
@@ -1110,7 +1115,7 @@
             </form>
             
             <div class="login-footer">
-                Versão do Sistema: 1.0.3
+                Versão do Sistema: 1.0.4
             </div>
         </div>
     </div>
@@ -1156,7 +1161,7 @@
                 <button class="btn-logout-sidebar" onclick="performLogout()">
                     <i class="fa-solid fa-right-from-bracket"></i> <span>Sair do Painel</span>
                 </button>
-                <div style="font-size: 10px; color: var(--text-secondary); text-align: center; margin-top: 10px; opacity: 0.7; font-weight: 700; letter-spacing: 0.5px;">VERSÃO 1.0.3</div>
+                <div style="font-size: 10px; color: var(--text-secondary); text-align: center; margin-top: 10px; opacity: 0.7; font-weight: 700; letter-spacing: 0.5px;">VERSÃO 1.0.4</div>
             </div>
         </aside>
 
