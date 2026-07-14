@@ -50,6 +50,12 @@
             color: var(--text-primary);
             font-family: var(--font-body);
             touch-action: manipulation;
+            overflow-x: hidden;
+        }
+
+        body.modal-open {
+            overflow: hidden !important;
+            height: 100vh !important;
         }
 
         /* 🔐 TELA DE LOGIN */
@@ -1717,6 +1723,37 @@
                     }
                 });
             }
+
+            // Automatic observer to toggle body.modal-open class and handle touchmove overlay blocks
+            const checkModalState = () => {
+                const openModals = document.querySelectorAll('.modal-overlay.show');
+                if (openModals.length > 0) {
+                    document.body.classList.add('modal-open');
+                } else {
+                    document.body.classList.remove('modal-open');
+                }
+            };
+
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.attributeName === 'class') {
+                        checkModalState();
+                    }
+                });
+            });
+
+            document.querySelectorAll('.modal-overlay').forEach(modal => {
+                observer.observe(modal, { attributes: true });
+                
+                // Prevent touch scroll on the dark backdrop overlay itself
+                modal.addEventListener('touchmove', (e) => {
+                    if (e.target === modal) {
+                        e.preventDefault();
+                    }
+                }, { passive: false });
+            });
+            
+            checkModalState();
 
             if (activeToken) {
                 showDashboard();

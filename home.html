@@ -2132,6 +2132,13 @@
             text-shadow: none !important;
         }
         
+        /* Keep accessibility toolbar and its children with solid black background in high contrast */
+        body.access-contrast #accessMenu,
+        body.access-contrast #accessMenu *,
+        body.access-contrast #accessBtn {
+            background-color: #000000 !important;
+        }
+        
         body.access-contrast a, body.access-contrast button {
             color: #00ffff !important;
             text-decoration: underline !important;
