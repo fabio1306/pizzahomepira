@@ -4240,6 +4240,29 @@ window.openStaffPicker = async (role) => {
         roleContainer.style.display = 'none';
         roleSelect.value = role;
     }
+
+    const goesWithCargoCheckbox = document.getElementById('picker-goes-with-cargo');
+    const baseArrivalTimeInput = document.getElementById('picker-base-arrival-time');
+    const baseArrivalWrapper = document.getElementById('picker-base-arrival-wrapper');
+    
+    goesWithCargoCheckbox.checked = false;
+    baseArrivalTimeInput.value = '';
+    baseArrivalWrapper.style.display = 'none';
+
+    const events = await StorageManager.getEvents();
+    const evt = events.find(e => e.id === activeScalingEventId);
+    const eventTime = evt ? evt.time : '12:00';
+
+    goesWithCargoCheckbox.onchange = () => {
+        if (goesWithCargoCheckbox.checked) {
+            baseArrivalWrapper.style.display = 'block';
+            if (!baseArrivalTimeInput.value) {
+                baseArrivalTimeInput.value = getBaseArrivalTimeDefault(eventTime);
+            }
+        } else {
+            baseArrivalWrapper.style.display = 'none';
+        }
+    };
     
     await filterPickerEmployees();
     
@@ -4464,13 +4487,15 @@ window.submitStaffPicker = async (event) => {
     const employeeId = document.getElementById('picker-employee-select').value;
     const role = document.getElementById('picker-role-assigned').value;
     const rate = document.getElementById('picker-custom-rate').value;
+    const goesWithCargo = document.getElementById('picker-goes-with-cargo').checked ? 1 : 0;
+    const baseArrivalTime = goesWithCargo ? document.getElementById('picker-base-arrival-time').value : '';
     
     if (!employeeId) {
         showToast('Por favor, selecione um profissional do banco.', 'danger');
         return;
     }
     
-    const res = await StorageManager.assignStaffToEvent(eventId, employeeId, role, rate, 0, '');
+    const res = await StorageManager.assignStaffToEvent(eventId, employeeId, role, rate, goesWithCargo, baseArrivalTime);
     if (res.success) {
         showToast('Profissional escalado na vaga com sucesso!', 'success');
         closeAllModals();
@@ -7290,11 +7315,18 @@ window.openWhatsAppShareModal = async (eventId) => {
     let remainingText = '';
     if (remainingVal > 0) {
         remainingText = `*Falta acertar o restante:* R$ ${remainingVal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} que será no pix \nEstou no aguardo!\n\n`;
+    } else {
+        remainingText = `*Já pagou tudo* ✅\n\n`;
     }
 
     let electricOvenText = '';
     if (evt.electricOven === 1) {
         electricOvenText = `\n*OBS: FORNO ELÉTRICO* ⚡\n`;
+    }
+
+    let guestDetailsText = `*Quantidade exata de convidados:* ${evt.guests}`;
+    if (parseInt(evt.contractChildren) > 0) {
+        guestDetailsText += `\nAdultos: ${evt.contractAdults || 0} | Crianças: ${evt.contractChildren || 0}`;
     }
 
     // Build the exact WhatsApp template requested by the user
@@ -7305,7 +7337,7 @@ ${evt.location || ''}
 
 *Horário que irá começar:* ${evt.time}hrs 
 
-*Quantidade exata de:* ${evt.guests} convidados
+${guestDetailsText}
 ${electricOvenText}
 ${remainingText}*Equipe:*
 ${staffLines ? staffLines : 'Nenhum profissional escalado'}  

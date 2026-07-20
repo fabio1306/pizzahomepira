@@ -9,7 +9,7 @@ const PixService = require('./pixService');
 
 const app = express();
 const PORT = process.env.PORT || 3009;
-const SYSTEM_VERSION = '1.0.27';
+const SYSTEM_VERSION = '1.0.28';
 
 
 // Enable CORS and body parsers
