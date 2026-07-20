@@ -1302,6 +1302,19 @@
             return `${weekday}, ${parts[2]}/${parts[1]}`;
         }
 
+        function getArrivalTime(timeStr) {
+            if (!timeStr) return '';
+            const parts = timeStr.split(':');
+            if (parts.length < 2) return '';
+            let hours = parseInt(parts[0], 10);
+            let minutes = parseInt(parts[1], 10);
+            if (isNaN(hours) || isNaN(minutes)) return '';
+            
+            // Subtract 3 hours with cross-day boundary support
+            hours = (hours - 3 + 24) % 24;
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+        }
+
         // Show toast feedback helper
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
@@ -1883,6 +1896,23 @@
                 else if (evt.scaledRole === 'motorista') displayRole = '🚗 Motorista';
                 else if (evt.scaledRole === 'both') displayRole = 'Forneiro / Garçom';
                 
+                let arrivalInfoHTML = '';
+                if (evt.goesWithCargo === 1) {
+                    arrivalInfoHTML = `
+                        <div class="detail-item" style="color: var(--primary-green-glow); font-weight: 600;">
+                            <i class="fa-solid fa-truck-loading" style="margin-right: 8px;"></i>
+                            <span>Ir com a carga: Chegada na Base às <strong>${evt.baseArrivalTime}</strong></span>
+                        </div>
+                    `;
+                } else {
+                    arrivalInfoHTML = `
+                        <div class="detail-item">
+                            <i class="fa-regular fa-clock" style="margin-right: 8px;"></i>
+                            <span>Chegada no local às <strong>${getArrivalTime(evt.time)}</strong></span>
+                        </div>
+                    `;
+                }
+
                 card.innerHTML = `
                     <div class="event-card-header">
                         <div class="event-date">
@@ -1901,6 +1931,7 @@
                             <i class="fa-solid fa-map-location-dot"></i>
                             <span>${evt.location}</span>
                         </div>
+                        ${arrivalInfoHTML}
                     </div>
                     
                     <div class="event-badges">

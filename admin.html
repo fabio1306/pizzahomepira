@@ -369,6 +369,10 @@
             gap: 20px;
         }
 
+        .grid-layout > * {
+            min-width: 0;
+        }
+
         .col-span-2 {
             grid-column: span 2;
         }
@@ -467,6 +471,7 @@
             justify-content: center;
             z-index: 1000000;
             padding: 20px;
+            overscroll-behavior: contain;
         }
 
         .modal-overlay.show {
@@ -485,6 +490,17 @@
             overflow-y: auto;
             position: relative;
             animation: modalFadeIn 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+            overscroll-behavior: contain;
+        }
+
+        /* Group form action buttons layout container */
+        .modal-actions-row {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 25px;
+            border-top: 1px solid var(--border-light);
+            padding-top: 20px;
         }
 
         @keyframes modalFadeIn {
@@ -1064,6 +1080,29 @@
                 right: 15px;
             }
 
+            /* Stack action buttons vertically on mobile inside modals */
+            .modal-actions-row {
+                flex-direction: column-reverse;
+                gap: 10px;
+            }
+            .modal-actions-row button {
+                width: 100% !important;
+                margin-top: 0 !important;
+            }
+
+            /* Stack popup image preview block vertically on mobile */
+            .popup-preview-box {
+                flex-direction: column;
+                text-align: center;
+                align-items: center;
+                gap: 15px;
+            }
+            .popup-preview-details {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
             /* Responsive tables adjustments */
             table.users-table th, 
             table.users-table td {
@@ -1458,7 +1497,7 @@
                         </div>
                     </div>
 
-                    <div class="col-span-2" style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 15px; border-top: 1px solid var(--border-light); padding-top: 20px;">
+                    <div class="col-span-2 modal-actions-row">
                         <button type="button" class="access-btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px 24px; border-radius: var(--border-radius-md);" onclick="closePopupForm()">Cancelar</button>
                         <button type="submit" class="btn-submit" style="width: auto; padding: 12px 40px; margin-top: 0;" id="btn-save-popup">Salvar Popup</button>
                     </div>
@@ -1488,7 +1527,7 @@
                         <option value="master">Master (Acesso total)</option>
                     </select>
                 </div>
-                <div class="col-span-2" style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 10px; border-top: 1px solid var(--border-light); padding-top: 20px;">
+                <div class="col-span-2 modal-actions-row">
                     <button type="button" class="access-btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px 24px; border-radius: var(--border-radius-md);" onclick="closeCreateUserModal()">Cancelar</button>
                     <button type="submit" class="btn-submit" style="width: auto; padding: 12px 40px; margin-top:0;" id="btn-create-user">Criar Usuário</button>
                 </div>
@@ -1522,7 +1561,7 @@
                         <span>Excluir Popups Promocionais Cadastrados</span>
                     </label>
                 </div>
-                <div style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 25px; border-top: 1px solid var(--border-light); padding-top: 20px;">
+                <div class="modal-actions-row">
                     <button type="button" class="access-btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px 24px; border-radius: var(--border-radius-md);" onclick="closeGroupActionsModal()">Cancelar</button>
                     <button type="submit" class="btn-submit" style="width: auto; padding: 12px 35px; margin-top:0;" id="btn-save-actions-perm">Salvar Permissões de Ação</button>
                 </div>
@@ -1560,7 +1599,7 @@
                         <span>Editar Módulo da Galeria de Fotos</span>
                     </label>
                 </div>
-                <div style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 25px; border-top: 1px solid var(--border-light); padding-top: 20px;">
+                <div class="modal-actions-row">
                     <button type="button" class="access-btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px 24px; border-radius: var(--border-radius-md);" onclick="closeGroupPagesModal()">Cancelar</button>
                     <button type="submit" class="btn-submit" style="width: auto; padding: 12px 35px; margin-top:0;" id="btn-save-pages-perm">Salvar Páginas de Acesso</button>
                 </div>

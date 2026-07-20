@@ -1508,6 +1508,17 @@
                             <input type="number" id="evt-ovens" class="form-control" min="1" max="10" value="1" required>
                         </div>
 
+                        <div class="form-group">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <label class="form-label" style="margin: 0;">Forno Elétrico?</label>
+                                <label class="switch-container" style="font-size: 11px; color: var(--text-secondary); cursor: pointer; margin: 0; font-weight: normal;">
+                                    <span style="font-weight: 500;">Elétrico</span>
+                                    <input type="checkbox" id="evt-electric-oven" class="switch-input">
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
                         <div class="form-group full-width" id="evt-ovens-warning" style="display: none; margin-top: 4px; padding: 10px 14px; border-radius: var(--border-radius-md); font-size: 12.5px; font-weight: 600; flex-direction: row; align-items: center; gap: 8px;">
                             <!-- Dynamically loaded capacity alert -->
                         </div>
@@ -1696,6 +1707,18 @@
                         <div class="form-group">
                             <label class="form-label" for="assign-rate">Valor da Diária para este Evento (R$) *</label>
                             <input type="number" id="assign-rate" class="form-control" min="0" required>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-secondary); font-size: 13px; font-weight: normal; margin-bottom: 0; user-select: none;">
+                                <input type="checkbox" id="assign-goes-with-cargo" style="width: 16px; height: 16px; accent-color: var(--secondary-yellow); cursor: pointer;">
+                                <span>Vai junto com a carga? (Chegada na Base)</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group" id="assign-base-arrival-wrapper" style="display: none; margin-top: 10px;">
+                            <label class="form-label" for="assign-base-arrival-time">Horário de Chegada na Base *</label>
+                            <input type="time" id="assign-base-arrival-time" class="form-control">
                         </div>
 
                     </div>
@@ -2804,6 +2827,49 @@
             <div style="display: flex; justify-content: center;">
                 <button type="button" class="btn btn-primary" style="flex: 1; padding: 12px; font-size: 13px; font-weight: 700; background: linear-gradient(135deg, var(--secondary-yellow) 0%, #ff7f50 100%); border: none; color: #000;" onclick="window.keepSessionAlive()">
                     Sim, Continuar Conectado
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ⚠️ CUSTOM ALERT MODAL -->
+    <div class="modal-overlay" id="modal-custom-alert" style="z-index: 99999;">
+        <div class="modal-content" style="max-width: 440px; text-align: center; padding: 32px 24px;">
+            <div id="custom-alert-icon-container" style="width: 72px; height: 72px; background: rgba(239, 68, 68, 0.1); color: var(--accent-red-glow); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 20px auto; box-shadow: 0 0 25px rgba(239, 68, 68, 0.15);">
+                <i id="custom-alert-icon" data-lucide="alert-triangle" style="width: 36px; height: 36px;"></i>
+            </div>
+            
+            <h3 id="custom-alert-title" style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: var(--text-pure); margin-bottom: 8px;">Aviso</h3>
+            <p id="custom-alert-message" style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px; padding: 0 10px;">
+                Mensagem do alerta.
+            </p>
+            
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button type="button" class="btn btn-primary" onclick="closeCustomAlert()" style="flex: 1; padding: 12px; font-size: 13px; font-weight: 700;">
+                    OK, Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ❓ CUSTOM GENERIC CONFIRM MODAL -->
+    <div class="modal-overlay" id="modal-custom-confirm" style="z-index: 99999;">
+        <div class="modal-content" style="max-width: 440px; text-align: center; padding: 32px 24px;">
+            <div id="custom-confirm-icon-container" style="width: 72px; height: 72px; background: rgba(250, 204, 21, 0.1); color: var(--secondary-yellow); border: 1px solid rgba(250, 204, 21, 0.25); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 20px auto; box-shadow: 0 0 25px rgba(250, 204, 21, 0.15);">
+                <i id="custom-confirm-icon" data-lucide="help-circle" style="width: 36px; height: 36px;"></i>
+            </div>
+            
+            <h3 id="custom-confirm-title" style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: var(--text-pure); margin-bottom: 8px;">Confirmação</h3>
+            <p id="custom-confirm-message" style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px; padding: 0 10px;">
+                Mensagem da confirmação.
+            </p>
+            
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button type="button" class="btn btn-secondary" onclick="closeCustomConfirm(false)" style="flex: 1; padding: 12px; font-size: 13px; font-weight: 600;">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-custom-confirm-action" onclick="closeCustomConfirm(true)" style="flex: 1; padding: 12px; font-size: 13px; font-weight: 700; background: linear-gradient(135deg, var(--secondary-yellow) 0%, var(--secondary-yellow-glow) 100%); border: none; color: #000; box-shadow: 0 8px 16px rgba(250, 204, 21, 0.15);">
+                    Confirmar
                 </button>
             </div>
         </div>

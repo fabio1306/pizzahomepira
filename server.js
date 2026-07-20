@@ -857,6 +857,19 @@ async function initDatabase() {
             }
         }
 
+        // Migration query to add electricOven if it does not exist
+        try {
+            await dbPool.query("ALTER TABLE events ADD COLUMN IF NOT EXISTS electricOven TINYINT(1) DEFAULT 0");
+        } catch (migrationErr) {
+            try {
+                await dbPool.query("ALTER TABLE events ADD COLUMN electricOven TINYINT(1) DEFAULT 0");
+            } catch (err) {
+                if (!err.message.includes('Duplicate column') && !err.message.includes('already exists')) {
+                    console.log('Migration events electricOven column error:', err.message);
+                }
+            }
+        }
+
         // Migration query to add extraHours if it does not exist
         try {
             await dbPool.query("ALTER TABLE events ADD COLUMN IF NOT EXISTS extraHours INT DEFAULT 0");
@@ -958,6 +971,31 @@ async function initDatabase() {
             await dbPool.query("ALTER TABLE scales ADD COLUMN IF NOT EXISTS rate DECIMAL(10, 2) NOT NULL DEFAULT 0.00");
         } catch (migrationErr) {
             console.log('Migration status info:', migrationErr.message);
+        }
+
+        // Migration query to add goesWithCargo & baseArrivalTime to scales if they do not exist
+        try {
+            await dbPool.query("ALTER TABLE scales ADD COLUMN IF NOT EXISTS goesWithCargo TINYINT(1) DEFAULT 0");
+        } catch (migrationErr) {
+            try {
+                await dbPool.query("ALTER TABLE scales ADD COLUMN goesWithCargo TINYINT(1) DEFAULT 0");
+            } catch (err) {
+                if (!err.message.includes('Duplicate column') && !err.message.includes('already exists')) {
+                    console.log('Migration scales goesWithCargo column error:', err.message);
+                }
+            }
+        }
+
+        try {
+            await dbPool.query("ALTER TABLE scales ADD COLUMN IF NOT EXISTS baseArrivalTime VARCHAR(10) DEFAULT ''");
+        } catch (migrationErr) {
+            try {
+                await dbPool.query("ALTER TABLE scales ADD COLUMN baseArrivalTime VARCHAR(10) DEFAULT ''");
+            } catch (err) {
+                if (!err.message.includes('Duplicate column') && !err.message.includes('already exists')) {
+                    console.log('Migration scales baseArrivalTime column error:', err.message);
+                }
+            }
         }
 
         // 4. Create table `payments`
@@ -1452,7 +1490,7 @@ app.get('/api/events', async (req, res) => {
                 id, clientName, DATE_FORMAT(date, "%Y-%m-%d") as date, time, duration, extraHours, guests, package, price, paidAmount, location, status, notes, clientPhone, createdBy,
                 contractSigned, contractSignature, DATE_FORMAT(contractSignatureDate, "%Y-%m-%d %H:%i:%s") as contractSignatureDate, contractSignatureName, contractSignatureCPF,
                 contractAdults, contractChildren, contractPaymentMethod, contractDuration, eventType,
-                courtesy, discount, pixId, pixCopiaCola, pixQrCode, pixStatus, pixReceiptPath, ovens
+                courtesy, discount, pixId, pixCopiaCola, pixQrCode, pixStatus, pixReceiptPath, ovens, electricOven
             FROM events 
             ORDER BY date DESC
         `);
@@ -1467,19 +1505,19 @@ app.post('/api/events', async (req, res) => {
         const { 
             clientName, date, time, duration, extraHours, guests, package, price, paidAmount, location, status, notes, clientPhone, createdBy,
             contractAdults, contractChildren, contractPaymentMethod, contractDuration, eventType,
-            courtesy, discount, ovens, hasFreight, freightValue
+            courtesy, discount, ovens, hasFreight, freightValue, electricOven
         } = req.body;
         const id = 'evt_' + Date.now();
         await dbPool.query(
             `INSERT INTO events (
                 id, clientName, date, time, duration, extraHours, guests, package, price, paidAmount, location, status, notes, clientPhone, createdBy,
                 contractAdults, contractChildren, contractPaymentMethod, contractDuration, contractSigned, eventType,
-                courtesy, discount, ovens, hasFreight, freightValue
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)`,
+                courtesy, discount, ovens, hasFreight, freightValue, electricOven
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 id, clientName, date, time, parseInt(duration) || 4, parseInt(extraHours) || 0, parseInt(guests) || 10, package, parseFloat(price) || 0, parseFloat(paidAmount) || 0, location, status || 'pending', notes || '', clientPhone || '', createdBy || '',
                 parseInt(contractAdults) || 0, parseInt(contractChildren) || 0, contractPaymentMethod || 'Pix', parseInt(contractDuration) || parseInt(duration) || 4, eventType || '',
-                parseInt(courtesy) || 0, parseFloat(discount) || 0, parseInt(ovens) || 1, parseInt(hasFreight) || 0, parseFloat(freightValue) || 0
+                parseInt(courtesy) || 0, parseFloat(discount) || 0, parseInt(ovens) || 1, parseInt(hasFreight) || 0, parseFloat(freightValue) || 0, parseInt(electricOven) || 0
             ]
         );
         const [newEvt] = await dbPool.query('SELECT * FROM events WHERE id = ?', [id]);
@@ -1498,7 +1536,7 @@ app.put('/api/events/:id', async (req, res) => {
         const { 
             clientName, date, time, duration, extraHours, guests, package, price, paidAmount, location, status, notes, clientPhone,
             contractAdults, contractChildren, contractPaymentMethod, contractDuration, contractSigned, eventType,
-            courtesy, discount, ovens, hasFreight, freightValue
+            courtesy, discount, ovens, hasFreight, freightValue, electricOven
         } = req.body;
         const { id } = req.params;
         
@@ -1508,12 +1546,12 @@ app.put('/api/events/:id', async (req, res) => {
             `UPDATE events SET 
                 clientName = ?, date = ?, time = ?, duration = ?, extraHours = ?, guests = ?, package = ?, price = ?, paidAmount = ?, location = ?, status = ?, notes = ?, clientPhone = ?,
                 contractAdults = ?, contractChildren = ?, contractPaymentMethod = ?, contractDuration = ?, contractSigned = ?, eventType = ?,
-                courtesy = ?, discount = ?, ovens = ?, hasFreight = ?, freightValue = ?
+                courtesy = ?, discount = ?, ovens = ?, hasFreight = ?, freightValue = ?, electricOven = ?
              WHERE id = ?`,
             [
                 clientName, date, time, parseInt(duration) || 4, parseInt(extraHours) || 0, parseInt(guests) || 10, package, parseFloat(price) || 0, parseFloat(paidAmount) || 0, location, status, notes || '', clientPhone || '', 
                 parseInt(contractAdults) || 0, parseInt(contractChildren) || 0, contractPaymentMethod || 'Pix', parseInt(contractDuration) || 4, parseInt(contractSigned) || 0, eventType || '',
-                parseInt(courtesy) || 0, parseFloat(discount) || 0, parseInt(ovens) || 1, parseInt(hasFreight) || 0, parseFloat(freightValue) || 0,
+                parseInt(courtesy) || 0, parseFloat(discount) || 0, parseInt(ovens) || 1, parseInt(hasFreight) || 0, parseFloat(freightValue) || 0, parseInt(electricOven) || 0,
                 id
             ]
         );
@@ -2032,7 +2070,9 @@ app.get('/api/scales', async (req, res) => {
             scalesMap[row.eventId].push({
                 employeeId: row.employeeId,
                 role: row.role,
-                rate: row.rate
+                rate: row.rate,
+                goesWithCargo: row.goesWithCargo || 0,
+                baseArrivalTime: row.baseArrivalTime || ''
             });
         });
         res.json(scalesMap);
@@ -2043,7 +2083,7 @@ app.get('/api/scales', async (req, res) => {
 
 app.post('/api/scales/assign', async (req, res) => {
     try {
-        const { eventId, employeeId, role, rate } = req.body;
+        const { eventId, employeeId, role, rate, goesWithCargo, baseArrivalTime } = req.body;
         
         // 1. Get targets
         const [evts] = await dbPool.query('SELECT * FROM events WHERE id = ?', [eventId]);
@@ -2069,10 +2109,10 @@ app.post('/api/scales/assign', async (req, res) => {
 
         // 3. Assign with custom role and rate
         await dbPool.query(`
-            INSERT INTO scales (eventId, employeeId, role, rate) 
-            VALUES (?, ?, ?, ?) 
-            ON DUPLICATE KEY UPDATE role = VALUES(role), rate = VALUES(rate)
-        `, [eventId, employeeId, role || 'garcom', parseFloat(rate) || 0]);
+            INSERT INTO scales (eventId, employeeId, role, rate, goesWithCargo, baseArrivalTime) 
+            VALUES (?, ?, ?, ?, ?, ?) 
+            ON DUPLICATE KEY UPDATE role = VALUES(role), rate = VALUES(rate), goesWithCargo = VALUES(goesWithCargo), baseArrivalTime = VALUES(baseArrivalTime)
+        `, [eventId, employeeId, role || 'garcom', parseFloat(rate) || 0, parseInt(goesWithCargo) || 0, baseArrivalTime || '']);
         
         // 4. Auto update event status if pending
         if (targetEvent.status === 'pending') {
@@ -3431,7 +3471,9 @@ app.get('/api/public/agenda/:token', async (req, res) => {
                 e.hasFreight, 
                 e.freightValue, 
                 s.role as scaledRole, 
-                s.rate as scaledRate
+                s.rate as scaledRate,
+                s.goesWithCargo,
+                s.baseArrivalTime
              FROM events e
              JOIN scales s ON e.id = s.eventId
              WHERE s.employeeId = ? AND e.date >= CURDATE() AND e.status NOT IN ('completed', 'canceled')

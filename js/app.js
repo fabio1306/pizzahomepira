@@ -23,6 +23,62 @@ function getArrivalTime(timeStr) {
     return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
+function getBaseArrivalTimeDefault(eventTimeStr) {
+    const teamArrival = getArrivalTime(eventTimeStr);
+    if (!teamArrival) return '';
+    const parts = teamArrival.split(':');
+    let hours = parseInt(parts[0], 10);
+    let minutes = parseInt(parts[1], 10);
+    if (isNaN(hours) || isNaN(minutes)) return '';
+    
+    // Subtract 40 minutes
+    minutes = minutes - 40;
+    if (minutes < 0) {
+        hours = (hours - 1 + 24) % 24;
+        minutes = minutes + 60;
+    }
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+}
+
+let customConfirmPromiseResolve = null;
+
+window.showCustomAlert = function(title, message, icon = 'alert-triangle') {
+    document.getElementById('custom-alert-title').innerHTML = title;
+    document.getElementById('custom-alert-message').innerHTML = message;
+    const iconEl = document.getElementById('custom-alert-icon');
+    if (iconEl) {
+        iconEl.setAttribute('data-lucide', icon);
+    }
+    document.getElementById('modal-custom-alert').classList.add('active');
+    lucide.createIcons();
+};
+
+window.closeCustomAlert = function() {
+    document.getElementById('modal-custom-alert').classList.remove('active');
+};
+
+window.showCustomConfirm = function(title, message, icon = 'help-circle') {
+    return new Promise((resolve) => {
+        document.getElementById('custom-confirm-title').innerHTML = title;
+        document.getElementById('custom-confirm-message').innerHTML = message;
+        const iconEl = document.getElementById('custom-confirm-icon');
+        if (iconEl) {
+            iconEl.setAttribute('data-lucide', icon);
+        }
+        document.getElementById('modal-custom-confirm').classList.add('active');
+        lucide.createIcons();
+        customConfirmPromiseResolve = resolve;
+    });
+};
+
+window.closeCustomConfirm = function(result) {
+    document.getElementById('modal-custom-confirm').classList.remove('active');
+    if (customConfirmPromiseResolve) {
+        customConfirmPromiseResolve(result);
+        customConfirmPromiseResolve = null;
+    }
+};
+
 // Initialize when DOM loads
 document.addEventListener('DOMContentLoaded', () => {
     // Inject custom animation styles for shake effects
@@ -645,6 +701,10 @@ function closeAllModals() {
         }
         o.classList.remove('active');
     });
+    if (customConfirmPromiseResolve) {
+        customConfirmPromiseResolve(false);
+        customConfirmPromiseResolve = null;
+    }
     if (window.isPasswordChangeForced) {
         return;
     }
@@ -1210,6 +1270,7 @@ async function openEventModal(evtId = null, defaultDateStr = null) {
             
             document.getElementById('evt-status').value = evt.status;
             document.getElementById('evt-ovens').value = evt.ovens || 1;
+            document.getElementById('evt-electric-oven').checked = evt.electricOven === 1;
             document.getElementById('evt-notes').value = evt.notes;
         }
     } else {
@@ -1218,6 +1279,7 @@ async function openEventModal(evtId = null, defaultDateStr = null) {
         document.getElementById('evt-type').value = '';
         document.getElementById('evt-duration').value = 3;
         document.getElementById('evt-ovens').value = 1;
+        document.getElementById('evt-electric-oven').checked = false;
         
         // Defaults for contract
         document.getElementById('evt-cep-toggle').checked = true;
@@ -1293,6 +1355,7 @@ async function saveEventForm() {
         notes: document.getElementById('evt-notes').value.trim(),
         eventType: document.getElementById('evt-type').value,
         ovens: parseInt(document.getElementById('evt-ovens').value, 10) || 1,
+        electricOven: document.getElementById('evt-electric-oven').checked ? 1 : 0,
         
         // Contract fields
         contractAdults: document.getElementById('evt-contract-adults').value || 0,
@@ -3766,7 +3829,8 @@ window.deleteStaffConfirm = async (id) => {
         showToast('Você não tem permissão para excluir colaboradores!', 'danger');
         return;
     }
-    if (confirm('Deseja mesmo excluir o cadastro do colaborador no banco?')) {
+    const confirmed = await showCustomConfirm('Excluir Colaborador', 'Deseja mesmo excluir permanentemente o cadastro do colaborador no banco?', 'trash-2');
+    if (confirmed) {
         const res = await StorageManager.deleteEmployee(id);
         if (res && res.error) {
             showToast(res.error, 'danger');
@@ -4006,7 +4070,9 @@ async function updateSchedulerBody() {
             const customEmp = {
                 ...emp,
                 role: scaleObj.role || emp.role,
-                rate: scaleObj.rate !== undefined ? parseFloat(scaleObj.rate) : parseFloat(emp.rate)
+                rate: scaleObj.rate !== undefined ? parseFloat(scaleObj.rate) : parseFloat(emp.rate),
+                goesWithCargo: scaleObj.goesWithCargo || 0,
+                baseArrivalTime: scaleObj.baseArrivalTime || ''
             };
             if (customEmp.role === 'forneiro') currentForneiros.push(customEmp);
             else if (customEmp.role === 'garcom') currentGarcons.push(customEmp);
@@ -4050,10 +4116,19 @@ async function updateSchedulerBody() {
         currentForneiros.forEach((emp, i) => {
             const slot = document.createElement('div');
             slot.className = 'slot-item filled';
+            
+            let cargoText = '';
+            if (emp.goesWithCargo === 1) {
+                cargoText = `<span style="font-size:11px; color:var(--primary-green-glow); display:block; margin-top:2px;"><i data-lucide="truck" style="width:11px; height:11px; display:inline-block; vertical-align:middle; margin-right:3px;"></i> Vai c/ carga - Chegada na base: <strong>${emp.baseArrivalTime}</strong></span>`;
+            } else {
+                cargoText = `<span style="font-size:11px; color:var(--text-muted); display:block; margin-top:2px;"><i data-lucide="map-pin" style="width:11px; height:11px; display:inline-block; vertical-align:middle; margin-right:3px;"></i> Chegada no local: <strong>${getArrivalTime(evt.time)}</strong></span>`;
+            }
+
             slot.innerHTML = `
                 <div class="slot-info">
                     <span class="slot-role"><i data-lucide="flame" style="width:14px; vertical-align:middle; color:var(--accent-red-glow);"></i> Forneiro #${i+1}</span>
                     <span class="slot-employee-name">${emp.name} (R$ ${parseFloat(emp.rate).toLocaleString('pt-BR')})</span>
+                    ${cargoText}
                     ${evt.hasFreight === 1 && parseFloat(evt.freightValue || 0) > 0 ? `<span style="font-size:11px; color:var(--secondary-yellow); display:block; margin-top:2px;"><i data-lucide="truck" style="width:11px; height:11px; display:inline-block; vertical-align:middle; margin-right:3px;"></i> Frete Cobrado: R$ ${parseFloat(evt.freightValue).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>` : ''}
                 </div>
                 <div class="slot-action" style="display:flex; gap:6px;">
@@ -4083,10 +4158,19 @@ async function updateSchedulerBody() {
         currentGarcons.forEach((emp, i) => {
             const slot = document.createElement('div');
             slot.className = 'slot-item filled';
+            
+            let cargoText = '';
+            if (emp.goesWithCargo === 1) {
+                cargoText = `<span style="font-size:11px; color:var(--primary-green-glow); display:block; margin-top:2px;"><i data-lucide="truck" style="width:11px; height:11px; display:inline-block; vertical-align:middle; margin-right:3px;"></i> Vai c/ carga - Chegada na base: <strong>${emp.baseArrivalTime}</strong></span>`;
+            } else {
+                cargoText = `<span style="font-size:11px; color:var(--text-muted); display:block; margin-top:2px;"><i data-lucide="map-pin" style="width:11px; height:11px; display:inline-block; vertical-align:middle; margin-right:3px;"></i> Chegada no local: <strong>${getArrivalTime(evt.time)}</strong></span>`;
+            }
+
             slot.innerHTML = `
                 <div class="slot-info">
                     <span class="slot-role"><i data-lucide="award" style="width:14px; vertical-align:middle; color:var(--primary-green-glow);"></i> Garçom #${i+1}</span>
                     <span class="slot-employee-name">${emp.name} (R$ ${parseFloat(emp.rate).toLocaleString('pt-BR')})</span>
+                    ${cargoText}
                 </div>
                 <div class="slot-action" style="display:flex; gap:6px;">
                     <button class="btn btn-secondary btn-sm" style="padding: 4px 8px;" onclick="editScaleAssignmentModal('${evt.id}', '${emp.id}', '${emp.role}', ${emp.rate})" title="Editar Escala"><i data-lucide="edit-2" style="width:12px; height:12px;"></i></button>
@@ -4110,6 +4194,13 @@ async function updateSchedulerBody() {
             const slot = document.createElement('div');
             slot.className = 'slot-item filled';
             
+            let cargoText = '';
+            if (emp.goesWithCargo === 1) {
+                cargoText = `<span style="font-size:11px; color:var(--primary-green-glow); display:block; margin-top:2px;"><i data-lucide="truck" style="width:11px; height:11px; display:inline-block; vertical-align:middle; margin-right:3px;"></i> Vai c/ carga - Chegada na base: <strong>${emp.baseArrivalTime}</strong></span>`;
+            } else {
+                cargoText = `<span style="font-size:11px; color:var(--text-muted); display:block; margin-top:2px;"><i data-lucide="map-pin" style="width:11px; height:11px; display:inline-block; vertical-align:middle; margin-right:3px;"></i> Chegada no local: <strong>${getArrivalTime(evt.time)}</strong></span>`;
+            }
+
             let roleLabel = emp.role === 'garcom_bebida' ? 'Garçom de Bebida' : (emp.role === 'copeira' ? 'Copeira' : emp.role);
             let roleIcon = emp.role === 'garcom_bebida' ? 'glass-water' : 'chef-hat';
             
@@ -4117,6 +4208,7 @@ async function updateSchedulerBody() {
                 <div class="slot-info">
                     <span class="slot-role"><i data-lucide="${roleIcon}" style="width:14px; vertical-align:middle; color:var(--secondary-yellow);"></i> ${roleLabel}</span>
                     <span class="slot-employee-name">${emp.name} (R$ ${parseFloat(emp.rate).toLocaleString('pt-BR')})</span>
+                    ${cargoText}
                 </div>
                 <div class="slot-action" style="display:flex; gap:6px;">
                     <button class="btn btn-secondary btn-sm" style="padding: 4px 8px;" onclick="editScaleAssignmentModal('${evt.id}', '${emp.id}', '${emp.role}', ${emp.rate})" title="Editar Escala"><i data-lucide="edit-2" style="width:12px; height:12px;"></i></button>
@@ -4378,7 +4470,7 @@ window.submitStaffPicker = async (event) => {
         return;
     }
     
-    const res = await StorageManager.assignStaffToEvent(eventId, employeeId, role, rate);
+    const res = await StorageManager.assignStaffToEvent(eventId, employeeId, role, rate, 0, '');
     if (res.success) {
         showToast('Profissional escalado na vaga com sucesso!', 'success');
         closeAllModals();
@@ -4399,6 +4491,40 @@ window.openAssignModal = async (eventId, employeeId, defaultRole, defaultRate) =
     roleSelect.value = (defaultRole === 'both' ? 'garcom' : defaultRole);
     
     document.getElementById('assign-rate').value = defaultRate;
+
+    // Fetch existing scales to see if the user is already scaled and pre-fill cargo details
+    const scales = await StorageManager.getEventScale(eventId);
+    const existingScale = scales.find(s => s.employeeId === employeeId);
+    
+    const goesWithCargoCheckbox = document.getElementById('assign-goes-with-cargo');
+    const baseArrivalTimeInput = document.getElementById('assign-base-arrival-time');
+    const baseArrivalWrapper = document.getElementById('assign-base-arrival-wrapper');
+    
+    const events = await StorageManager.getEvents();
+    const evt = events.find(e => e.id === eventId);
+    const eventTime = evt ? evt.time : '12:00';
+
+    if (existingScale) {
+        goesWithCargoCheckbox.checked = existingScale.goesWithCargo === 1;
+        baseArrivalTimeInput.value = existingScale.baseArrivalTime || '';
+        baseArrivalWrapper.style.display = existingScale.goesWithCargo === 1 ? 'block' : 'none';
+    } else {
+        goesWithCargoCheckbox.checked = false;
+        baseArrivalTimeInput.value = '';
+        baseArrivalWrapper.style.display = 'none';
+    }
+
+    // Assign change handler to automatically suggest time
+    goesWithCargoCheckbox.onchange = () => {
+        if (goesWithCargoCheckbox.checked) {
+            baseArrivalWrapper.style.display = 'block';
+            if (!baseArrivalTimeInput.value) {
+                baseArrivalTimeInput.value = getBaseArrivalTimeDefault(eventTime);
+            }
+        } else {
+            baseArrivalWrapper.style.display = 'none';
+        }
+    };
     
     modal.classList.add('active');
     lucide.createIcons();
@@ -4414,8 +4540,10 @@ window.submitScaleAssignment = async (event) => {
     const employeeId = document.getElementById('assign-employee-id').value;
     const role = document.getElementById('assign-role').value;
     const rate = document.getElementById('assign-rate').value;
+    const goesWithCargo = document.getElementById('assign-goes-with-cargo').checked ? 1 : 0;
+    const baseArrivalTime = goesWithCargo ? document.getElementById('assign-base-arrival-time').value : '';
     
-    const res = await StorageManager.assignStaffToEvent(eventId, employeeId, role, rate);
+    const res = await StorageManager.assignStaffToEvent(eventId, employeeId, role, rate, goesWithCargo, baseArrivalTime);
     
     if (res.success) {
         showToast('Escala de colaborador salva com sucesso!', 'success');
@@ -4765,7 +4893,8 @@ window.togglePaymentStatus = async (eventId, employeeId, checkboxElement) => {
 };
 
 window.clearDatabase = async () => {
-    if (confirm('ATENÇÃO: Esta ação é irreversível!\n\nVocê tem certeza de que deseja apagar permanentemente todos os colaboradores, eventos, escalas e pagamentos do seu banco de dados HeidiSQL?')) {
+    const confirmed = await showCustomConfirm('ATENÇÃO: Ação Irreversível!', 'Você tem certeza de que deseja apagar permanentemente todos os colaboradores, eventos, escalas e pagamentos do seu banco de dados HeidiSQL?', 'alert-triangle');
+    if (confirmed) {
         try {
             const res = await fetch('/api/backup/clear', { method: 'POST' });
             const data = await res.json();
@@ -5019,7 +5148,8 @@ window.addCompanyVehicle = async (event) => {
 
 // Delete a vehicle from Settings
 window.deleteCompanyVehicle = async (vehicleId) => {
-    if (!confirm('Tem certeza que deseja excluir este veículo?')) return;
+    const confirmed = await showCustomConfirm('Excluir Veículo', 'Tem certeza que deseja excluir este veículo?', 'trash-2');
+    if (!confirmed) return;
     const vehicles = (window._settingsVehicles || []).filter(v => v.id !== vehicleId);
     try {
         const res = await fetch('/api/settings', {
@@ -6811,7 +6941,8 @@ window.saveUserForm = async (event) => {
 };
 
 window.deleteUserConfirm = async (id, name) => {
-    if (confirm(`Tem certeza de que deseja excluir permanentemente o usuário "${name}" do sistema?`)) {
+    const confirmed = await showCustomConfirm('Excluir Usuário', `Tem certeza de que deseja excluir permanentemente o usuário "${name}" do sistema?`, 'trash-2');
+    if (confirmed) {
         try {
             const res = await StorageManager.deleteUser(id);
             if (res.success) {
@@ -7115,6 +7246,12 @@ window.openWhatsAppShareModal = async (eventId) => {
     if (!evt) return;
 
     const scales = await StorageManager.getEventScale(eventId);
+    const hasForneiro = scales.some(s => s.role === 'forneiro');
+    if (!hasForneiro) {
+        showCustomAlert('Forneiro não Escalado', 'Não é possível compartilhar a escala no WhatsApp porque **não há nenhum forneiro escalado** para este evento. Por favor, escale um forneiro primeiro!', 'alert-triangle');
+        return;
+    }
+
     const employees = await StorageManager.getEmployees();
 
     // Group scales by role
@@ -7155,6 +7292,11 @@ window.openWhatsAppShareModal = async (eventId) => {
         remainingText = `*Falta acertar o restante:* R$ ${remainingVal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} que será no pix \nEstou no aguardo!\n\n`;
     }
 
+    let electricOvenText = '';
+    if (evt.electricOven === 1) {
+        electricOvenText = `\n*OBS: FORNO ELÉTRICO* ⚡\n`;
+    }
+
     // Build the exact WhatsApp template requested by the user
     let text = `*Nome completo:* ${evt.clientName}
 
@@ -7164,7 +7306,7 @@ ${evt.location || ''}
 *Horário que irá começar:* ${evt.time}hrs 
 
 *Quantidade exata de:* ${evt.guests} convidados
-
+${electricOvenText}
 ${remainingText}*Equipe:*
 ${staffLines ? staffLines : 'Nenhum profissional escalado'}  
 

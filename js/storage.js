@@ -146,12 +146,12 @@ class StorageManager {
         return scales[eventId] || [];
     }
 
-    static async assignStaffToEvent(eventId, employeeId, role, rate) {
+    static async assignStaffToEvent(eventId, employeeId, role, rate, goesWithCargo, baseArrivalTime) {
         try {
             const res = await fetch(`${API_BASE}/api/scales/assign`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ eventId, employeeId, role, rate })
+                body: JSON.stringify({ eventId, employeeId, role, rate, goesWithCargo, baseArrivalTime })
             });
             return await res.json(); // Returns { success, message } from server
         } catch (e) {
