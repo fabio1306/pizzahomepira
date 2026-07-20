@@ -1383,7 +1383,7 @@ async function saveEventForm() {
         const evts = await StorageManager.getEvents();
         const oldEvt = evts.find(e => e.id === activeEditingEventId);
         if (oldEvt) {
-            data.contractSigned = oldEvt.contractSigned || 0;
+            data.contractSigned = (oldEvt.contractSigned === 1 || oldEvt.contractSigned === true || oldEvt.contractSigned === 'true') ? 1 : 0;
         }
         await StorageManager.updateEvent(activeEditingEventId, data);
         showToast('Evento atualizado no banco de dados!', 'success');

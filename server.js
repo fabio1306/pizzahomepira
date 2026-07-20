@@ -1542,6 +1542,10 @@ app.put('/api/events/:id', async (req, res) => {
         
         const oldState = await getEntityState('event', id);
 
+        const finalContractSigned = (contractSigned !== undefined) 
+            ? ((contractSigned == 1 || contractSigned === true || contractSigned === 'true') ? 1 : 0)
+            : ((oldState && oldState.contractSigned) ? 1 : 0);
+
         await dbPool.query(
             `UPDATE events SET 
                 clientName = ?, date = ?, time = ?, duration = ?, extraHours = ?, guests = ?, package = ?, price = ?, paidAmount = ?, location = ?, status = ?, notes = ?, clientPhone = ?,
@@ -1550,7 +1554,7 @@ app.put('/api/events/:id', async (req, res) => {
              WHERE id = ?`,
             [
                 clientName, date, time, parseInt(duration) || 4, parseInt(extraHours) || 0, parseInt(guests) || 10, package, parseFloat(price) || 0, parseFloat(paidAmount) || 0, location, status, notes || '', clientPhone || '', 
-                parseInt(contractAdults) || 0, parseInt(contractChildren) || 0, contractPaymentMethod || 'Pix', parseInt(contractDuration) || 4, parseInt(contractSigned) || 0, eventType || '',
+                parseInt(contractAdults) || 0, parseInt(contractChildren) || 0, contractPaymentMethod || 'Pix', parseInt(contractDuration) || 4, finalContractSigned, eventType || '',
                 parseInt(courtesy) || 0, parseFloat(discount) || 0, parseInt(ovens) || 1, parseInt(hasFreight) || 0, parseFloat(freightValue) || 0, parseInt(electricOven) || 0,
                 id
             ]
