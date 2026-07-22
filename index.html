@@ -1314,7 +1314,7 @@
 
             <!-- 🌐 FOOTER SIGNATURE & VERSION -->
             <footer style="text-align: center; padding: 24px 0 12px 0; margin-top: auto; border-top: 1px solid var(--border-glass); font-size: 12px; color: var(--text-muted); clear: both; width: 100%; box-sizing: border-box;">
-                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão do Sistema: <span style="font-family: monospace;">1.0.29</span>
+                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão do Sistema: <span style="font-family: monospace;">1.0.30</span>
             </footer>
         </main>
     </div>
@@ -2169,6 +2169,7 @@
                             <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #ff4757; cursor: pointer; font-weight: 600;">
                                 <input type="checkbox" name="user-perms" value="events:delete" checked style="cursor: pointer;"> ❌ Excluir Eventos (Ação Crítica)
                             </label>
+
                             <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
                                 <input type="checkbox" name="user-perms" value="staff:read" checked style="cursor: pointer;"> Visualizar Equipe & Freelancers
                             </label>
@@ -2176,28 +2177,44 @@
                                 <input type="checkbox" name="user-perms" value="staff:write" checked style="cursor: pointer;"> Cadastrar & Editar Equipe
                             </label>
                             <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #ff4757; cursor: pointer; font-weight: 600;">
-                                <input type="checkbox" name="user-perms" value="staff:delete" checked style="cursor: pointer;"> ❌ Excluir Integrantes da Equipe (Ação Crítica)
+                                <input type="checkbox" name="user-perms" value="staff:delete" checked style="cursor: pointer;"> ❌ Excluir Colaboradores (Ação Crítica)
                             </label>
+
                             <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
                                 <input type="checkbox" name="user-perms" value="scales:write" checked style="cursor: pointer;"> Montar/Editar Escalas de Eventos
                             </label>
-                            <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
-                                <input type="checkbox" name="user-perms" value="financial:access" checked style="cursor: pointer;"> Acessar Acerto de Freelancers
+                            <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #ff4757; cursor: pointer; font-weight: 600;">
+                                <input type="checkbox" name="user-perms" value="scales:delete" checked style="cursor: pointer;"> ❌ Remover Colaborador da Escala (Ação Crítica)
                             </label>
+
                             <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
                                 <input type="checkbox" name="user-perms" value="payments:access" checked style="cursor: pointer;"> Acessar Recebimentos de Clientes
                             </label>
+                            <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #ff4757; cursor: pointer; font-weight: 600;">
+                                <input type="checkbox" name="user-perms" value="payments:delete" checked style="cursor: pointer;"> ❌ Excluir Entradas / Recebimentos (Ação Crítica)
+                            </label>
+
+                            <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
+                                <input type="checkbox" name="user-perms" value="financial:access" checked style="cursor: pointer;"> Acessar Acerto de Freelancers
+                            </label>
+
+                            <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
+                                <input type="checkbox" name="user-perms" value="contracts:access" checked style="cursor: pointer;"> Visualizar & Gerenciar Contratos
+                            </label>
+
                             <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
                                 <input type="checkbox" name="user-perms" value="raffle:access" checked style="cursor: pointer;"> Acessar Sorteio de Eventos
                             </label>
-                            <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
-                                <input type="checkbox" name="user-perms" value="users:manage" checked style="cursor: pointer;"> Administrar Perfis & Usuários
-                            </label>
+
                             <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
                                 <input type="checkbox" name="user-perms" value="audit:access" checked style="cursor: pointer;"> Visualizar Auditoria do Sistema
                             </label>
+
                             <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
-                                <input type="checkbox" name="user-perms" value="contracts:access" checked style="cursor: pointer;"> Visualizar & Gerenciar Contratos
+                                <input type="checkbox" name="user-perms" value="users:manage" checked style="cursor: pointer;"> Administrar Perfis & Usuários
+                            </label>
+                            <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #ff4757; cursor: pointer; font-weight: 600;">
+                                <input type="checkbox" name="user-perms" value="users:delete" checked style="cursor: pointer;"> ❌ Excluir Usuários do Sistema (Ação Crítica)
                             </label>
                         </div>
                     </div>
@@ -2399,7 +2416,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-glass); padding-bottom: 12px; margin-bottom: 4px;">
                     <div>
                         <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); display: block;">Versão Atual</span>
-                        <strong style="font-size: 18px; color: var(--text-pure);">v1.0.29</strong>
+                        <strong style="font-size: 18px; color: var(--text-pure);">v1.0.30</strong>
                     </div>
                     <div style="text-align: right;">
                         <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); display: block;">Última Atualização</span>
@@ -2408,6 +2425,17 @@
                 </div>
 
                 <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <!-- Novidades Versão 1.0.30 -->
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); padding: 12px;">
+                        <h4 style="font-size: 13px; color: var(--text-pure); font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; margin-top: 0;">
+                            <span style="background: var(--accent-red-glow); color: #fff; font-size: 9px; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; font-weight: 800;">Segurança & Permissões</span>
+                            Permissões Granulares de Exclusão & Modais Internos (v1.0.30)
+                        </h4>
+                        <p style="font-size: 12px; line-height: 1.5; margin: 0; color: var(--text-secondary);">
+                            Implementado controle de permissão de exclusão granular para todos os módulos (Eventos, Colaboradores, Escalas, Recebimentos de Clientes e Usuários). Todas as confirmações de exclusão utilizam exclusivamente o modal interno glassmorphic do sistema, eliminando completamente janelas nativas do navegador.
+                        </p>
+                    </div>
+
                     <!-- Novidades Versão 1.0.29 -->
                     <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); padding: 12px;">
                         <h4 style="font-size: 13px; color: var(--text-pure); font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; margin-top: 0;">
@@ -2638,7 +2666,7 @@
             </form>
             
             <div style="text-align: center; margin-top: 20px; font-size: 11px; color: var(--text-muted);">
-                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão: <span style="font-family: monospace;">1.0.29</span>
+                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão: <span style="font-family: monospace;">1.0.30</span>
             </div>
         </div>
     </div>

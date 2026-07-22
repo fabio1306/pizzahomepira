@@ -3644,26 +3644,23 @@ window.deleteEventConfirm = async (id) => {
         showToast('Você não tem permissão para excluir eventos!', 'danger');
         return;
     }
-    const confirmModal = document.getElementById('modal-confirm-delete-event');
-    const confirmBtn = document.getElementById('btn-confirm-delete-event-action');
-    if (confirmModal && confirmBtn) {
-        confirmModal.classList.add('active');
-        lucide.createIcons();
-        confirmBtn.onclick = async () => {
-            confirmModal.classList.remove('active');
-            closeAllModals();
-            try {
-                await StorageManager.deleteEvent(id);
-                showToast('Evento removido com sucesso.', 'info');
-                await renderEventsList();
-                if (currentView === 'calendar') {
-                    await renderCalendar();
-                }
-            } catch (e) {
-                console.error("Erro ao excluir evento:", e);
-                showToast('Erro ao excluir evento.', 'danger');
-            }
-        };
+    const confirmed = await showCustomConfirm(
+        'Excluir Evento',
+        'Tem certeza de que deseja excluir este evento? Esta ação excluirá permanentemente o cadastro e sua escala.',
+        'trash-2'
+    );
+    if (!confirmed) return;
+
+    try {
+        await StorageManager.deleteEvent(id);
+        showToast('Evento removido com sucesso.', 'info');
+        await renderEventsList();
+        if (currentView === 'calendar') {
+            await renderCalendar();
+        }
+    } catch (e) {
+        console.error("Erro ao excluir evento:", e);
+        showToast('Erro ao excluir evento.', 'danger');
     }
 };
 
@@ -4580,6 +4577,17 @@ window.submitScaleAssignment = async (event) => {
 };
 
 window.removeEmployeeFromScale = async (eventId, employeeId) => {
+    if (!hasPermission('scales:delete') && !hasPermission('scales:write')) {
+        showToast('Você não tem permissão para remover colaboradores da escala!', 'danger');
+        return;
+    }
+    const confirmed = await showCustomConfirm(
+        'Remover da Escala',
+        'Tem certeza de que deseja remover este colaborador da escala do evento?',
+        'trash-2'
+    );
+    if (!confirmed) return;
+
     const res = await StorageManager.removeStaffFromEvent(eventId, employeeId);
     if (res.success) {
         showToast('Colaborador removido da escala.', 'info');
@@ -4954,10 +4962,18 @@ function renderPaymentHistoryTable(evt, history) {
         return;
     }
 
+    const canDeletePayment = hasPermission('payments:delete');
+
     history.forEach((entry, idx) => {
         const dateParts = (entry.date || '').split('-');
         const formattedDate = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}` : (entry.date || '--');
         const amountVal = parseFloat(entry.amount || 0);
+
+        const deleteBtn = canDeletePayment ? `
+            <button type="button" class="btn btn-secondary btn-sm" onclick="deletePaymentEntry('${evt.id}', '${entry.id || idx}')" style="padding: 4px 8px; color: var(--accent-red-glow);" title="Excluir Entrada">
+                <i data-lucide="trash-2" style="width: 13px; height: 13px;"></i>
+            </button>
+        ` : '';
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -4966,9 +4982,7 @@ function renderPaymentHistoryTable(evt, history) {
             <td><span class="badge" style="background: rgba(255,255,255,0.05); font-size: 11px;">${entry.method || 'Pix'}</span></td>
             <td><span style="color: var(--text-secondary); font-style: italic;">${entry.notes || '-'}</span></td>
             <td style="text-align: right;">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="deletePaymentEntry('${evt.id}', '${entry.id || idx}')" style="padding: 4px 8px; color: var(--accent-red-glow);" title="Excluir Entrada">
-                    <i data-lucide="trash-2" style="width: 13px; height: 13px;"></i>
-                </button>
+                ${deleteBtn}
             </td>
         `;
         tableBody.appendChild(tr);
@@ -5046,10 +5060,15 @@ window.submitNewPaymentEntry = async (e) => {
 };
 
 window.deletePaymentEntry = async (eventId, entryId) => {
+    if (!hasPermission('payments:delete')) {
+        showToast('Você não tem permissão para excluir recebimentos de clientes!', 'danger');
+        return;
+    }
+
     const confirmed = await showCustomConfirm(
         'Excluir Entrada',
         'Tem certeza de que deseja excluir este lançamento de pagamento?',
-        'alert-triangle'
+        'trash-2'
     );
     if (!confirmed) return;
 
@@ -6969,20 +6988,24 @@ async function renderUsersList() {
                 if (p === 'staff:write') badgeLabel = 'Equipe ✏️';
                 if (p === 'staff:delete') badgeLabel = 'Equipe ❌';
                 if (p === 'scales:write') badgeLabel = 'Escalas ✏️';
+                if (p === 'scales:delete') badgeLabel = 'Escalas ❌';
                 if (p === 'financial:access') badgeLabel = 'Acertos 💰';
                 if (p === 'payments:access') badgeLabel = 'Recebimentos 💸';
+                if (p === 'payments:delete') badgeLabel = 'Recebimentos ❌';
                 if (p === 'users:manage') badgeLabel = 'Usuários 🛡️';
+                if (p === 'users:delete') badgeLabel = 'Usuários ❌';
                 if (p === 'audit:access') badgeLabel = 'Auditoria 📊';
                 if (p === 'contracts:access') badgeLabel = 'Contratos 📄';
                 permsBadgesHtml += `<span class="badge badge-pending" style="margin-right:4px; margin-bottom:4px; font-size:10px; display:inline-block;">${badgeLabel}</span>`;
             });
         }
         
-        // Master admins cannot be deleted easily
+        // Master admins or users with users:delete permission can delete users (except self)
         const isSelf = window.currentUser && window.currentUser.id === usr.id;
+        const canDeleteUser = hasPermission('users:delete') || (window.currentUser && window.currentUser.role === 'master');
         const deleteButton = isSelf 
             ? `<span style="font-size:11px; color:var(--text-muted); font-style:italic;">(Você mesmo)</span>`
-            : `<button class="btn btn-danger btn-sm" onclick="deleteUserConfirm('${usr.id}', '${usr.username}')" style="padding: 4px 8px;">Excluir</button>`;
+            : (canDeleteUser ? `<button class="btn btn-danger btn-sm" onclick="deleteUserConfirm('${usr.id}', '${usr.username}')" style="padding: 4px 8px;">Excluir</button>` : '');
             
         tr.innerHTML = `
             <td data-label="Nome de Usuário"><strong style="color:var(--text-pure);">${usr.username}</strong></td>
@@ -7145,6 +7168,10 @@ window.saveUserForm = async (event) => {
 };
 
 window.deleteUserConfirm = async (id, name) => {
+    if (!hasPermission('users:delete') && (window.currentUser && window.currentUser.role !== 'master')) {
+        showToast('Você não tem permissão para excluir usuários!', 'danger');
+        return;
+    }
     const confirmed = await showCustomConfirm('Excluir Usuário', `Tem certeza de que deseja excluir permanentemente o usuário "${name}" do sistema?`, 'trash-2');
     if (confirmed) {
         try {
