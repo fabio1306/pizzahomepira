@@ -4730,6 +4730,34 @@ async function renderFinancials() {
 }
 
 // --- 💰 RENDER 10: PAYMENTS (RECEBIMENTOS DE CLIENTES) ---
+function parsePaymentHistory(evt) {
+    if (!evt) return [];
+    let history = [];
+    if (evt.paymentHistory) {
+        if (typeof evt.paymentHistory === 'string') {
+            try {
+                history = JSON.parse(evt.paymentHistory);
+            } catch (e) {
+                history = [];
+            }
+        } else if (Array.isArray(evt.paymentHistory)) {
+            history = evt.paymentHistory;
+        }
+    }
+    
+    // Fallback: if no history exists yet but paidAmount > 0, generate initial entry
+    if (history.length === 0 && parseFloat(evt.paidAmount || 0) > 0) {
+        history = [{
+            id: 'pay_init_' + (evt.id || Date.now()),
+            date: evt.date || new Date().toLocaleDateString('en-CA'),
+            amount: parseFloat(evt.paidAmount),
+            method: evt.contractPaymentMethod || 'Pix',
+            notes: 'Sinal / Entrada Inicial'
+        }];
+    }
+    return history;
+}
+
 async function renderPayments() {
     const events = await StorageManager.getEvents();
     
@@ -4755,11 +4783,16 @@ async function renderPayments() {
     let totalPaid = 0;
     
     completedEvents.forEach(evt => {
+        const history = parsePaymentHistory(evt);
+        const evtPaidSum = history.length > 0 
+            ? history.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0)
+            : parseFloat(evt.paidAmount || 0);
+
         totalContracted += parseFloat(evt.price || 0);
-        totalPaid += parseFloat(evt.paidAmount || 0);
+        totalPaid += evtPaidSum;
     });
     
-    const totalPending = totalContracted - totalPaid;
+    const totalPending = Math.max(0, totalContracted - totalPaid);
     
     // 2. Populate `#financial-date-kpi` summary container
     const kpiContainer = document.getElementById('financial-date-kpi');
@@ -4797,7 +4830,23 @@ async function renderPayments() {
             `;
         } else {
             completedEvents.forEach(evt => {
-                const totalPendingVal = parseFloat(evt.price) - parseFloat(evt.paidAmount || 0);
+                const history = parsePaymentHistory(evt);
+                const currentPaid = history.length > 0 
+                    ? history.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0)
+                    : parseFloat(evt.paidAmount || 0);
+
+                const totalPendingVal = Math.max(0, parseFloat(evt.price) - currentPaid);
+                
+                // Status Badge logic
+                let statusBadge = '';
+                if (totalPendingVal <= 0) {
+                    statusBadge = `<span class="badge" style="background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); font-size: 10px; padding: 2px 6px;">🟢 Quitado</span>`;
+                } else if (currentPaid > 0) {
+                    statusBadge = `<span class="badge" style="background: rgba(250, 204, 21, 0.15); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.3); font-size: 10px; padding: 2px 6px;">🟡 Parcial</span>`;
+                } else {
+                    statusBadge = `<span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); font-size: 10px; padding: 2px 6px;">🔴 Sem Entrada</span>`;
+                }
+
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td class="desktop-event-cell">
@@ -4824,19 +4873,25 @@ async function renderPayments() {
                     </td>
                     <td>
                         <span class="mobile-label">Valor Recebido (Sinal)</span>
-                        <strong class="financial-val-wrapper" style="color: var(--primary-green-glow);">R$ ${parseFloat(evt.paidAmount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong>
+                        <div class="financial-val-wrapper">
+                            <strong style="color: var(--primary-green-glow);">R$ ${currentPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong><br>
+                            <span style="font-size: 10.5px; color: var(--text-muted);">${history.length} entrada(s)</span>
+                        </div>
                     </td>
                     <td>
                         <span class="mobile-label">Saldo Pendente (Falta)</span>
-                        <strong class="financial-val-wrapper" style="color: ${totalPendingVal > 0 ? 'var(--accent-red-glow)' : 'var(--primary-green-glow)'}; font-weight: 700; text-shadow: ${totalPendingVal > 0 ? '0 0 10px rgba(255, 71, 87, 0.15)' : '0 0 10px rgba(46, 213, 115, 0.15)'};">
-                            R$ ${parseFloat(totalPendingVal).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                        </strong>
+                        <div class="financial-val-wrapper" style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
+                            <strong style="color: ${totalPendingVal > 0 ? 'var(--accent-red-glow)' : 'var(--primary-green-glow)'}; font-weight: 700; text-shadow: ${totalPendingVal > 0 ? '0 0 10px rgba(255, 71, 87, 0.15)' : '0 0 10px rgba(46, 213, 115, 0.15)'};">
+                                R$ ${totalPendingVal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                            </strong>
+                            ${statusBadge}
+                        </div>
                     </td>
                     <td style="text-align: right;">
                         <span class="mobile-label">Ações</span>
-                        <button class="btn btn-secondary btn-sm" onclick="openQuickPaymentModal('${evt.id}', '${evt.clientName.replace(/'/g, "\\'")}', ${evt.price}, ${evt.paidAmount || 0})" style="padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
-                            <i data-lucide="wallet" style="width: 14px; height: 14px;"></i>
-                            <span>Atualizar</span>
+                        <button class="btn btn-secondary btn-sm" onclick="openPaymentHistoryModal('${evt.id}')" style="padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
+                            <i data-lucide="receipt" style="width: 14px; height: 14px;"></i>
+                            <span>Entradas (${history.length})</span>
                         </button>
                     </td>
                 `;
@@ -4847,55 +4902,179 @@ async function renderPayments() {
     lucide.createIcons();
 }
 
-window.openQuickPaymentModal = (eventId, clientName, totalPrice, currentPaid) => {
-    const modal = document.getElementById('modal-quick-payment');
+window.openPaymentHistoryModal = async (eventId) => {
+    const modal = document.getElementById('modal-payment-history');
     if (!modal) return;
-    
-    document.getElementById('quick-pay-event-id').value = eventId;
-    document.getElementById('quick-pay-client-name').textContent = clientName;
-    document.getElementById('quick-pay-total-price').textContent = `R$ ${parseFloat(totalPrice).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
-    document.getElementById('quick-pay-amount').value = currentPaid || 0;
-    
-    modal.classList.add('active');
-    lucide.createIcons();
-};
 
-window.submitQuickPayment = async (event) => {
-    event.preventDefault();
-    const eventId = document.getElementById('quick-pay-event-id').value;
-    const paidAmount = parseFloat(document.getElementById('quick-pay-amount').value) || 0;
-    
     const events = await StorageManager.getEvents();
     const evt = events.find(e => e.id === eventId);
     if (!evt) {
         showToast('Evento não localizado!', 'danger');
         return;
     }
+
+    const history = parsePaymentHistory(evt);
+    const totalContracted = parseFloat(evt.price || 0);
+    const totalPaid = history.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+    const totalPending = Math.max(0, totalContracted - totalPaid);
+
+    // Populate modal fields
+    document.getElementById('pay-history-event-id').value = eventId;
+    document.getElementById('pay-history-client').textContent = evt.clientName;
+    document.getElementById('pay-history-total').textContent = `R$ ${totalContracted.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.getElementById('pay-history-paid').textContent = `R$ ${totalPaid.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.getElementById('pay-history-pending').textContent = `R$ ${totalPending.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    // Reset entry form defaults
+    document.getElementById('pay-entry-date').value = new Date().toLocaleDateString('en-CA');
+    document.getElementById('pay-entry-amount').value = totalPending > 0 ? totalPending : '';
+    document.getElementById('pay-entry-notes').value = history.length === 0 ? 'Sinal 20%' : '';
+    document.getElementById('pay-entry-method').value = evt.contractPaymentMethod || 'Pix';
+
+    // Render entries list
+    renderPaymentHistoryTable(evt, history);
+
+    modal.classList.add('active');
+    lucide.createIcons();
+};
+
+function renderPaymentHistoryTable(evt, history) {
+    const tableBody = document.getElementById('pay-history-list');
+    if (!tableBody) return;
+
+    tableBody.innerHTML = '';
+    if (history.length === 0) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 20px; color: var(--text-muted);">
+                    Nenhuma entrada registrada para este evento.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    history.forEach((entry, idx) => {
+        const dateParts = (entry.date || '').split('-');
+        const formattedDate = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}` : (entry.date || '--');
+        const amountVal = parseFloat(entry.amount || 0);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><strong>${formattedDate}</strong></td>
+            <td><strong style="color: var(--primary-green-glow);">R$ ${amountVal.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></td>
+            <td><span class="badge" style="background: rgba(255,255,255,0.05); font-size: 11px;">${entry.method || 'Pix'}</span></td>
+            <td><span style="color: var(--text-secondary); font-style: italic;">${entry.notes || '-'}</span></td>
+            <td style="text-align: right;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="deletePaymentEntry('${evt.id}', '${entry.id || idx}')" style="padding: 4px 8px; color: var(--accent-red-glow);" title="Excluir Entrada">
+                    <i data-lucide="trash-2" style="width: 13px; height: 13px;"></i>
+                </button>
+            </td>
+        `;
+        tableBody.appendChild(tr);
+    });
+    lucide.createIcons();
+}
+
+window.quickFillRemainingAmount = async () => {
+    const eventId = document.getElementById('pay-history-event-id').value;
+    if (!eventId) return;
     
-    const updatedData = {
-        clientName: evt.clientName,
-        clientPhone: evt.clientPhone,
-        date: evt.date,
-        time: evt.time,
-        duration: evt.duration,
-        extraHours: evt.extraHours,
-        guests: evt.guests,
-        package: evt.package,
-        price: evt.price,
-        paidAmount: paidAmount,
-        location: evt.location,
-        status: evt.status,
-        notes: evt.notes,
-        createdBy: evt.createdBy || 'sistema'
+    const events = await StorageManager.getEvents();
+    const evt = events.find(e => e.id === eventId);
+    if (!evt) return;
+
+    const history = parsePaymentHistory(evt);
+    const totalContracted = parseFloat(evt.price || 0);
+    const totalPaid = history.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+    const remaining = Math.max(0, totalContracted - totalPaid);
+
+    const amountInput = document.getElementById('pay-entry-amount');
+    if (amountInput) {
+        amountInput.value = remaining;
+    }
+};
+
+window.submitNewPaymentEntry = async (e) => {
+    e.preventDefault();
+    const eventId = document.getElementById('pay-history-event-id').value;
+    const date = document.getElementById('pay-entry-date').value;
+    const amount = parseFloat(document.getElementById('pay-entry-amount').value) || 0;
+    const method = document.getElementById('pay-entry-method').value;
+    const notes = document.getElementById('pay-entry-notes').value.trim();
+
+    if (!eventId || amount <= 0 || !date) {
+        showToast('Preencha a data e um valor válido.', 'danger');
+        return;
+    }
+
+    const events = await StorageManager.getEvents();
+    const evt = events.find(e => e.id === eventId);
+    if (!evt) {
+        showToast('Evento não localizado!', 'danger');
+        return;
+    }
+
+    const history = parsePaymentHistory(evt);
+    const newEntry = {
+        id: 'pay_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        date: date,
+        amount: amount,
+        method: method,
+        notes: notes,
+        createdAt: new Date().toISOString()
     };
-    
+
+    history.push(newEntry);
+
+    const newTotalPaid = history.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+
+    const updatedData = {
+        ...evt,
+        paidAmount: newTotalPaid,
+        paymentHistory: history
+    };
+
     const res = await StorageManager.updateEvent(eventId, updatedData);
     if (res) {
-        showToast('Recebimento do cliente atualizado com sucesso! 💰', 'success');
-        closeAllModals();
+        showToast(`Entrada de R$ ${amount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} adicionada com sucesso! 💰`, 'success');
+        await openPaymentHistoryModal(eventId);
         await renderPayments();
     } else {
-        showToast('Erro ao atualizar recebimento.', 'danger');
+        showToast('Erro ao registrar entrada.', 'danger');
+    }
+};
+
+window.deletePaymentEntry = async (eventId, entryId) => {
+    const confirmed = await showCustomConfirm(
+        'Excluir Entrada',
+        'Tem certeza de que deseja excluir este lançamento de pagamento?',
+        'alert-triangle'
+    );
+    if (!confirmed) return;
+
+    const events = await StorageManager.getEvents();
+    const evt = events.find(e => e.id === eventId);
+    if (!evt) return;
+
+    let history = parsePaymentHistory(evt);
+    history = history.filter((item, idx) => item.id ? item.id !== entryId : idx !== parseInt(entryId, 10));
+
+    const newTotalPaid = history.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+
+    const updatedData = {
+        ...evt,
+        paidAmount: newTotalPaid,
+        paymentHistory: history
+    };
+
+    const res = await StorageManager.updateEvent(eventId, updatedData);
+    if (res) {
+        showToast('Entrada removida com sucesso.', 'info');
+        await openPaymentHistoryModal(eventId);
+        await renderPayments();
+    } else {
+        showToast('Erro ao remover entrada.', 'danger');
     }
 };
 

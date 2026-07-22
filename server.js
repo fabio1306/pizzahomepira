@@ -1,15 +1,36 @@
 /* 🍕 Pizza Home - Full-Stack Express Server & HeidiSQL (MySQL) DB Connector */
 
+require('dotenv').config();
 const express = require('express');
 const mysql = require('mysql2/promise');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
 const PixService = require('./pixService');
 
 const app = express();
 const PORT = process.env.PORT || 3009;
-const SYSTEM_VERSION = '1.0.28';
+const SYSTEM_VERSION = '1.0.29';
+const JWT_SECRET = process.env.JWT_SECRET || 'pizza_home_default_jwt_secret_key_2026';
+
+// Password Hashing and Verification Utilities
+function hashPassword(plainPassword) {
+    if (!plainPassword) return '';
+    if (plainPassword.startsWith('$2a$') || plainPassword.startsWith('$2b$')) {
+        return plainPassword;
+    }
+    return bcrypt.hashSync(plainPassword, 10);
+}
+
+function verifyPassword(inputPassword, storedPassword) {
+    if (!storedPassword || !inputPassword) return false;
+    if (storedPassword.startsWith('$2a$') || storedPassword.startsWith('$2b$')) {
+        return bcrypt.compareSync(inputPassword, storedPassword);
+    }
+    return inputPassword === storedPassword;
+}
 
 
 // Enable CORS and body parsers
@@ -237,10 +258,19 @@ app.post('/api/admin/login', (req, res) => {
         return res.status(400).json({ success: false, error: "Usuário e senha necessários." });
     }
     const data = readSiteData();
-    const user = data.users.find(u => u.username.toLowerCase() === username.trim().toLowerCase() && u.password === password);
+    const user = data.users.find(u => u.username.toLowerCase() === username.trim().toLowerCase() && verifyPassword(password, u.password));
     
     if (user) {
-        const token = `pizza_home_admin_${user.username}_${user.role}_token_1.0.2`;
+        // Transparent migration to bcrypt hash
+        if (user.password && !user.password.startsWith('$2a$') && !user.password.startsWith('$2b$')) {
+            user.password = hashPassword(password);
+            writeSiteData(data);
+        }
+        const token = jwt.sign(
+            { username: user.username, role: user.role, type: 'admin' },
+            JWT_SECRET,
+            { expiresIn: '4h' }
+        );
         res.json({ success: true, token, username: user.username, role: user.role });
     } else {
         res.status(401).json({ success: false, error: "Usuário ou senha incorreta." });
@@ -254,18 +284,29 @@ const requireAdminAuth = (req, res, next) => {
         return res.status(401).json({ success: false, error: "Acesso não autorizado." });
     }
     
-    const token = tokenHeader.replace("Bearer ", "");
-    if (token.startsWith("pizza_home_admin_")) {
-        const parts = token.split('_');
-        if (parts.length >= 6 && parts[2] === "admin") {
-            req.adminUser = {
-                username: parts[3],
-                role: parts[4]
-            };
-            return next();
+    const token = tokenHeader.replace("Bearer ", "").trim();
+    
+    try {
+        const decoded = jwt.verify(token, JWT_SECRET);
+        req.adminUser = {
+            username: decoded.username,
+            role: decoded.role
+        };
+        return next();
+    } catch (err) {
+        // Fallback check for legacy admin tokens to ensure smooth transition
+        if (token.startsWith("pizza_home_admin_")) {
+            const parts = token.split('_');
+            if (parts.length >= 6 && parts[2] === "admin") {
+                req.adminUser = {
+                    username: parts[3],
+                    role: parts[4]
+                };
+                return next();
+            }
         }
+        res.status(401).json({ success: false, error: "Sessão inválida ou expirada." });
     }
-    res.status(401).json({ success: false, error: "Sessão inválida." });
 };
 
 // Admin API: Save site text and configurations
@@ -925,7 +966,7 @@ async function initDatabase() {
             }
         }
 
-        // Migration queries for PIX columns in events table
+        // Migration queries for PIX & Payment History columns in events table
         const pixMigrations = [
             { col: 'pixId', definition: 'VARCHAR(255) DEFAULT \'\'' },
             { col: 'pixCopiaCola', definition: 'TEXT DEFAULT NULL' },
@@ -936,7 +977,8 @@ async function initDatabase() {
             { col: 'courtesy', definition: 'TINYINT(1) DEFAULT 0' },
             { col: 'discount', definition: 'DECIMAL(10, 2) DEFAULT 0.00' },
             { col: 'hasFreight', definition: 'TINYINT(1) DEFAULT 0' },
-            { col: 'freightValue', definition: 'DECIMAL(10, 2) DEFAULT 0.00' }
+            { col: 'freightValue', definition: 'DECIMAL(10, 2) DEFAULT 0.00' },
+            { col: 'paymentHistory', definition: 'LONGTEXT DEFAULT NULL' }
         ];
 
         for (const migration of pixMigrations) {
@@ -1490,7 +1532,7 @@ app.get('/api/events', async (req, res) => {
                 id, clientName, DATE_FORMAT(date, "%Y-%m-%d") as date, time, duration, extraHours, guests, package, price, paidAmount, location, status, notes, clientPhone, createdBy,
                 contractSigned, contractSignature, DATE_FORMAT(contractSignatureDate, "%Y-%m-%d %H:%i:%s") as contractSignatureDate, contractSignatureName, contractSignatureCPF,
                 contractAdults, contractChildren, contractPaymentMethod, contractDuration, eventType,
-                courtesy, discount, pixId, pixCopiaCola, pixQrCode, pixStatus, pixReceiptPath, ovens, electricOven
+                courtesy, discount, pixId, pixCopiaCola, pixQrCode, pixStatus, pixReceiptPath, ovens, electricOven, paymentHistory
             FROM events 
             ORDER BY date DESC
         `);
@@ -1505,19 +1547,19 @@ app.post('/api/events', async (req, res) => {
         const { 
             clientName, date, time, duration, extraHours, guests, package, price, paidAmount, location, status, notes, clientPhone, createdBy,
             contractAdults, contractChildren, contractPaymentMethod, contractDuration, eventType,
-            courtesy, discount, ovens, hasFreight, freightValue, electricOven
+            courtesy, discount, ovens, hasFreight, freightValue, electricOven, paymentHistory
         } = req.body;
         const id = 'evt_' + Date.now();
         await dbPool.query(
             `INSERT INTO events (
                 id, clientName, date, time, duration, extraHours, guests, package, price, paidAmount, location, status, notes, clientPhone, createdBy,
                 contractAdults, contractChildren, contractPaymentMethod, contractDuration, contractSigned, eventType,
-                courtesy, discount, ovens, hasFreight, freightValue, electricOven
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)`,
+                courtesy, discount, ovens, hasFreight, freightValue, electricOven, paymentHistory
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 id, clientName, date, time, parseInt(duration) || 4, parseInt(extraHours) || 0, parseInt(guests) || 10, package, parseFloat(price) || 0, parseFloat(paidAmount) || 0, location, status || 'pending', notes || '', clientPhone || '', createdBy || '',
                 parseInt(contractAdults) || 0, parseInt(contractChildren) || 0, contractPaymentMethod || 'Pix', parseInt(contractDuration) || parseInt(duration) || 4, eventType || '',
-                parseInt(courtesy) || 0, parseFloat(discount) || 0, parseInt(ovens) || 1, parseInt(hasFreight) || 0, parseFloat(freightValue) || 0, parseInt(electricOven) || 0
+                parseInt(courtesy) || 0, parseFloat(discount) || 0, parseInt(ovens) || 1, parseInt(hasFreight) || 0, parseFloat(freightValue) || 0, parseInt(electricOven) || 0, JSON.stringify(paymentHistory || [])
             ]
         );
         const [newEvt] = await dbPool.query('SELECT * FROM events WHERE id = ?', [id]);
@@ -1536,7 +1578,7 @@ app.put('/api/events/:id', async (req, res) => {
         const { 
             clientName, date, time, duration, extraHours, guests, package, price, paidAmount, location, status, notes, clientPhone,
             contractAdults, contractChildren, contractPaymentMethod, contractDuration, contractSigned, eventType,
-            courtesy, discount, ovens, hasFreight, freightValue, electricOven
+            courtesy, discount, ovens, hasFreight, freightValue, electricOven, paymentHistory
         } = req.body;
         const { id } = req.params;
         
@@ -1550,12 +1592,12 @@ app.put('/api/events/:id', async (req, res) => {
             `UPDATE events SET 
                 clientName = ?, date = ?, time = ?, duration = ?, extraHours = ?, guests = ?, package = ?, price = ?, paidAmount = ?, location = ?, status = ?, notes = ?, clientPhone = ?,
                 contractAdults = ?, contractChildren = ?, contractPaymentMethod = ?, contractDuration = ?, contractSigned = ?, eventType = ?,
-                courtesy = ?, discount = ?, ovens = ?, hasFreight = ?, freightValue = ?, electricOven = ?
+                courtesy = ?, discount = ?, ovens = ?, hasFreight = ?, freightValue = ?, electricOven = ?, paymentHistory = ?
              WHERE id = ?`,
             [
                 clientName, date, time, parseInt(duration) || 4, parseInt(extraHours) || 0, parseInt(guests) || 10, package, parseFloat(price) || 0, parseFloat(paidAmount) || 0, location, status, notes || '', clientPhone || '', 
                 parseInt(contractAdults) || 0, parseInt(contractChildren) || 0, contractPaymentMethod || 'Pix', parseInt(contractDuration) || 4, finalContractSigned, eventType || '',
-                parseInt(courtesy) || 0, parseFloat(discount) || 0, parseInt(ovens) || 1, parseInt(hasFreight) || 0, parseFloat(freightValue) || 0, parseInt(electricOven) || 0,
+                parseInt(courtesy) || 0, parseFloat(discount) || 0, parseInt(ovens) || 1, parseInt(hasFreight) || 0, parseFloat(freightValue) || 0, parseInt(electricOven) || 0, JSON.stringify(paymentHistory || []),
                 id
             ]
         );
@@ -2868,13 +2910,28 @@ app.post('/api/auth/login', async (req, res) => {
             }
         }
         
-        const [rows] = await dbPool.query('SELECT * FROM users WHERE username = ? AND password = ?', [username, password]);
-        if (rows.length === 0) {
+        const [rows] = await dbPool.query('SELECT * FROM users WHERE username = ?', [username]);
+        if (rows.length === 0 || !verifyPassword(password, rows[0].password)) {
             return res.json({ success: false, message: 'Usuário ou senha incorretos!' });
         }
         
-        await logAudit(username, 'LOGIN', 'user', rows[0].id, null, { username: rows[0].username, role: rows[0].role }, `Usuário "${username}" realizou login no sistema.`);
-        res.json({ success: true, user: rows[0] });
+        const user = rows[0];
+
+        // Transparent migration to bcrypt hash in MySQL
+        if (user.password && !user.password.startsWith('$2a$') && !user.password.startsWith('$2b$')) {
+            const hashed = hashPassword(password);
+            await dbPool.query('UPDATE users SET password = ? WHERE id = ?', [hashed, user.id]);
+            user.password = hashed;
+        }
+
+        const token = jwt.sign(
+            { id: user.id, username: user.username, role: user.role },
+            JWT_SECRET,
+            { expiresIn: '4h' }
+        );
+        
+        await logAudit(username, 'LOGIN', 'user', user.id, null, { username: user.username, role: user.role }, `Usuário "${username}" realizou login no sistema.`);
+        res.json({ success: true, token, user });
     } catch (err) {
         console.error('Error in POST /api/auth/login:', err);
         res.status(500).json({ success: false, error: err.message });
@@ -2907,9 +2964,10 @@ app.post('/api/users', async (req, res) => {
     try {
         const { username, password, role, permissions, mustChangePassword } = req.body;
         const id = 'usr_' + Date.now();
+        const hashedPassword = hashPassword(password);
         await dbPool.query(
             'INSERT INTO users (id, username, password, role, permissions, mustChangePassword) VALUES (?, ?, ?, ?, ?, ?)',
-            [id, username, password, role || 'editor', permissions || '', mustChangePassword || 0]
+            [id, username, hashedPassword, role || 'editor', permissions || '', mustChangePassword || 0]
         );
         
         const [newUser] = await dbPool.query('SELECT id, username, role, permissions, mustChangePassword FROM users WHERE id = ?', [id]);
@@ -2930,9 +2988,10 @@ app.put('/api/users/:id', async (req, res) => {
         const oldState = await getEntityState('user', id);
 
         if (password) {
+            const hashedPassword = hashPassword(password);
             await dbPool.query(
                 'UPDATE users SET username = ?, password = ?, role = ?, permissions = ?, mustChangePassword = ? WHERE id = ?',
-                [username, password, role, permissions, mustChangePassword || 0, id]
+                [username, hashedPassword, role, permissions, mustChangePassword || 0, id]
             );
         } else {
             await dbPool.query(
@@ -2979,7 +3038,7 @@ app.put('/api/users/profile/:id', async (req, res) => {
             if (!currentPassword || !newPassword) {
                 return res.status(400).json({ error: 'Para alterar a senha, informe a senha atual e a nova senha.' });
             }
-            if (user.password !== currentPassword) {
+            if (!verifyPassword(currentPassword, user.password)) {
                 return res.status(400).json({ error: 'Senha atual incorreta!' });
             }
             
@@ -2995,7 +3054,7 @@ app.put('/api/users/profile/:id', async (req, res) => {
                     error: 'A nova senha deve ter no mínimo 8 caracteres, contendo pelo menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial (ex: !@#$).' 
                 });
             }
-            passwordToUpdate = newPassword;
+            passwordToUpdate = hashPassword(newPassword);
         }
 
         // 4. Update user profile details
@@ -3710,7 +3769,7 @@ app.post('/api/public/agenda/set-password', async (req, res) => {
         }
         
         // Save the new password
-        await dbPool.query("UPDATE employees SET password = ? WHERE id = ?", [password, employee.id]);
+        await dbPool.query("UPDATE employees SET password = ? WHERE id = ?", [hashPassword(password), employee.id]);
         
         await logAudit(
             'public-portal', 
@@ -3755,8 +3814,13 @@ app.post('/api/public/agenda/login', async (req, res) => {
             return res.json({ success: false, error: 'Colaborador ainda não cadastrou uma senha.' });
         }
         
-        if (employee.password !== password) {
+        if (!verifyPassword(password, employee.password)) {
             return res.json({ success: false, error: 'Senha incorreta.' });
+        }
+
+        // Migration transparent password to bcrypt if plain text
+        if (employee.password && !employee.password.startsWith('$2a$') && !employee.password.startsWith('$2b$')) {
+            await dbPool.query("UPDATE employees SET password = ? WHERE id = ?", [hashPassword(password), employee.id]);
         }
         
         res.json({
@@ -3772,6 +3836,35 @@ app.post('/api/public/agenda/login', async (req, res) => {
 // GET system version (used for client-side update check)
 app.get('/api/version', (req, res) => {
     res.json({ version: SYSTEM_VERSION });
+});
+
+// GET system health status
+app.get('/api/health', async (req, res) => {
+    let dbConnected = false;
+    try {
+        if (dbPool) {
+            await dbPool.query('SELECT 1');
+            dbConnected = true;
+        }
+    } catch (err) {
+        dbConnected = false;
+    }
+    res.json({
+        status: 'ok',
+        version: SYSTEM_VERSION,
+        dbConnected,
+        uptimeSeconds: Math.floor(process.uptime()),
+        timestamp: new Date().toISOString()
+    });
+});
+
+// Global Centralized Error Handling Middleware
+app.use((err, req, res, next) => {
+    console.error('❌ Erro não capturado no servidor:', err);
+    if (res.headersSent) {
+        return next(err);
+    }
+    res.status(500).json({ success: false, error: 'Erro interno no servidor.' });
 });
 
 // Start Server and database pool

@@ -1314,7 +1314,7 @@
 
             <!-- 🌐 FOOTER SIGNATURE & VERSION -->
             <footer style="text-align: center; padding: 24px 0 12px 0; margin-top: auto; border-top: 1px solid var(--border-glass); font-size: 12px; color: var(--text-muted); clear: both; width: 100%; box-sizing: border-box;">
-                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão do Sistema: <span style="font-family: monospace;">1.0.28</span>
+                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão do Sistema: <span style="font-family: monospace;">1.0.29</span>
             </footer>
         </main>
     </div>
@@ -1499,8 +1499,22 @@
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label" for="evt-guests">Quantidade de Convidados *</label>
-                            <input type="number" id="evt-guests" class="form-control" placeholder="Calculado automaticamente" min="1" required readonly style="background: rgba(255,255,255,0.02); cursor: not-allowed;">
+                            <label class="form-label" for="evt-type">Tipo do Evento</label>
+                            <select id="evt-type" class="form-control">
+                                <option value="" selected>Não especificado (Em branco)</option>
+                                <option value="Aniversário">Aniversário</option>
+                                <option value="Casamento">Casamento</option>
+                                <option value="Corporativo">Corporativo</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="evt-package">Pacote Contratado *</label>
+                            <select id="evt-package" class="form-control" required>
+                                <option value="Rodizio Essencial" selected>Rodizio Essencial</option>
+                                <option value="Rodizio Premium">Rodizio Premium</option>
+                            </select>
                         </div>
 
                         <div class="form-group">
@@ -1523,23 +1537,35 @@
                             <!-- Dynamically loaded capacity alert -->
                         </div>
 
-                        <div class="form-group">
-                            <label class="form-label" for="evt-type">Tipo do Evento</label>
-                            <select id="evt-type" class="form-control">
-                                <option value="" selected>Não especificado (Em branco)</option>
-                                <option value="Aniversário">Aniversário</option>
-                                <option value="Casamento">Casamento</option>
-                                <option value="Corporativo">Corporativo</option>
-                                <option value="Outro">Outro</option>
-                            </select>
+                        <!-- Convidados -->
+                        <div class="form-group full-width" style="margin-top: 15px; margin-bottom: 5px; border-top: 1px solid var(--border-glass); padding-top: 15px;">
+                            <h4 style="color: #38bdf8; margin: 0; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                <i data-lucide="users" style="width: 16px; height: 16px;"></i>
+                                Convidados
+                            </h4>
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label" for="evt-package">Pacote Contratado *</label>
-                            <select id="evt-package" class="form-control" required>
-                                <option value="Rodizio Essencial" selected>Rodizio Essencial</option>
-                                <option value="Rodizio Premium">Rodizio Premium</option>
-                            </select>
+                            <label class="form-label" for="evt-contract-adults">Convidados Adultos (Contrato)</label>
+                            <input type="number" id="evt-contract-adults" class="form-control" placeholder="Ex: 30" min="0" value="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="evt-contract-children">Crianças de 7 a 10 anos (50%)</label>
+                            <input type="number" id="evt-contract-children" class="form-control" placeholder="Ex: 5" min="0" value="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="evt-guests">Quantidade Total de Convidados *</label>
+                            <input type="number" id="evt-guests" class="form-control" placeholder="Calculado automaticamente" min="1" required readonly style="background: rgba(255,255,255,0.02); cursor: not-allowed;">
+                        </div>
+
+                        <!-- Valores & Pagamento -->
+                        <div class="form-group full-width" style="margin-top: 15px; margin-bottom: 5px; border-top: 1px solid var(--border-glass); padding-top: 15px;">
+                            <h4 style="color: #4ade80; margin: 0; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                <i data-lucide="dollar-sign" style="width: 16px; height: 16px;"></i>
+                                Valores & Pagamento
+                            </h4>
                         </div>
 
                         <div class="form-group">
@@ -1590,16 +1616,6 @@
                                 </label>
                             </div>
                             <input type="number" id="evt-paid-amount" class="form-control" placeholder="Deixe 0 se não houver sinal" min="0" value="0">
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label" for="evt-contract-adults">Convidados Adultos (Contrato)</label>
-                            <input type="number" id="evt-contract-adults" class="form-control" placeholder="Ex: 30" min="0" value="0">
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label" for="evt-contract-children">Crianças de 7 a 10 anos (50%)</label>
-                            <input type="number" id="evt-contract-children" class="form-control" placeholder="Ex: 5" min="0" value="0">
                         </div>
 
                         <div class="form-group">
@@ -1654,6 +1670,14 @@
                         <div class="form-group">
                             <label class="form-label" for="evt-state">Estado / UF *</label>
                             <input type="text" id="evt-state" class="form-control" placeholder="Ex: SP" value="SP" required>
+                        </div>
+
+                        <!-- Observações & Status -->
+                        <div class="form-group full-width" style="margin-top: 15px; margin-bottom: 5px; border-top: 1px solid var(--border-glass); padding-top: 15px;">
+                            <h4 style="color: #a855f7; margin: 0; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
+                                Observações & Status
+                            </h4>
                         </div>
 
                         <div class="form-group">
@@ -1761,6 +1785,105 @@
             </div>
             <div class="modal-body" style="padding: 0; position: relative; height: 500px;">
                 <div id="events-leaflet-map" style="width: 100%; height: 100%; background: #1a1a1a;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-close-modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: HISTÓRICO DE ENTRADAS / RECEBIMENTOS DE CLIENTES -->
+    <div class="modal-overlay" id="modal-payment-history">
+        <div class="modal-content" style="max-width: 680px; width: 95%;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="pay-history-title" style="display: flex; align-items: center; gap: 8px; font-size: 16px;">
+                    <i data-lucide="receipt" style="color: var(--primary-green-glow);"></i> 
+                    <span>Entradas & Histórico de Pagamentos</span>
+                </h3>
+                <button class="modal-close"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <input type="hidden" id="pay-history-event-id">
+                
+                <!-- Summary Header Box -->
+                <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); padding: 14px 18px; margin-bottom: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px;">
+                    <div>
+                        <span style="font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; display: block;">Cliente</span>
+                        <strong id="pay-history-client" style="font-size: 14px; color: var(--text-pure);">--</strong>
+                    </div>
+                    <div>
+                        <span style="font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; display: block;">Total Contratado</span>
+                        <strong id="pay-history-total" style="font-size: 14px; color: var(--text-pure);">R$ 0,00</strong>
+                    </div>
+                    <div>
+                        <span style="font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; display: block;">Total Recebido</span>
+                        <strong id="pay-history-paid" style="font-size: 14px; color: var(--primary-green-glow);">R$ 0,00</strong>
+                    </div>
+                    <div>
+                        <span style="font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; display: block;">Saldo Pendente</span>
+                        <strong id="pay-history-pending" style="font-size: 14px; color: var(--accent-red-glow);">R$ 0,00</strong>
+                    </div>
+                </div>
+
+                <!-- Form: Registrar Nova Entrada -->
+                <form id="form-add-payment-entry" onsubmit="submitNewPaymentEntry(event)" style="background: rgba(255,255,255,0.02); border: 1px dashed var(--border-glass); border-radius: var(--border-radius-md); padding: 16px; margin-bottom: 20px;">
+                    <h4 style="font-size: 13px; font-weight: 700; color: var(--primary-green-glow); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.5px;">
+                        <i data-lucide="plus-circle" style="width: 15px; height: 15px;"></i> Registrar Nova Entrada / Lançamento
+                    </h4>
+                    <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" for="pay-entry-date" style="font-size: 11px;">Data do Pagamento *</label>
+                            <input type="date" id="pay-entry-date" class="form-control" style="height: 36px; font-size: 12px;" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" for="pay-entry-amount" style="font-size: 11px;">Valor Pago (R$) *</label>
+                            <input type="number" id="pay-entry-amount" class="form-control" style="height: 36px; font-size: 12px;" step="0.01" min="0.01" placeholder="Ex: 500" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" for="pay-entry-method" style="font-size: 11px;">Forma de Pagamento</label>
+                            <select id="pay-entry-method" class="form-control" style="height: 36px; font-size: 12px;">
+                                <option value="Pix" selected>Pix</option>
+                                <option value="Dinheiro">Dinheiro</option>
+                                <option value="Cartão de Crédito">Cartão de Crédito</option>
+                                <option value="Cartão de Débito">Cartão de Débito</option>
+                                <option value="Transferência Bancária">Transferência Bancária</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0; grid-column: 1 / -1;">
+                            <label class="form-label" for="pay-entry-notes" style="font-size: 11px;">Observação / Referência</label>
+                            <input type="text" id="pay-entry-notes" class="form-control" style="height: 36px; font-size: 12px;" placeholder="Ex: Sinal 20%, 2ª Parcela, Acerto no evento">
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; flex-wrap: wrap; gap: 8px;">
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-quick-fill-remaining" onclick="quickFillRemainingAmount()" style="font-size: 11px; padding: 6px 12px; display: inline-flex; align-items: center; gap: 4px;">
+                            ⚡ Preencher Saldo Restante
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-sm" style="font-size: 12px; padding: 6px 14px; display: inline-flex; align-items: center; gap: 4px;">
+                            <i data-lucide="plus" style="width: 14px; height: 14px;"></i> Adicionar Entrada
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Table: Histórico de Entradas Registradas -->
+                <h4 style="font-size: 13px; font-weight: 700; color: var(--text-pure); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <i data-lucide="list" style="width: 15px; height: 15px;"></i> Histórico de Entradas Efetuadas
+                </h4>
+                <div class="table-wrapper" style="max-height: 220px; overflow-y: auto; border: 1px solid var(--border-glass); border-radius: var(--border-radius-md);">
+                    <table class="custom-table" style="font-size: 12px;">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Valor (R$)</th>
+                                <th>Forma</th>
+                                <th>Observação</th>
+                                <th style="text-align: right; width: 60px;">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pay-history-list">
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-close-modal">Fechar</button>
@@ -2276,15 +2399,26 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-glass); padding-bottom: 12px; margin-bottom: 4px;">
                     <div>
                         <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); display: block;">Versão Atual</span>
-                        <strong style="font-size: 18px; color: var(--text-pure);">v1.0.28</strong>
+                        <strong style="font-size: 18px; color: var(--text-pure);">v1.0.29</strong>
                     </div>
                     <div style="text-align: right;">
                         <span style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); display: block;">Última Atualização</span>
-                        <strong style="font-size: 14px; color: var(--text-pure);">20/07/2026</strong>
+                        <strong style="font-size: 14px; color: var(--text-pure);">22/07/2026</strong>
                     </div>
                 </div>
 
                 <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <!-- Novidades Versão 1.0.29 -->
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); padding: 12px;">
+                        <h4 style="font-size: 13px; color: var(--text-pure); font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; margin-top: 0;">
+                            <span style="background: var(--accent-red-glow); color: #fff; font-size: 9px; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; font-weight: 800;">Financeiro & Cadastro</span>
+                            Histórico de Entradas & Organização do Cadastro (v1.0.29)
+                        </h4>
+                        <p style="font-size: 12px; line-height: 1.5; margin: 0; color: var(--text-secondary);">
+                            Implementado sistema completo de histórico de recebimentos parciais (entradas de clientes por data, valor, meio de pagamento e observação) com quitação rápida e badges de status (Quitado, Parcial e Sem Entrada). Reorganização do formulário de cadastro de eventos em seções visuais destacadas (Informações Gerais, Convidados, Valores/Pagamento, Endereço e Observações).
+                        </p>
+                    </div>
+
                     <!-- Novidades Versão 1.0.28 -->
                     <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); padding: 12px;">
                         <h4 style="font-size: 13px; color: var(--text-pure); font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; margin-top: 0;">
@@ -2504,7 +2638,7 @@
             </form>
             
             <div style="text-align: center; margin-top: 20px; font-size: 11px; color: var(--text-muted);">
-                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão: <span style="font-family: monospace;">1.0.28</span>
+                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão: <span style="font-family: monospace;">1.0.29</span>
             </div>
         </div>
     </div>

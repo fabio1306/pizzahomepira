@@ -2,15 +2,16 @@
 
 const API_BASE = ''; // Same origin
 
-// Intercept window.fetch to automatically inject X-Audit-User header
+// Intercept window.fetch to automatically inject X-Audit-User and Authorization headers
 const originalFetch = window.fetch;
 window.fetch = function (url, options = {}) {
-    if (url.startsWith('/api') || url.includes('/api/')) {
+    if (typeof url === 'string' && (url.startsWith('/api') || url.includes('/api/'))) {
         options.headers = options.headers || {};
-        let userStr = localStorage.getItem('pizza_home_active_user');
-        if (!userStr) {
-            userStr = sessionStorage.getItem('pizza_home_active_user');
+        let token = localStorage.getItem('pizza_home_admin_token') || sessionStorage.getItem('pizza_home_admin_token') || localStorage.getItem('pizza_home_user_token');
+        if (token && !options.headers['Authorization'] && !options.headers['authorization']) {
+            options.headers['Authorization'] = `Bearer ${token}`;
         }
+        let userStr = localStorage.getItem('pizza_home_active_user') || sessionStorage.getItem('pizza_home_active_user');
         if (userStr) {
             try {
                 const username = JSON.parse(userStr).username;
@@ -26,6 +27,15 @@ window.fetch = function (url, options = {}) {
 class StorageManager {
     static init() {
         // Handled completely by Node.js server automatically!
+    }
+
+    static async checkHealth() {
+        try {
+            const res = await fetch(`${API_BASE}/api/health`);
+            return await res.json();
+        } catch (e) {
+            return { status: 'offline', dbConnected: false };
+        }
     }
 
     // --- EMPLOYEES REST CLIENT ---
