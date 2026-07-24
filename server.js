@@ -3704,14 +3704,47 @@ app.post('/api/public/agenda/:token/unavailabilities', async (req, res) => {
             }
         }
         
-        // 5. Send notifications to all logged-in system users for newly blocked dates
-        if (newlyBlocked.length > 0) {
+        const formatUnavailDesc = (item) => {
+            if (!item) return 'Dia Inteiro';
+            const period = item.period || 'full_day';
+            if (period === 'full_day') return 'Dia Inteiro';
+            if (period === 'lunch') return 'Indisponível no Almoço';
+            if (period === 'dinner') return 'Indisponível à Noite';
+            if (period === 'available_until') return `Disponível apenas até às ${item.startTime || '17:00'}`;
+            return 'Período Específico';
+        };
+
+        // 5. Send notifications to all logged-in system users for newly blocked or updated dates
+        const updatedDates = datesToSave.filter(d => existingDates.includes(d) && JSON.stringify(existingMap[d]) !== JSON.stringify(finalMap[d]));
+
+        if (newlyBlocked.length > 0 || updatedDates.length > 0) {
             try {
                 const [users] = await dbPool.query('SELECT username FROM users');
+                
                 for (const d of newlyBlocked) {
                     const parts = d.split('-');
                     const formattedDate = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : d;
-                    const notificationMsg = `${employee.name} marcou o dia ${formattedDate} como indisponível.`;
+                    const item = finalMap[d];
+                    const desc = formatUnavailDesc(item);
+                    const noteExtra = item && item.notes ? ` (Obs: ${item.notes})` : '';
+                    const notificationMsg = `${employee.name} marcou indisponibilidade no dia ${formattedDate} [${desc}]${noteExtra}.`;
+                    
+                    for (const u of users) {
+                        const notifId = 'notif_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+                        await dbPool.query(
+                            'INSERT INTO notifications (id, username, message, isRead, createdAt) VALUES (?, ?, ?, 0, ?)',
+                            [notifId, u.username, notificationMsg, new Date()]
+                        );
+                    }
+                }
+
+                for (const d of updatedDates) {
+                    const parts = d.split('-');
+                    const formattedDate = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : d;
+                    const item = finalMap[d];
+                    const desc = formatUnavailDesc(item);
+                    const noteExtra = item && item.notes ? ` (Obs: ${item.notes})` : '';
+                    const notificationMsg = `${employee.name} alterou a indisponibilidade do dia ${formattedDate} para: ${desc}${noteExtra}.`;
                     
                     for (const u of users) {
                         const notifId = 'notif_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
@@ -3722,7 +3755,7 @@ app.post('/api/public/agenda/:token/unavailabilities', async (req, res) => {
                     }
                 }
             } catch (notifErr) {
-                console.error("Error creating notifications for new unavailabilities:", notifErr);
+                console.error("Error creating notifications for new/updated unavailabilities:", notifErr);
             }
         }
 
