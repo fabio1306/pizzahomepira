@@ -4303,6 +4303,7 @@ window.filterPickerEmployees = async () => {
     });
     
     const evtDateStr = evt.date ? evt.date.substring(0, 10) : '';
+    const evtIsLunch = evt.time < '16:00';
     
     window.pickerCandidates = qualified.map(emp => {
         // DB Conflict checking
@@ -4318,16 +4319,68 @@ window.filterPickerEmployees = async () => {
             }
         }
         
-        const isUnavailable = Array.isArray(emp.unavailableDates) && emp.unavailableDates.includes(evtDateStr);
+        let isUnavailable = false;
+        let unavailabilityReason = '';
+        let partialBadge = '';
+
+        if (Array.isArray(emp.unavailableDates)) {
+            const item = emp.unavailableDates.find(u => {
+                const d = typeof u === 'string' ? u : u.date;
+                return d === evtDateStr;
+            });
+
+            if (item) {
+                if (typeof item === 'string') {
+                    isUnavailable = true;
+                    unavailabilityReason = '⛔ Indisponível nesta data (Dia Todo)';
+                } else {
+                    const period = item.period || 'full_day';
+
+                    if (period === 'full_day') {
+                        isUnavailable = true;
+                        unavailabilityReason = '⛔ Indisponível nesta data (Dia Todo)';
+                    } else if (period === 'lunch') {
+                        if (evtIsLunch) {
+                            isUnavailable = true;
+                            unavailabilityReason = '⛔ Indisponível no período do Almoço';
+                        } else {
+                            partialBadge = '☀️ Indisponível no Almoço (Liberado no Jantar)';
+                        }
+                    } else if (period === 'dinner') {
+                        if (!evtIsLunch) {
+                            isUnavailable = true;
+                            unavailabilityReason = '⛔ Indisponível no período da Noite';
+                        } else {
+                            partialBadge = '🌙 Indisponível à Noite (Liberado no Almoço)';
+                        }
+                    } else if (period === 'available_until') {
+                        const limitTime = item.startTime || '17:00';
+                        const teamArrival = getArrivalTime(evt.time) || evt.time;
+                        if (teamArrival > limitTime || evt.time > limitTime) {
+                            isUnavailable = true;
+                            unavailabilityReason = `⛔ Disponível apenas até às ${limitTime}`;
+                        } else {
+                            partialBadge = `⏰ Disponível até às ${limitTime}`;
+                        }
+                    }
+                    if (item.notes) {
+                        if (unavailabilityReason) unavailabilityReason += ` (${item.notes})`;
+                        else if (partialBadge) partialBadge += ` (${item.notes})`;
+                    }
+                }
+            }
+        }
         
         return {
             ...emp,
             conflict,
-            isUnavailable
+            isUnavailable,
+            unavailabilityReason,
+            partialBadge
         };
     });
 
-    // Priority sorting: Starred & Available -> Available -> Conflict -> Unavailable
+    // Priority sorting: Available -> Conflict -> Unavailable
     window.pickerCandidates.sort((a, b) => {
         if (a.isUnavailable && !b.isUnavailable) return 1;
         if (!a.isUnavailable && b.isUnavailable) return -1;
@@ -4420,13 +4473,19 @@ window.renderPickerCandidates = (searchTerm = '') => {
         if (emp.isUnavailable) {
             statusHtml = `
                 <div style="font-size:11px; color:#e74c3c; font-weight:700; margin-top:2px; display:flex; align-items:center; gap:4px;">
-                    ⛔ Indisponível nesta data
+                    ${emp.unavailabilityReason || '⛔ Indisponível nesta data'}
                 </div>
             `;
         } else if (emp.conflict) {
             statusHtml = `
                 <div style="font-size:11px; color:#e74c3c; font-weight:700; margin-top:2px; display:flex; align-items:center; gap:4px;">
                     ⚠️ Conflito em "${emp.conflict.clientName}"
+                </div>
+            `;
+        } else if (emp.partialBadge) {
+            statusHtml = `
+                <div style="font-size:11px; color:#fbbf24; font-weight:600; margin-top:2px; display:flex; align-items:center; gap:4px;">
+                    ${emp.partialBadge}
                 </div>
             `;
         }

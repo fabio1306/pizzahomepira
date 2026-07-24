@@ -844,10 +844,35 @@ async function initDatabase() {
             CREATE TABLE IF NOT EXISTS employee_unavailabilities (
                 employee_id VARCHAR(50) NOT NULL,
                 date DATE NOT NULL,
+                period VARCHAR(20) DEFAULT 'full_day',
+                start_time VARCHAR(10) DEFAULT NULL,
+                end_time VARCHAR(10) DEFAULT NULL,
+                notes VARCHAR(255) DEFAULT NULL,
                 PRIMARY KEY (employee_id, date),
                 FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE CASCADE
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         `);
+
+        const unavailMigrations = [
+            { col: 'period', definition: "VARCHAR(20) DEFAULT 'full_day'" },
+            { col: 'start_time', definition: "VARCHAR(10) DEFAULT NULL" },
+            { col: 'end_time', definition: "VARCHAR(10) DEFAULT NULL" },
+            { col: 'notes', definition: "VARCHAR(255) DEFAULT NULL" }
+        ];
+
+        for (const migration of unavailMigrations) {
+            try {
+                await dbPool.query(`ALTER TABLE employee_unavailabilities ADD COLUMN IF NOT EXISTS ${migration.col} ${migration.definition}`);
+            } catch (migrationErr) {
+                try {
+                    await dbPool.query(`ALTER TABLE employee_unavailabilities ADD COLUMN ${migration.col} ${migration.definition}`);
+                } catch (err) {
+                    if (!err.message.includes('Duplicate column') && !err.message.includes('already exists')) {
+                        console.log(`Migration employee_unavailabilities ${migration.col} error:`, err.message);
+                    }
+                }
+            }
+        }
 
         // 2. Create table `events`
         await dbPool.query(`
@@ -1271,9 +1296,9 @@ async function getEntityState(entityType, id) {
         if (entityType === 'employee') {
             const [rows] = await dbPool.query('SELECT * FROM employees WHERE id = ?', [id]);
             if (rows[0]) {
-                const [unavail] = await dbPool.query('SELECT DATE_FORMAT(date, "%Y-%m-%d") as dateStr FROM employee_unavailabilities WHERE employee_id = ?', [id]);
+                const [unavail] = await dbPool.query('SELECT DATE_FORMAT(date, "%Y-%m-%d") as dateStr, period, start_time as startTime, end_time as endTime, notes FROM employee_unavailabilities WHERE employee_id = ?', [id]);
                 rows[0].starred = !!rows[0].starred;
-                rows[0].unavailableDates = unavail.map(u => u.dateStr);
+                rows[0].unavailableDates = unavail.map(u => ({ date: u.dateStr, period: u.period || 'full_day', startTime: u.startTime || null, endTime: u.endTime || null, notes: u.notes || '' }));
             }
             return rows[0] || null;
         } else if (entityType === 'event') {
@@ -1385,14 +1410,20 @@ async function seedDatabase() {
 app.get('/api/employees', async (req, res) => {
     try {
         const [rows] = await dbPool.query('SELECT * FROM employees ORDER BY name ASC');
-        const [unavail] = await dbPool.query('SELECT employee_id, DATE_FORMAT(date, "%Y-%m-%d") as dateStr FROM employee_unavailabilities');
+        const [unavail] = await dbPool.query('SELECT employee_id, DATE_FORMAT(date, "%Y-%m-%d") as dateStr, period, start_time as startTime, end_time as endTime, notes FROM employee_unavailabilities');
         
         const unavailMap = {};
         unavail.forEach(u => {
             if (!unavailMap[u.employee_id]) {
                 unavailMap[u.employee_id] = [];
             }
-            unavailMap[u.employee_id].push(u.dateStr);
+            unavailMap[u.employee_id].push({
+                date: u.dateStr,
+                period: u.period || 'full_day',
+                startTime: u.startTime || null,
+                endTime: u.endTime || null,
+                notes: u.notes || ''
+            });
         });
 
         const employees = rows.map(emp => ({
@@ -3592,10 +3623,36 @@ app.post('/api/public/agenda/:token/unavailabilities', async (req, res) => {
 
         // 1. Get existing unavailabilities in database before wipe
         const [unavailRows] = await dbPool.query(
-            'SELECT DATE_FORMAT(date, "%Y-%m-%d") as dateStr FROM employee_unavailabilities WHERE employee_id = ?',
+            'SELECT DATE_FORMAT(date, "%Y-%m-%d") as dateStr, period, start_time as startTime, end_time as endTime, notes FROM employee_unavailabilities WHERE employee_id = ?',
             [employee.id]
         );
-        const existingDates = unavailRows.map(u => u.dateStr);
+        const existingMap = {};
+        unavailRows.forEach(u => {
+            existingMap[u.dateStr] = {
+                date: u.dateStr,
+                period: u.period || 'full_day',
+                startTime: u.startTime || null,
+                endTime: u.endTime || null,
+                notes: u.notes || ''
+            };
+        });
+        const existingDates = Object.keys(existingMap);
+
+        // Normalize incoming items (can be array of strings or array of objects)
+        const incomingMap = {};
+        (dates || []).forEach(item => {
+            if (typeof item === 'string') {
+                incomingMap[item] = { date: item, period: 'full_day', startTime: null, endTime: null, notes: '' };
+            } else if (item && item.date) {
+                incomingMap[item.date] = {
+                    date: item.date,
+                    period: item.period || 'full_day',
+                    startTime: item.startTime || null,
+                    endTime: item.endTime || null,
+                    notes: item.notes || ''
+                };
+            }
+        });
 
         // 2. Validate and enforce lock date values
         const today = new Date();
@@ -3615,13 +3672,21 @@ app.post('/api/public/agenda/:token/unavailabilities', async (req, res) => {
             return false;
         };
         
+        const finalMap = {};
         // Keep original state for locked dates
-        const lockedExisting = existingDates.filter(d => isLocked(d));
-        const unlockedNew = (dates || []).filter(d => !isLocked(d));
-        
-        let datesToSave = [...new Set([...lockedExisting, ...unlockedNew])];
+        existingDates.forEach(d => {
+            if (isLocked(d)) {
+                finalMap[d] = existingMap[d];
+            }
+        });
+        // Apply unlocked dates from incoming
+        Object.keys(incomingMap).forEach(d => {
+            if (!isLocked(d)) {
+                finalMap[d] = incomingMap[d];
+            }
+        });
 
-        // Compare datesToSave vs existingDates to find status changes
+        const datesToSave = Object.keys(finalMap);
         const newlyBlocked = datesToSave.filter(d => !existingDates.includes(d));
         const newlyAvailable = existingDates.filter(d => !datesToSave.includes(d));
 
@@ -3629,14 +3694,13 @@ app.post('/api/public/agenda/:token/unavailabilities', async (req, res) => {
         await dbPool.query('DELETE FROM employee_unavailabilities WHERE employee_id = ?', [employee.id]);
         
         // 4. Insert updated list
-        if (Array.isArray(datesToSave) && datesToSave.length > 0) {
-            for (const dateStr of datesToSave) {
-                if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-                    await dbPool.query(
-                        'INSERT IGNORE INTO employee_unavailabilities (employee_id, date) VALUES (?, ?)',
-                        [employee.id, dateStr]
-                    );
-                }
+        for (const dateStr of datesToSave) {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                const item = finalMap[dateStr];
+                await dbPool.query(
+                    'INSERT IGNORE INTO employee_unavailabilities (employee_id, date, period, start_time, end_time, notes) VALUES (?, ?, ?, ?, ?, ?)',
+                    [employee.id, item.date, item.period || 'full_day', item.startTime || null, item.endTime || null, item.notes || '']
+                );
             }
         }
         
