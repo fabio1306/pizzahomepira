@@ -11,7 +11,7 @@ window.DashboardCharts = {
         try {
             console.log('[DashboardCharts] Fetching data...');
             const events = await StorageManager.getEvents();
-            const staff = await StorageManager.getStaff();
+            const staff = await StorageManager.getEmployees();
             
             console.log(`[DashboardCharts] Fetched ${events.length} events and ${staff.length} staff members.`);
 
