@@ -3,22 +3,31 @@ window.DashboardCharts = {
     staffChartInstance: null,
 
     async renderCharts() {
-        if (!window.Chart) return;
+        if (!window.Chart) {
+            console.error('[DashboardCharts] Chart.js not loaded!');
+            return;
+        }
 
         try {
+            console.log('[DashboardCharts] Fetching data...');
             const events = await StorageManager.getEvents();
             const staff = await StorageManager.getStaff();
+            
+            console.log(`[DashboardCharts] Fetched ${events.length} events and ${staff.length} staff members.`);
 
             this.renderRevenueChart(events);
             this.renderStaffChart(staff, events);
         } catch (error) {
-            console.error('Error rendering dashboard charts:', error);
+            console.error('[DashboardCharts] Error rendering dashboard charts:', error);
         }
     },
 
     renderRevenueChart(events) {
         const ctx = document.getElementById('revenueChart');
-        if (!ctx) return;
+        if (!ctx) {
+            console.error('[DashboardCharts] revenueChart canvas not found!');
+            return;
+        }
 
         // Group by month (0-11)
         const currentYear = new Date().getFullYear();
@@ -28,16 +37,16 @@ window.DashboardCharts = {
         events.forEach(evt => {
             if (!evt.date) return;
             const eventDate = new Date(evt.date + 'T12:00:00');
-            if (eventDate.getFullYear() === currentYear) {
+            if (eventDate.getFullYear() === currentYear && evt.status !== 'canceled') {
                 const month = eventDate.getMonth();
-                const contractVal = parseFloat(evt.contractValue) || 0;
+                const contractVal = parseFloat(evt.price || evt.contractValue) || 0; // Check evt.price and evt.contractValue
                 monthlyRevenue[month] += contractVal;
 
                 // Calculate costs from staff scale
                 let totalCost = 0;
-                if (evt.scale && evt.scale.length > 0) {
+                if (evt.scale && Array.isArray(evt.scale)) {
                     evt.scale.forEach(member => {
-                        totalCost += parseFloat(member.amountPaid || 0);
+                        totalCost += parseFloat(member.amountPaid || member.payAmount || member.agreedValue || 0);
                     });
                 }
                 monthlyCosts[month] += totalCost;
@@ -95,15 +104,22 @@ window.DashboardCharts = {
 
         // Group by roles scaled
         const roleCounts = {};
+        let totalScaled = 0;
         
         events.forEach(evt => {
-            if (evt.scale && evt.scale.length > 0) {
+            if (evt.status !== 'canceled' && evt.scale && Array.isArray(evt.scale)) {
                 evt.scale.forEach(member => {
                     const role = member.role || 'Outros';
                     roleCounts[role] = (roleCounts[role] || 0) + 1;
+                    totalScaled++;
                 });
             }
         });
+
+        // Fallback for empty data so the chart is not completely gray/invisible
+        if (totalScaled === 0) {
+            roleCounts['Nenhum'] = 1;
+        }
 
         const labels = Object.keys(roleCounts);
         const data = Object.values(roleCounts);
@@ -118,7 +134,7 @@ window.DashboardCharts = {
                 labels: labels,
                 datasets: [{
                     data: data,
-                    backgroundColor: [
+                    backgroundColor: totalScaled === 0 ? ['#334155'] : [
                         '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#64748b'
                     ],
                     borderWidth: 0,
@@ -129,7 +145,18 @@ window.DashboardCharts = {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: 'right', labels: { color: '#e2e8f0' } }
+                    legend: { position: 'right', labels: { color: '#e2e8f0' } },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                if (totalScaled === 0) return ' Sem dados';
+                                let label = context.label || '';
+                                if (label) label += ': ';
+                                label += context.parsed;
+                                return label;
+                            }
+                        }
+                    }
                 }
             }
         });

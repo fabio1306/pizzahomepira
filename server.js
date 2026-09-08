@@ -12,7 +12,7 @@ const PixService = require('./pixService');
 
 const app = express();
 const PORT = process.env.PORT || 3009;
-const SYSTEM_VERSION = '1.0.30';
+const SYSTEM_VERSION = '1.0.31';
 const JWT_SECRET = process.env.JWT_SECRET || 'pizza_home_default_jwt_secret_key_2026';
 
 // Password Hashing and Verification Utilities
