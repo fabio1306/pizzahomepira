@@ -27,6 +27,9 @@
     
     <!-- Leaflet JS Map CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
@@ -236,6 +239,22 @@
                 <!-- Missing Scale Notification Alarm Bar -->
                 <div class="glass-card red-accent" id="dashboard-scales-warning" style="display: none; align-items: center; gap: 16px; margin-bottom: 32px; border-left: 4px solid var(--accent-red-glow);">
                     <!-- Dynamic Alarm filled by app.js -->
+                </div>
+
+                <!-- Charts Row -->
+                <div class="dashboard-row" style="margin-bottom: 24px; gap: 24px; display: flex;">
+                    <div class="glass-card" style="flex: 2; height: 350px;">
+                        <h3 style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: var(--text-pure); margin-bottom: 16px;">Receitas e Custos Anuais</h3>
+                        <div style="height: 280px; width: 100%;">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-card" style="flex: 1; height: 350px;">
+                        <h3 style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: var(--text-pure); margin-bottom: 16px;">Atuação da Equipe</h3>
+                        <div style="height: 280px; width: 100%; display: flex; justify-content: center;">
+                            <canvas id="staffRoleChart"></canvas>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Dashboard Ratios Rows -->
@@ -3076,6 +3095,7 @@
 
     <!-- Custom Application Modules -->
     <script src="js/storage.js?v=2.4"></script>
+    <script src="js/modules/dashboard_charts.js?v=2.4"></script>
     <script src="js/app.js?v=2.4"></script>
 
     <!-- Ocultar reCAPTCHA no Localhost -->

@@ -37,13 +37,35 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
-// Interceptação de Fetch (Network-First com fallback para Cache)
+// Interceptação de Fetch (Cache Offline Agressivo / Stale-While-Revalidate para API)
 self.addEventListener('fetch', event => {
   const req = event.request;
   
   if (req.method !== 'GET') return;
-  if (req.url.includes('/api/')) return; // Pular chamadas de API do banco
 
+  // Stale-While-Revalidate Strategy for API requests (GET only)
+  if (req.url.includes('/api/')) {
+      event.respondWith(
+          caches.match(req).then(cachedResponse => {
+              const fetchPromise = fetch(req).then(networkResponse => {
+                  if (networkResponse && networkResponse.status === 200) {
+                      caches.open(CACHE_NAME).then(cache => {
+                          cache.put(req, networkResponse.clone());
+                      });
+                  }
+                  return networkResponse;
+              }).catch(err => {
+                  console.warn('[Service Worker] API Fetch failed (offline):', err);
+              });
+              
+              // Return cached response immediately if available, while fetching in background
+              return cachedResponse || fetchPromise;
+          })
+      );
+      return;
+  }
+
+  // Network-First with Cache fallback for static assets
   event.respondWith(
     fetch(req)
       .then(networkResponse => {

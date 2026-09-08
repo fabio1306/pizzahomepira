@@ -128,6 +128,23 @@ function checkAuthentication() {
     if (!userStr) {
         userStr = sessionStorage.getItem('pizza_home_active_user');
     }
+
+    // --- OVERNIGHT TIMEOUT FIX ---
+    if (userStr) {
+        const storedActivity = localStorage.getItem('pizza_home_last_activity');
+        if (storedActivity) {
+            const lastAct = parseInt(storedActivity, 10);
+            const now = Date.now();
+            const limit = 3 * 3600 * 1000; // 3 hours in milliseconds
+            if (now - lastAct >= limit) {
+                // Session expired overnight
+                localStorage.removeItem('pizza_home_active_user');
+                sessionStorage.removeItem('pizza_home_active_user');
+                localStorage.setItem('pizza_home_logout_reason', 'inactivity');
+                userStr = null; // Force logout flow
+            }
+        }
+    }
     const overlay = document.getElementById('login-overlay');
     const displayUser = document.getElementById('sidebar-display-username');
 
@@ -1646,6 +1663,10 @@ async function renderDashboard() {
     }
 
     lucide.createIcons();
+
+    if (window.DashboardCharts) {
+        window.DashboardCharts.renderCharts();
+    }
 }
 
 // --- 📅 RENDER 2: CALENDAR ---
