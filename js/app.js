@@ -17,7 +17,7 @@ function getArrivalTime(timeStr) {
     let hours = parseInt(parts[0], 10);
     let minutes = parseInt(parts[1], 10);
     if (isNaN(hours) || isNaN(minutes)) return '';
-    
+
     // Subtract 3 hours with cross-day boundary support
     hours = (hours - 3 + 24) % 24;
     return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
@@ -30,7 +30,7 @@ function getBaseArrivalTimeDefault(eventTimeStr) {
     let hours = parseInt(parts[0], 10);
     let minutes = parseInt(parts[1], 10);
     if (isNaN(hours) || isNaN(minutes)) return '';
-    
+
     // Subtract 40 minutes
     minutes = minutes - 40;
     if (minutes < 0) {
@@ -42,7 +42,7 @@ function getBaseArrivalTimeDefault(eventTimeStr) {
 
 let customConfirmPromiseResolve = null;
 
-window.showCustomAlert = function(title, message, icon = 'alert-triangle') {
+window.showCustomAlert = function (title, message, icon = 'alert-triangle') {
     document.getElementById('custom-alert-title').innerHTML = title;
     document.getElementById('custom-alert-message').innerHTML = message;
     const iconEl = document.getElementById('custom-alert-icon');
@@ -53,11 +53,11 @@ window.showCustomAlert = function(title, message, icon = 'alert-triangle') {
     lucide.createIcons();
 };
 
-window.closeCustomAlert = function() {
+window.closeCustomAlert = function () {
     document.getElementById('modal-custom-alert').classList.remove('active');
 };
 
-window.showCustomConfirm = function(title, message, icon = 'help-circle') {
+window.showCustomConfirm = function (title, message, icon = 'help-circle') {
     return new Promise((resolve) => {
         document.getElementById('custom-confirm-title').innerHTML = title;
         document.getElementById('custom-confirm-message').innerHTML = message;
@@ -71,7 +71,7 @@ window.showCustomConfirm = function(title, message, icon = 'help-circle') {
     });
 };
 
-window.closeCustomConfirm = function(result) {
+window.closeCustomConfirm = function (result) {
     document.getElementById('modal-custom-confirm').classList.remove('active');
     if (customConfirmPromiseResolve) {
         customConfirmPromiseResolve(result);
@@ -94,16 +94,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Setup theme before rendering UI
     initTheme();
-    
+
     // Setup router navigation
     setupNavigation();
-    
+
     // Setup general event listeners (modals, clock, forms)
     setupEventListeners();
-    
+
     // Check security authentication overlay
     checkAuthentication();
-    
+
     // Start system clock
     startClock();
 
@@ -130,7 +130,7 @@ function checkAuthentication() {
     }
     const overlay = document.getElementById('login-overlay');
     const displayUser = document.getElementById('sidebar-display-username');
-    
+
     // Check if there is a remembered username to prefill
     const rememberedUsername = localStorage.getItem('pizza_home_remembered_username');
     if (rememberedUsername) {
@@ -143,7 +143,7 @@ function checkAuthentication() {
             rememberCheckbox.checked = true;
         }
     }
-    
+
     if (userStr) {
         window.currentUser = JSON.parse(userStr);
         if (displayUser) {
@@ -151,7 +151,7 @@ function checkAuthentication() {
         }
         document.documentElement.classList.add('logged-in-state');
         if (overlay) overlay.classList.add('hidden');
-        
+
         // Dynamically enforce permissions!
         applyPermissions();
         if (window.updateSidebarAvatar) window.updateSidebarAvatar();
@@ -160,12 +160,12 @@ function checkAuthentication() {
         if (typeof checkSystemVersion === 'function' && !window.currentSystemVersion) {
             checkSystemVersion();
         }
-        
+
         if (window.currentUser.mustChangePassword) {
             window.openChangePasswordModal(true);
         } else {
             navigateTo(currentView);
-            
+
             // Initial notification check
             setTimeout(() => {
                 if (window.checkNotifications) window.checkNotifications();
@@ -183,7 +183,7 @@ function checkAuthentication() {
 window.hasPermission = (perm) => {
     if (!window.currentUser) return false;
     if (window.currentUser.role === 'master' || window.currentUser.permissions === 'all') return true;
-    
+
     const permsList = (window.currentUser.permissions || '').split(',');
     return permsList.includes(perm);
 };
@@ -191,13 +191,13 @@ window.hasPermission = (perm) => {
 // Enforces interface restrictions dynamically
 function applyPermissions() {
     if (!window.currentUser) return;
-    
+
     // 1. Sidebar tab restrictions
     const navFinancial = document.querySelector('.nav-menu a[data-view="financial"]');
     const navPayments = document.querySelector('.nav-menu a[data-view="payments"]');
     const navRaffle = document.querySelector('.nav-menu a[data-view="raffle"]');
     const navUsers = document.querySelector('.nav-menu a[data-view="users"]');
-    
+
     if (navFinancial) {
         if (hasPermission('financial:access')) {
             navFinancial.style.display = 'flex';
@@ -206,7 +206,7 @@ function applyPermissions() {
             if (currentView === 'financial') currentView = 'dashboard';
         }
     }
-    
+
     if (navPayments) {
         if (hasPermission('payments:access')) {
             navPayments.style.display = 'flex';
@@ -215,7 +215,7 @@ function applyPermissions() {
             if (currentView === 'payments') currentView = 'dashboard';
         }
     }
-    
+
     if (navRaffle) {
         if (hasPermission('raffle:access')) {
             navRaffle.style.display = 'flex';
@@ -224,7 +224,7 @@ function applyPermissions() {
             if (currentView === 'raffle') currentView = 'dashboard';
         }
     }
-    
+
     if (navUsers) {
         if (hasPermission('users:manage')) {
             navUsers.style.display = 'flex';
@@ -233,7 +233,7 @@ function applyPermissions() {
             if (currentView === 'users') currentView = 'dashboard';
         }
     }
-    
+
     const navAudit = document.getElementById('nav-item-audit');
     if (navAudit) {
         if (hasPermission('audit:access')) {
@@ -243,7 +243,7 @@ function applyPermissions() {
             if (currentView === 'audit') currentView = 'dashboard';
         }
     }
-    
+
     const navContracts = document.getElementById('nav-item-contracts');
     if (navContracts) {
         if (hasPermission('contracts:access')) {
@@ -253,13 +253,13 @@ function applyPermissions() {
             if (currentView === 'contracts') currentView = 'dashboard';
         }
     }
-    
+
     if (!window.currentUser && currentView === 'tickets') {
         currentView = 'dashboard';
     }
 
 
-    
+
     // 2. Hide or disable write elements dynamically
     const writeSelectors = [
         '.btn-add-event', // Quick Add or Registry buttons
@@ -272,31 +272,31 @@ function applyPermissions() {
         '.glass-card.yellow-accent', // Maintenance card
         'button[onclick="clearDatabase()"]'
     ];
-    
+
     setTimeout(() => {
         const canWriteEvents = hasPermission('events:write');
         const canWriteStaff = hasPermission('staff:write');
-        
+
         document.querySelectorAll('.btn-add-event, #btn-calendar-add-event').forEach(el => {
             el.style.display = canWriteEvents ? 'inline-flex' : 'none';
         });
-        
+
         document.querySelectorAll('.btn-add-staff').forEach(el => {
             el.style.display = canWriteStaff ? 'inline-flex' : 'none';
         });
-        
+
         // Expose settings backup card ONLY to exact username 'admin'
         const settingsBackupCard = document.getElementById('settings-backup-card');
         if (settingsBackupCard) {
             settingsBackupCard.style.display = (window.currentUser.username === 'admin') ? 'block' : 'none';
         }
-        
+
         // Expose maintenance card (Zerar Banco) ONLY to exact username 'admin'
         const maintenanceCard = document.querySelector('.glass-card.yellow-accent');
         if (maintenanceCard) {
             maintenanceCard.style.display = (window.currentUser.username === 'admin') ? 'block' : 'none';
         }
-        
+
         document.querySelectorAll('button[onclick="clearDatabase()"]').forEach(el => {
             el.style.display = (window.currentUser.username === 'admin') ? 'inline-flex' : 'none';
         });
@@ -308,7 +308,7 @@ function initTheme() {
     const savedTheme = localStorage.getItem('pizza_home_theme') || 'dark';
     const body = document.body;
     const btn = document.getElementById('theme-toggle-btn');
-    
+
     if (savedTheme === 'light') {
         body.classList.add('light-theme');
         if (btn) btn.innerHTML = '<i data-lucide="moon"></i>';
@@ -321,7 +321,7 @@ function initTheme() {
 window.toggleTheme = () => {
     const body = document.body;
     const btn = document.getElementById('theme-toggle-btn');
-    
+
     if (body.classList.contains('light-theme')) {
         body.classList.remove('light-theme');
         localStorage.setItem('pizza_home_theme', 'dark');
@@ -420,11 +420,11 @@ async function navigateTo(view, searchOnLoad = '') {
 
     currentView = view;
     window.setActiveNavItem(view);
-    
+
     // Hide all sections
     const sections = document.querySelectorAll('.view-section');
     sections.forEach(sec => sec.classList.remove('active'));
-    
+
     // Show active section
     const targetSection = document.getElementById(`view-${view}`);
     if (targetSection) {
@@ -438,10 +438,10 @@ async function navigateTo(view, searchOnLoad = '') {
     const headerSubtitle = document.getElementById('header-subtitle');
     const headerTitle = document.getElementById('header-title');
     const quickAddBtn = document.getElementById('header-quick-add');
-    
+
     if (headerSubtitle && headerTitle) {
         headerSubtitle.textContent = 'PIZZA HOME EVENTOS';
-        
+
         switch (view) {
             case 'dashboard':
                 headerTitle.textContent = 'Painel Geral';
@@ -525,7 +525,7 @@ async function navigateTo(view, searchOnLoad = '') {
         }
 
     }
-    
+
     // Refresh Icons
     setTimeout(() => {
         lucide.createIcons();
@@ -541,25 +541,25 @@ function showToast(message, type = 'success') {
         container.className = 'toast-container';
         document.body.appendChild(container);
     }
-    
+
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
-    
+
     let icon = 'check-circle';
     if (type === 'info') icon = 'info';
     if (type === 'danger') icon = 'alert-triangle';
-    
+
     toast.innerHTML = `
         <span class="toast-icon"><i data-lucide="${icon}"></i></span>
         <span class="toast-message">${message}</span>
     `;
-    
+
     container.appendChild(toast);
     lucide.createIcons();
-    
+
     // Trigger animation
     setTimeout(() => toast.classList.add('show'), 50);
-    
+
     // Auto Remove
     setTimeout(() => {
         toast.classList.remove('show');
@@ -612,7 +612,7 @@ function setupEventListeners() {
             await saveEventForm();
         });
     }
-    
+
     // Backup triggers
     const btnExport = document.getElementById('btn-export-backup');
     if (btnExport) {
@@ -667,14 +667,14 @@ function setupEventListeners() {
     const adultsInput = document.getElementById('evt-contract-adults');
     const childrenInput = document.getElementById('evt-contract-children');
     const guestsInput = document.getElementById('evt-guests');
-    
+
     function calculateTotalGuests() {
         const adults = parseInt(adultsInput.value, 10) || 0;
         const children = parseInt(childrenInput.value, 10) || 0;
         guestsInput.value = adults + children;
         suggestOvensAndCheckCapacity();
     }
-    
+
     if (adultsInput && childrenInput && guestsInput) {
         adultsInput.addEventListener('input', calculateTotalGuests);
         childrenInput.addEventListener('input', calculateTotalGuests);
@@ -726,21 +726,21 @@ async function openStaffModal(empId = null) {
     const modal = document.getElementById('modal-staff');
     const title = document.getElementById('modal-staff-title');
     const form = document.getElementById('form-add-staff');
-    
+
     form.reset();
     activeEditingEmployeeId = empId;
     tempUnavailableDates = [];
-    
+
     // Clean all checkboxes
     document.querySelectorAll('input[name="staff-roles"]').forEach(cb => cb.checked = false);
-    
+
     if (empId) {
         title.textContent = 'Editar Cadastro de Colaborador';
         const emps = await StorageManager.getEmployees();
         const emp = emps.find(e => e.id === empId);
         if (emp) {
             document.getElementById('staff-name').value = emp.name;
-            
+
             // Set role checkboxes, supporting older 'both' option gracefully
             if (emp.role) {
                 const rolesList = emp.role === 'both' ? ['forneiro', 'garcom'] : emp.role.split(',');
@@ -749,7 +749,7 @@ async function openStaffModal(empId = null) {
                     if (cb) cb.checked = true;
                 });
             }
-            
+
             document.getElementById('staff-contract').value = emp.contract;
             document.getElementById('staff-rate').value = emp.rate;
             document.getElementById('staff-pix-type').value = emp.pixType;
@@ -762,7 +762,7 @@ async function openStaffModal(empId = null) {
             document.getElementById('staff-active').checked = isActive;
             const activeLabel = document.getElementById('staff-active-label');
             if (activeLabel) activeLabel.textContent = isActive ? 'Ativo' : 'Desativado';
-            
+
             // Show reset password option
             document.getElementById('staff-reset-password-container').style.display = 'block';
 
@@ -774,13 +774,13 @@ async function openStaffModal(empId = null) {
         document.getElementById('staff-active').checked = true;
         const activeLabel = document.getElementById('staff-active-label');
         if (activeLabel) activeLabel.textContent = 'Ativo';
-        
+
         // Hide reset password option
         document.getElementById('staff-reset-password-container').style.display = 'none';
     }
-    
+
     renderTempUnavailableDates();
-    
+
     modal.classList.add('active');
     lucide.createIcons();
 }
@@ -793,14 +793,18 @@ function renderTempUnavailableDates() {
         listContainer.innerHTML = '<span style="font-size: 11px; color: var(--text-muted); font-style: italic;">Nenhum dia de indisponibilidade adicionado.</span>';
         return;
     }
-    
+
     // Sort dates chronological
     tempUnavailableDates.sort();
-    
+
     tempUnavailableDates.forEach(dateStr => {
+        if (!dateStr || typeof dateStr.split !== 'function') {
+            console.warn('Data de indisponibilidade inválida ignorada:', dateStr);
+            return;
+        }
         const parts = dateStr.split('-');
         const formattedDate = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr;
-        
+
         const badge = document.createElement('div');
         badge.style.cssText = 'background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.25); display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 4px; font-size: 11.5px; margin-bottom: 2px;';
         badge.innerHTML = `
@@ -854,7 +858,7 @@ window.toggleStaffStar = async (empId) => {
 async function saveStaffForm() {
     const checkedBoxes = document.querySelectorAll('input[name="staff-roles"]:checked');
     const selectedRoles = Array.from(checkedBoxes).map(cb => cb.value);
-    
+
     if (selectedRoles.length === 0) {
         showToast('Selecione pelo menos uma função operacional!', 'danger');
         return;
@@ -917,25 +921,25 @@ async function saveStaffForm() {
 }
 
 // CPF input masking
-window.maskCPF = function(input) {
+window.maskCPF = function (input) {
     let value = input.value.replace(/\D/g, '');
     if (value.length > 11) value = value.slice(0, 11);
     value = value.replace(/(\d{3})(\d)/, '$1.$2')
-                 .replace(/(\d{3})(\d)/, '$1.$2')
-                 .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
     input.value = value;
 };
 
 // Phone input masking helper (Brazilian format)
-window.maskPhone = function(input) {
+window.maskPhone = function (input) {
     let value = input.value.replace(/\D/g, '');
     if (value.length > 11) value = value.slice(0, 11);
-    
+
     if (value.length === 0) {
         input.value = '';
         return;
     }
-    
+
     if (value.length <= 2) {
         input.value = `(${value}`;
     } else if (value.length <= 6) {
@@ -948,16 +952,16 @@ window.maskPhone = function(input) {
 };
 
 // Reset employee password triggers
-window.triggerResetStaffPassword = function() {
+window.triggerResetStaffPassword = function () {
     if (!activeEditingEmployeeId) return;
-    
+
     const modal = document.getElementById('modal-confirm-reset-staff-password');
     const confirmBtn = document.getElementById('btn-confirm-reset-staff-password-action');
-    
+
     if (modal && confirmBtn) {
         confirmBtn.onclick = async () => {
             modal.classList.remove('active');
-            
+
             try {
                 const res = await fetch(`/api/employees/${activeEditingEmployeeId}/reset-password`, {
                     method: 'POST',
@@ -974,7 +978,7 @@ window.triggerResetStaffPassword = function() {
                 showToast('Erro de comunicação com o servidor.', 'danger');
             }
         };
-        
+
         modal.classList.add('active');
         lucide.createIcons();
     }
@@ -990,9 +994,9 @@ function parseLocation(locationStr) {
         city: 'Piracicaba',
         state: 'SP'
     };
-    
+
     if (!locationStr) return result;
-    
+
     try {
         const parts = locationStr.split(' - ');
         if (parts.length >= 2) {
@@ -1005,10 +1009,10 @@ function parseLocation(locationStr) {
             } else {
                 result.street = firstPart.trim();
             }
-            
+
             // Second part: Neighborhood
             result.neighborhood = parts[1].trim();
-            
+
             // Third part: City/State
             if (parts[2]) {
                 const cityState = parts[2].trim();
@@ -1020,7 +1024,7 @@ function parseLocation(locationStr) {
                     result.city = cityState;
                 }
             }
-            
+
             // Fourth part: CEP
             if (parts[3]) {
                 const cepPart = parts[3].trim();
@@ -1032,14 +1036,14 @@ function parseLocation(locationStr) {
             // Fallback for simple comma-separated addresses (e.g. "Recanto das Águas, São Pedro")
             const lowerLoc = locationStr.toLowerCase();
             const regionalCities = ['são pedro', 'piracicaba', 'limeira', 'capivari', 'tietê', 'rio das pedras', 'saltinho', 'santa bárbara', 'santa barbara', 'americana', 'charqueada', 'iracemápolis', 'iracemapolis'];
-            
+
             for (const city of regionalCities) {
                 if (lowerLoc.includes(city)) {
                     if (city === 'são pedro') result.city = 'São Pedro';
                     else if (city === 'santa bárbara' || city === 'santa barbara') result.city = "Santa Bárbara d'Oeste";
                     else if (city === 'rio das pedras') result.city = 'Rio das Pedras';
                     else result.city = city.charAt(0).toUpperCase() + city.slice(1);
-                    
+
                     const commaIndex = locationStr.indexOf(',');
                     if (commaIndex !== -1) {
                         result.street = locationStr.substring(0, commaIndex).trim();
@@ -1052,7 +1056,7 @@ function parseLocation(locationStr) {
     } catch (e) {
         console.error("Error parsing address:", e);
     }
-    
+
     return result;
 }
 
@@ -1062,7 +1066,7 @@ window.lookupCEP = async (cepValue) => {
     if (cleanCEP.length === 8) {
         const formattedCEP = cleanCEP.substring(0, 5) + '-' + cleanCEP.substring(5);
         document.getElementById('evt-cep').value = formattedCEP;
-        
+
         try {
             const response = await fetch(`https://viacep.com.br/ws/${cleanCEP}/json/`);
             const data = await response.json();
@@ -1071,7 +1075,7 @@ window.lookupCEP = async (cepValue) => {
                 document.getElementById('evt-neighborhood').value = data.bairro || '';
                 document.getElementById('evt-city').value = data.localidade || 'Piracicaba';
                 document.getElementById('evt-state').value = data.uf || 'SP';
-                
+
                 // Focus on the number field automatically for high usability
                 document.getElementById('evt-number').focus();
                 showToast('Endereço auto-preenchido pelo CEP!', 'success');
@@ -1089,20 +1093,20 @@ async function triggerOvenCapacityCheck() {
     const dateInput = document.getElementById('evt-date');
     const ovensInput = document.getElementById('evt-ovens');
     const warningDiv = document.getElementById('evt-ovens-warning');
-    
+
     if (!dateInput || !ovensInput || !warningDiv) return;
-    
+
     const selectedDate = dateInput.value;
     const currentOvens = parseInt(ovensInput.value, 10) || 1;
-    
+
     if (!selectedDate) {
         warningDiv.style.display = 'none';
         return;
     }
-    
+
     try {
         const evts = await StorageManager.getEvents();
-        
+
         // Sum ovens of non-canceled events on the same day, excluding activeEditingEventId
         let occupiedOvens = 0;
         evts.forEach(evt => {
@@ -1110,12 +1114,12 @@ async function triggerOvenCapacityCheck() {
                 occupiedOvens += parseInt(evt.ovens) || 1;
             }
         });
-        
+
         const limit = window.companyConfigs.limit_ovens_per_day || 20;
         const totalAfterAdding = occupiedOvens + currentOvens;
-        
+
         warningDiv.style.display = 'flex';
-        
+
         if (totalAfterAdding > limit) {
             warningDiv.style.background = 'rgba(239, 68, 68, 0.15)';
             warningDiv.style.color = '#ef4444';
@@ -1162,7 +1166,7 @@ async function openEventModal(evtId = null, defaultDateStr = null) {
     const modal = document.getElementById('modal-event');
     const title = document.getElementById('modal-event-title');
     const form = document.getElementById('form-add-event');
-    
+
     form.reset();
     activeEditingEventId = evtId;
 
@@ -1171,12 +1175,12 @@ async function openEventModal(evtId = null, defaultDateStr = null) {
     } else {
         document.getElementById('evt-date').value = new Date().toISOString().split('T')[0];
     }
-    
+
     // Set default city and state values for standard Piracicaba context
     document.getElementById('evt-city').value = 'Piracicaba';
     document.getElementById('evt-state').value = 'SP';
     document.getElementById('evt-paid-amount').value = 0;
-    
+
     if (evtId) {
         title.textContent = 'Editar Detalhes do Evento';
         const evts = await StorageManager.getEvents();
@@ -1192,12 +1196,12 @@ async function openEventModal(evtId = null, defaultDateStr = null) {
             document.getElementById('evt-extra-hours').value = evt.extraHours || 0;
             document.getElementById('evt-guests').value = evt.guests;
             document.getElementById('evt-package').value = evt.package;
-            
+
             // Populate courtesy & discount
             const courtesyVal = evt.courtesy === 1;
             document.getElementById('evt-courtesy').checked = courtesyVal;
             document.getElementById('evt-discount').value = evt.discount || 0;
-            
+
             // Populate freight fields
             const hasFreightVal = evt.hasFreight === 1;
             document.getElementById('evt-has-freight').checked = hasFreightVal;
@@ -1206,7 +1210,7 @@ async function openEventModal(evtId = null, defaultDateStr = null) {
             if (freightWrapper) {
                 freightWrapper.style.display = hasFreightVal ? 'block' : 'none';
             }
-            
+
             // Set courtesy badge text and color
             const badge = document.getElementById('evt-courtesy-badge');
             if (badge) {
@@ -1226,14 +1230,14 @@ async function openEventModal(evtId = null, defaultDateStr = null) {
             document.getElementById('evt-price').value = evt.price;
             document.getElementById('evt-paid-amount').value = evt.paidAmount || 0;
             document.getElementById('evt-type').value = evt.eventType || '';
-            
+
             // Check if paid amount matches auto calculation of 20%
             const calculatedSinal = (parseFloat(evt.price) - parseFloat(evt.discount || 0)) * 0.20;
             const isAuto = courtesyVal ? false : (Math.abs(parseFloat(evt.paidAmount || 0) - calculatedSinal) < 0.01);
-            
+
             document.getElementById('evt-paid-amount-lock').checked = isAuto;
             document.getElementById('evt-paid-amount').disabled = isAuto;
-            
+
             if (courtesyVal) {
                 document.getElementById('evt-price').disabled = true;
                 document.getElementById('evt-discount').disabled = true;
@@ -1244,12 +1248,12 @@ async function openEventModal(evtId = null, defaultDateStr = null) {
                 document.getElementById('evt-discount').disabled = false;
                 document.getElementById('evt-paid-amount-lock').disabled = false;
             }
-            
+
             // Prefill contract fields
             document.getElementById('evt-contract-adults').value = evt.contractAdults || evt.guests || 0;
             document.getElementById('evt-contract-children').value = evt.contractChildren || 0;
             document.getElementById('evt-contract-payment-method').value = evt.contractPaymentMethod || 'Pix';
-            
+
             // Distribute location parts using parser
             const parsedLoc = parseLocation(evt.location);
             document.getElementById('evt-cep').value = parsedLoc.cep;
@@ -1258,7 +1262,7 @@ async function openEventModal(evtId = null, defaultDateStr = null) {
             document.getElementById('evt-neighborhood').value = parsedLoc.neighborhood;
             document.getElementById('evt-city').value = parsedLoc.city || 'Piracicaba';
             document.getElementById('evt-state').value = parsedLoc.state || 'SP';
-            
+
             // Handle CEP toggle check
             if (parsedLoc.cep) {
                 document.getElementById('evt-cep-toggle').checked = true;
@@ -1267,7 +1271,7 @@ async function openEventModal(evtId = null, defaultDateStr = null) {
                 document.getElementById('evt-cep-toggle').checked = false;
                 document.getElementById('evt-cep').disabled = true;
             }
-            
+
             document.getElementById('evt-status').value = evt.status;
             document.getElementById('evt-ovens').value = evt.ovens || 1;
             document.getElementById('evt-electric-oven').checked = evt.electricOven === 1;
@@ -1280,7 +1284,7 @@ async function openEventModal(evtId = null, defaultDateStr = null) {
         document.getElementById('evt-duration').value = 3;
         document.getElementById('evt-ovens').value = 1;
         document.getElementById('evt-electric-oven').checked = false;
-        
+
         // Defaults for contract
         document.getElementById('evt-cep-toggle').checked = true;
         document.getElementById('evt-cep').disabled = false;
@@ -1299,7 +1303,7 @@ async function openEventModal(evtId = null, defaultDateStr = null) {
         document.getElementById('evt-paid-amount-lock').disabled = false;
         document.getElementById('evt-paid-amount').value = 0;
         document.getElementById('evt-paid-amount').disabled = true;
-        
+
         // Defaults for freight
         document.getElementById('evt-has-freight').checked = false;
         document.getElementById('evt-has-freight').disabled = false;
@@ -1307,7 +1311,7 @@ async function openEventModal(evtId = null, defaultDateStr = null) {
         document.getElementById('evt-freight-value').disabled = false;
         const freightWrapper = document.getElementById('evt-freight-wrapper');
         if (freightWrapper) freightWrapper.style.display = 'none';
-        
+
         const badge = document.getElementById('evt-courtesy-badge');
         if (badge) {
             badge.textContent = 'NÃO';
@@ -1316,7 +1320,7 @@ async function openEventModal(evtId = null, defaultDateStr = null) {
             badge.style.borderColor = 'rgba(239, 68, 68, 0.3)';
         }
     }
-    
+
     await triggerOvenCapacityCheck();
     modal.classList.add('active');
     lucide.createIcons();
@@ -1328,7 +1332,7 @@ async function saveEventForm() {
     const neighborhood = document.getElementById('evt-neighborhood').value.trim();
     const city = document.getElementById('evt-city').value.trim();
     const state = document.getElementById('evt-state').value.trim();
-    
+
     // Check CEP toggle
     const cepActive = document.getElementById('evt-cep-toggle').checked;
     const cep = cepActive ? document.getElementById('evt-cep').value.trim() : '';
@@ -1356,7 +1360,7 @@ async function saveEventForm() {
         eventType: document.getElementById('evt-type').value,
         ovens: parseInt(document.getElementById('evt-ovens').value, 10) || 1,
         electricOven: document.getElementById('evt-electric-oven').checked ? 1 : 0,
-        
+
         // Contract fields
         contractAdults: document.getElementById('evt-contract-adults').value || 0,
         contractChildren: document.getElementById('evt-contract-children').value || 0,
@@ -1366,7 +1370,7 @@ async function saveEventForm() {
         // Courtesy & Discount
         courtesy: document.getElementById('evt-courtesy').checked ? 1 : 0,
         discount: document.getElementById('evt-discount').value || 0,
-        
+
         // Freight
         hasFreight: document.getElementById('evt-has-freight').checked ? 1 : 0,
         freightValue: document.getElementById('evt-freight-value').value || 0
@@ -1402,12 +1406,12 @@ async function saveEventForm() {
                 const confirmModal = document.getElementById('modal-generate-contract-confirm');
                 if (confirmModal) {
                     confirmModal.classList.add('active');
-                    
+
                     document.getElementById('btn-confirm-contract-yes').onclick = () => {
                         confirmModal.classList.remove('active');
                         openContractSharingModal(savedEvt);
                     };
-                    
+
                     document.getElementById('btn-confirm-contract-no').onclick = () => {
                         confirmModal.classList.remove('active');
                     };
@@ -1421,14 +1425,14 @@ async function saveEventForm() {
 window.copyPixKey = (keyText, buttonElement) => {
     window.copyTextToClipboard(keyText).then(() => {
         showToast('Chave PIX copiada com sucesso!', 'success');
-        
+
         // Micro animation on copy element if exists (modifying only the copy icon button inside)
         if (buttonElement) {
             const btn = buttonElement.querySelector('.pix-btn') || buttonElement;
             const originalHTML = btn.innerHTML;
             btn.innerHTML = `<i data-lucide="check" style="color: var(--primary-green-glow)"></i>`;
             lucide.createIcons();
-            
+
             setTimeout(() => {
                 btn.innerHTML = originalHTML;
                 lucide.createIcons();
@@ -1448,12 +1452,12 @@ window.copyAgendaLink = (token, btnElement) => {
     const url = window.location.origin + '/colaborador?token=' + token;
     window.copyTextToClipboard(url).then(() => {
         showToast('Link da agenda copiado com sucesso!', 'success');
-        
+
         if (btnElement) {
             const originalHTML = btnElement.innerHTML;
             btnElement.innerHTML = `<i data-lucide="check" style="width:12px; height:12px; color: var(--primary-green-glow)"></i> Copiado!`;
             lucide.createIcons();
-            
+
             setTimeout(() => {
                 btnElement.innerHTML = originalHTML;
                 lucide.createIcons();
@@ -1477,7 +1481,7 @@ window.copyGeneralAccessLink = (btnElement) => {
             const originalHTML = btnElement.innerHTML;
             btnElement.innerHTML = `<i data-lucide="check" style="color: var(--primary-green-glow)"></i> Copiado!`;
             lucide.createIcons();
-            
+
             setTimeout(() => {
                 btnElement.innerHTML = originalHTML;
                 lucide.createIcons();
@@ -1491,16 +1495,16 @@ window.copyGeneralAccessLink = (btnElement) => {
 // --- 🟢 RENDER 1: DASHBOARD ---
 async function renderDashboard() {
     const metrics = await StorageManager.getDashboardMetrics();
-    
+
     // Update metric numbers
     document.getElementById('metric-rev-month').textContent = `R$ ${parseFloat(metrics.thisMonthRevenue).toLocaleString('pt-BR')}`;
     document.getElementById('metric-cost-month').textContent = `R$ ${parseFloat(metrics.thisMonthCosts).toLocaleString('pt-BR')}`;
-    
+
     // Profit margin calc
-    const margin = metrics.thisMonthRevenue > 0 
-        ? Math.round(((metrics.thisMonthRevenue - metrics.thisMonthCosts) / metrics.thisMonthRevenue) * 100) 
+    const margin = metrics.thisMonthRevenue > 0
+        ? Math.round(((metrics.thisMonthRevenue - metrics.thisMonthCosts) / metrics.thisMonthRevenue) * 100)
         : 0;
-    
+
     const profitEl = document.getElementById('metric-profit-month');
     profitEl.textContent = `${margin}%`;
     const profitChangeEl = document.getElementById('metric-profit-change');
@@ -1511,7 +1515,7 @@ async function renderDashboard() {
     document.querySelectorAll('#metric-events-count').forEach(el => el.textContent = metrics.thisMonthEvents);
     document.querySelectorAll('#metric-staff-count').forEach(el => el.textContent = metrics.totalStaffCount);
     document.querySelectorAll('#metric-pending-scales').forEach(el => el.textContent = metrics.pendingScalesCount);
-    
+
     // Pending Scales Warning alert box
     const warningContainer = document.getElementById('dashboard-scales-warning');
     if (metrics.pendingScalesCount > 0) {
@@ -1539,18 +1543,18 @@ async function renderDashboard() {
         const next = activeUpcoming[0];
         const dateObj = new Date(next.date + 'T00:00:00');
         const formattedDate = dateObj.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
-        
+
         const scales = await StorageManager.getEventScale(next.id);
-        
+
         // Estimate staff needed
         const reqForneiros = Math.max(1, Math.ceil(next.guests / 45));
         const reqGarcons = Math.max(1, Math.ceil(next.guests / 50));
         const currentScaled = scales.length;
         const totalNeeded = reqForneiros + reqGarcons;
-        
+
         let scalePct = Math.round((currentScaled / totalNeeded) * 100);
         if (scalePct > 100) scalePct = 100;
-        
+
         let scaleColorClass = 'badge-pending';
         let scaleLabelText = 'Pendente';
         if (scalePct >= 100) {
@@ -1613,17 +1617,17 @@ async function renderDashboard() {
     // Render Recent Events List Table on Dashboard
     const dashboardEventsTable = document.getElementById('dashboard-events-list');
     dashboardEventsTable.innerHTML = '';
-    
+
     // Show top 4 most recent events
-    const sortedAll = events.sort((a,b) => new Date(b.date + 'T00:00:00') - new Date(a.date + 'T00:00:00')).slice(0, 4);
-    
+    const sortedAll = events.sort((a, b) => new Date(b.date + 'T00:00:00') - new Date(a.date + 'T00:00:00')).slice(0, 4);
+
     if (sortedAll.length === 0) {
         dashboardEventsTable.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Nenhum evento registrado no banco.</td></tr>`;
     } else {
         sortedAll.forEach(evt => {
             const dateObj = new Date(evt.date + 'T00:00:00');
             const dateStr = dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
-            
+
             let statusBadge = '';
             if (evt.status === 'pending') statusBadge = '<span class="badge badge-pending">Pendente</span>';
             else if (evt.status === 'scaled') statusBadge = '<span class="badge badge-scaled">Escalado</span>';
@@ -1648,7 +1652,7 @@ async function renderDashboard() {
 async function renderCalendar() {
     const container = document.getElementById('calendar-widget-container');
     container.innerHTML = '';
-    
+
     const year = calendarDate.getFullYear();
     const month = calendarDate.getMonth();
 
@@ -1671,7 +1675,7 @@ async function renderCalendar() {
     // Grid Container
     const calGrid = document.createElement('div');
     calGrid.className = 'calendar-grid';
-    
+
     // Add Weekday labels
     const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     weekdays.forEach(wd => {
@@ -1702,7 +1706,7 @@ async function renderCalendar() {
     for (let day = 1; day <= totalDays; day++) {
         const dayDiv = document.createElement('div');
         dayDiv.className = 'calendar-day';
-        
+
         // yyyy-mm-dd formatting
         const formattedMonth = (month + 1).toString().padStart(2, '0');
         const formattedDay = day.toString().padStart(2, '0');
@@ -1714,11 +1718,11 @@ async function renderCalendar() {
 
         // Gather events on this day
         // Event appears in calendar as long as it is not canceled
-        const dayEvents = events.filter(e => 
-            e.date === cellDateStr && 
+        const dayEvents = events.filter(e =>
+            e.date === cellDateStr &&
             e.status !== 'canceled'
         );
-        
+
         let snippetsHTML = '';
         dayEvents.forEach(evt => {
             const isUnsigned = (evt.contractSigned !== 1);
@@ -1856,7 +1860,7 @@ window.openCalendarDayPreview = (dateStr, dayEvents) => {
 
         // Sort events chronologically by start time
         const sortedEvents = dayEvents.sort((a, b) => a.time.localeCompare(b.time));
-        
+
         sortedEvents.forEach(evt => {
             let statusBadge = '';
             if (evt.status === 'pending') statusBadge = '<span class="badge badge-pending">Pendente</span>';
@@ -1874,12 +1878,12 @@ window.openCalendarDayPreview = (dateStr, dayEvents) => {
                 flex-direction: column;
                 gap: 12px;
             `;
-            
+
             let contractBadge = '';
             if (evt.contractSigned !== 1) {
                 contractBadge = '<span class="badge" style="background:var(--accent-red-glow); color:#fff; font-size:10px; margin-left:6px; font-weight:700; display:inline-flex; align-items:center; gap:2px;"><i data-lucide="alert-triangle" style="width:10px; height:10px; vertical-align:middle;"></i> Sem Contrato Assinado</span>';
             }
-            
+
             card.innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                     <div>
@@ -1924,38 +1928,38 @@ window.openCalendarDayPreview = (dateStr, dayEvents) => {
 async function openCalendarMap(dateStr, dayEvents) {
     const modal = document.getElementById('modal-calendar-map');
     const title = document.getElementById('calendar-map-title');
-    
+
     // Format header title
     const dateObj = new Date(dateStr + 'T00:00:00');
     const dateFormatted = dateObj.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
     title.textContent = `Mapa de Eventos - ${dateFormatted}`;
-    
+
     modal.classList.add('active');
     lucide.createIcons();
-    
+
     // Initialize or reset Leaflet Map
     if (window.leafletMap) {
         window.leafletMap.remove();
     }
-    
+
     // Piracicaba coordinates
     const defaultCenter = [-22.7253, -47.6492];
-    
+
     // Create Leaflet map instance
     window.leafletMap = L.map('events-leaflet-map', {
         zoomControl: true,
         scrollWheelZoom: true
     }).setView(defaultCenter, 13);
-    
+
     // Load Dark Matter Map Tiles for beautiful premium dark UI aesthetics
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
         subdomains: 'abcd',
         maxZoom: 20
     }).addTo(window.leafletMap);
-    
+
     const markers = [];
-    
+
     // Function to calculate stable offsets based on address string to avoid same-location overlap and provide reliable offline/fallback locations
     const getFallbackCoords = async (address, index, city, state) => {
         let center = defaultCenter;
@@ -1978,7 +1982,7 @@ async function openCalendarMap(dateStr, dayEvents) {
                 console.warn("Fallback city geocoding error:", city, err);
             }
         }
-        
+
         let hash = 0;
         const str = address || `event_${index}`;
         for (let i = 0; i < str.length; i++) {
@@ -1991,11 +1995,11 @@ async function openCalendarMap(dateStr, dayEvents) {
             center[1] + lngOffset * 0.4
         ];
     };
-    
+
     // Geocode address or fallback
     const geocodeAddress = async (address, index) => {
         const parsed = parseLocation(address);
-        
+
         // Helper to query Nominatim
         const queryNominatim = async (queryStr) => {
             try {
@@ -2036,7 +2040,7 @@ async function openCalendarMap(dateStr, dayEvents) {
         if (parsed.state) terms.push(parsed.state);
         if (parsed.cep) terms.push(parsed.cep);
         terms.push('Brasil');
-        
+
         let coords = await queryNominatim(terms.join(', '));
         if (coords) return coords;
 
@@ -2064,21 +2068,21 @@ async function openCalendarMap(dateStr, dayEvents) {
         // Stage 5: Static hash offset based on city coordinates
         return await getFallbackCoords(address, index, parsed.city, parsed.state);
     };
-    
+
     // Map markers rendering loop
     for (let i = 0; i < dayEvents.length; i++) {
         const evt = dayEvents[i];
         const coords = await geocodeAddress(evt.location, i);
-        
+
         // Premium customized glowing pins using L.divIcon
         const pinColor = evt.status === 'pending' ? 'var(--secondary-yellow)' :
-                         evt.status === 'scaled' ? 'var(--primary-green-glow)' :
-                         evt.status === 'completed' ? 'var(--text-muted)' : 'var(--accent-red-glow)';
-        
+            evt.status === 'scaled' ? 'var(--primary-green-glow)' :
+                evt.status === 'completed' ? 'var(--text-muted)' : 'var(--accent-red-glow)';
+
         const pinGlow = evt.status === 'pending' ? 'var(--glow-yellow)' :
-                        evt.status === 'scaled' ? 'var(--glow-green)' :
-                        evt.status === 'completed' ? 'none' : 'var(--glow-red)';
-                        
+            evt.status === 'scaled' ? 'var(--glow-green)' :
+                evt.status === 'completed' ? 'none' : 'var(--glow-red)';
+
         const markerHtml = `
             <div class="custom-map-pin" style="
                 background-color: ${pinColor};
@@ -2114,14 +2118,14 @@ async function openCalendarMap(dateStr, dayEvents) {
                 "></div>
             </div>
         `;
-        
+
         const customIcon = L.divIcon({
             html: markerHtml,
             className: 'custom-pin-container',
             iconSize: [15, 22],
             iconAnchor: [7.5, 22]
         });
-        
+
         // Status display text
         let statusText = '';
         let badgeColor = '';
@@ -2129,7 +2133,7 @@ async function openCalendarMap(dateStr, dayEvents) {
         else if (evt.status === 'scaled') { statusText = 'Escalado'; badgeColor = 'var(--primary-green-glow)'; }
         else if (evt.status === 'completed') { statusText = 'Concluído'; badgeColor = 'var(--text-secondary)'; }
         else { statusText = 'Cancelado'; badgeColor = 'var(--accent-red-glow)'; }
-        
+
         // Popup layout content matching premium glass aesthetics
         const popupContent = `
             <div style="font-family: var(--font-body); min-width: 220px; display: flex; flex-direction: column; gap: 8px;">
@@ -2152,17 +2156,17 @@ async function openCalendarMap(dateStr, dayEvents) {
                 </div>
             </div>
         `;
-        
+
         const marker = L.marker(coords, { icon: customIcon }).addTo(window.leafletMap).bindPopup(popupContent);
         markers.push(marker);
     }
-    
+
     // Fit map bounds automatically if there are multiple markers to show all of them beautifully
     if (markers.length > 0) {
         const group = new L.featureGroup(markers);
         window.leafletMap.fitBounds(group.getBounds().pad(0.3));
     }
-    
+
     // CRITICAL: Call Leaflet invalidateSize after modal animation finishes to resolve display bugs
     setTimeout(() => {
         if (window.leafletMap) {
@@ -2218,7 +2222,7 @@ async function openLogisticsModal(dateStr, dayEvents) {
     // Reset search input and tab visual active state
     const searchInput = document.getElementById('logistics-search-input');
     if (searchInput) searchInput.value = '';
-    
+
     switchLogisticsTabVisuals('unassigned');
     lucide.createIcons();
 
@@ -2319,7 +2323,7 @@ function switchLogisticsTabVisuals(tab) {
     const tabUnassigned = document.getElementById('tab-logistics-unassigned');
     const tabAll = document.getElementById('tab-logistics-all');
     if (!tabUnassigned || !tabAll) return;
-    
+
     if (tab === 'unassigned') {
         tabUnassigned.style.background = 'var(--primary-green)';
         tabUnassigned.style.color = 'white';
@@ -2367,13 +2371,13 @@ function isEventAssigned(eventId) {
 function updateUnassignedCountBadge() {
     const badge = document.getElementById('logistics-unassigned-count');
     if (!badge) return;
-    
+
     const { dayEvents } = window._logisticsState;
     let count = 0;
     dayEvents.forEach(evt => {
         if (!isEventAssigned(evt.id)) count++;
     });
-    
+
     badge.textContent = `${count} sem veículo`;
     if (count > 0) {
         badge.style.background = 'rgba(239, 68, 68, 0.15)';
@@ -2393,23 +2397,23 @@ function renderLogisticsEventsList() {
     container.innerHTML = '';
 
     const { dayEvents, currentTab, searchQuery, vehicles, assignments } = window._logisticsState;
-    
+
     let filtered = dayEvents;
-    
+
     // Filter by tab
     if (currentTab === 'unassigned') {
         filtered = filtered.filter(evt => !isEventAssigned(evt.id));
     }
-    
+
     // Filter by search query
     if (searchQuery) {
         const query = searchQuery.toLowerCase().trim();
-        filtered = filtered.filter(evt => 
-            (evt.clientName || '').toLowerCase().includes(query) || 
+        filtered = filtered.filter(evt =>
+            (evt.clientName || '').toLowerCase().includes(query) ||
             (evt.location || '').toLowerCase().includes(query)
         );
     }
-    
+
     if (filtered.length === 0) {
         container.innerHTML = `
             <div style="text-align:center; padding: 24px; color:var(--text-muted); font-size:12px;">
@@ -2418,16 +2422,16 @@ function renderLogisticsEventsList() {
         `;
         return;
     }
-    
+
     filtered.forEach(evt => {
         const parsedLoc = parseLocation(evt.location);
         const cityNeigh = `${parsedLoc.neighborhood || ''}${parsedLoc.neighborhood && parsedLoc.city ? ', ' : ''}${parsedLoc.city || ''}`;
-        
+
         const card = document.createElement('div');
         card.className = 'logistics-event-card';
         card.draggable = true;
         card.setAttribute('ondragstart', `onEventDragStart(event, '${evt.id}')`);
-        
+
         // Build option list for direct assignment select dropdown
         let assignOptions = `<option value="">🚚 Atribuir...</option>`;
         vehicles.forEach(v => {
@@ -2437,7 +2441,7 @@ function renderLogisticsEventsList() {
             });
             assignOptions += `<option value="${v.id}:-1">${v.name} - Nova Viagem</option>`;
         });
-        
+
         // Status indicator if assigned
         let assignedStatusHtml = '';
         if (isEventAssigned(evt.id)) {
@@ -2463,7 +2467,7 @@ function renderLogisticsEventsList() {
                 `;
             }
         }
-        
+
         card.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                 <div>
@@ -2483,7 +2487,7 @@ function renderLogisticsEventsList() {
         `;
         container.appendChild(card);
     });
-    
+
     lucide.createIcons();
 }
 
@@ -2526,7 +2530,7 @@ function renderLogisticsVehicleCards() {
         // Render trips HTML
         let tripsHtml = '';
         const tripsList = savedAssignment.trips || [];
-        
+
         if (tripsList.length === 0) {
             tripsHtml = `
                 <div class="trip-dropzone" ondragover="onEventDragOver(event)" ondragleave="onEventDragLeave(event)" ondrop="onEventDrop(event, '${vehicle.id}', -1)" style="text-align:center; border: 1px dashed var(--border-glass); border-radius:6px; padding: 12px; color:var(--text-muted); font-size:11px;">
@@ -2538,12 +2542,12 @@ function renderLogisticsVehicleCards() {
                 const currentCount = (trip.eventIds || []).length;
                 const capacity = vehicle.capacity || 3;
                 const ratio = currentCount / capacity;
-                
+
                 // Color for the capacity indicator
                 let ratioColor = '#2ed573';
                 if (ratio >= 1) ratioColor = '#ff4757';
                 else if (ratio >= 0.7) ratioColor = '#ffa502';
-                
+
                 const eventsHtml = (trip.eventIds || []).map((evtId, eIdx) => {
                     const e = dayEvents.find(ev => ev.id === evtId);
                     if (!e) return '';
@@ -2571,7 +2575,7 @@ function renderLogisticsVehicleCards() {
                         </div>
                     `;
                 }).join('');
-                
+
                 return `
                     <div style="background:rgba(0,0,0,0.15); border:1px solid var(--border-glass); border-radius:8px; padding:8px 10px; margin-bottom:8px; display:flex; flex-direction:column; gap:6px;">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -2659,7 +2663,7 @@ window.onEventDragLeave = (event) => {
 window.onEventDrop = (event, vehicleId, tripIndex) => {
     event.preventDefault();
     event.currentTarget.classList.remove('dragover');
-    
+
     const eventId = event.dataTransfer.getData('text/plain');
     if (eventId) {
         assignEventToVehicle(eventId, vehicleId, tripIndex);
@@ -2669,7 +2673,7 @@ window.onEventDrop = (event, vehicleId, tripIndex) => {
 // Assigns an event to a trip of a vehicle
 window.assignEventToVehicle = (eventId, vehicleId, tripIndex) => {
     const { assignments } = window._logisticsState;
-    
+
     // 1. Remove event from any previous assignment first
     for (const vId in assignments) {
         if (assignments[vId] && assignments[vId].trips) {
@@ -2678,14 +2682,14 @@ window.assignEventToVehicle = (eventId, vehicleId, tripIndex) => {
             });
         }
     }
-    
+
     // 2. Assign to new vehicle
     if (!assignments[vehicleId]) {
         assignments[vehicleId] = { driverId: '', trips: [] };
     }
-    
+
     const trips = assignments[vehicleId].trips || [];
-    
+
     if (tripIndex === -1) {
         trips.push({
             eventIds: [eventId],
@@ -2697,14 +2701,14 @@ window.assignEventToVehicle = (eventId, vehicleId, tripIndex) => {
         }
         trips[tripIndex].eventIds.push(eventId);
     }
-    
+
     assignments[vehicleId].trips = trips;
-    
+
     // 3. Re-render components and update map
     renderLogisticsVehicleCards();
     renderLogisticsEventsList();
     updateUnassignedCountBadge();
-    
+
     if (window._logisticsState._eventsWithCoords) {
         drawLogisticsRoutes(window._logisticsState._eventsWithCoords);
     }
@@ -2723,7 +2727,7 @@ window.unassignEvent = (eventId) => {
     renderLogisticsVehicleCards();
     renderLogisticsEventsList();
     updateUnassignedCountBadge();
-    
+
     if (window._logisticsState._eventsWithCoords) {
         drawLogisticsRoutes(window._logisticsState._eventsWithCoords);
     }
@@ -2741,7 +2745,7 @@ window.addLogisticsTrip = (vehicleId) => {
         label: `Viagem ${trips.length + 1}`
     });
     assignments[vehicleId].trips = trips;
-    
+
     renderLogisticsVehicleCards();
     renderLogisticsEventsList();
 };
@@ -2752,16 +2756,16 @@ window.removeLogisticsTrip = (vehicleId, tripIndex) => {
     const assign = assignments[vehicleId];
     if (assign && assign.trips && assign.trips[tripIndex]) {
         assign.trips.splice(tripIndex, 1);
-        
+
         // Re-label remaining trips sequentially
         assign.trips.forEach((t, idx) => {
             t.label = `Viagem ${idx + 1}`;
         });
-        
+
         renderLogisticsVehicleCards();
         renderLogisticsEventsList();
         updateUnassignedCountBadge();
-        
+
         if (window._logisticsState._eventsWithCoords) {
             drawLogisticsRoutes(window._logisticsState._eventsWithCoords);
         }
@@ -2780,13 +2784,13 @@ window.moveEventInTrip = (vehicleId, tripIndex, eventIndex, direction) => {
             const temp = eventIds[eventIndex];
             eventIds[eventIndex] = eventIds[targetIndex];
             eventIds[targetIndex] = temp;
-            
+
             assign.trips[tripIndex].eventIds = eventIds;
-            
+
             // Re-render and redraw route immediately
             renderLogisticsVehicleCards();
             renderLogisticsEventsList();
-            
+
             if (window._logisticsState._eventsWithCoords) {
                 drawLogisticsRoutes(window._logisticsState._eventsWithCoords);
             }
@@ -2889,7 +2893,7 @@ async function geocodeForLogistics(address, index) {
     if (cached) {
         try {
             return JSON.parse(cached);
-        } catch (e) {}
+        } catch (e) { }
     }
 
     const queryNominatim = async (q) => {
@@ -2909,7 +2913,7 @@ async function geocodeForLogistics(address, index) {
             const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&viewbox=-53.1,-25.3,-44.1,-19.8&bounded=1&q=${encodeURIComponent(q)}`);
             const d = await r.json();
             if (d && d.length > 0) return [parseFloat(d[0].lat), parseFloat(d[0].lon)];
-        } catch (e) {}
+        } catch (e) { }
         return null;
     };
 
@@ -2925,7 +2929,7 @@ async function geocodeForLogistics(address, index) {
     if (parsed.state) terms.push(parsed.state);
     terms.push('Brasil');
     let coords = await queryNominatim(terms.filter(Boolean).join(', '));
-    
+
     // Stage 2: Fallback to Street + City + State + Brasil (dropping number and neighborhood)
     if (!coords && parsed.street && parsed.city) {
         const cleanStreet = parsed.street.replace(/salão de festas|sítio|chácara|espaço/gi, '').trim();
@@ -2956,7 +2960,7 @@ async function geocodeForLogistics(address, index) {
         // Save successful geocode to cache
         try {
             localStorage.setItem(cacheKey, JSON.stringify(coords));
-        } catch (e) {}
+        } catch (e) { }
     }
 
     return coords;
@@ -2994,7 +2998,7 @@ window.autoDistributeLogistics = async () => {
 
             // Compute polar angle relative to base for Sweep-Line ordering
             const angle = Math.atan2(coords[0] - base[0], coords[1] - base[1]);
-            
+
             // Group by shift: Almoço (before 16:00) vs Jantar (16:00 onwards)
             const timeStr = evt.time || '00:00';
             const shift = timeStr < '16:00' ? 'lunch' : 'dinner';
@@ -3020,7 +3024,7 @@ window.autoDistributeLogistics = async () => {
         // Separate local and intercity into Lunch and Dinner shifts
         const localLunch = eventsWithCoords.filter(e => e.isLocal && e.shift === 'lunch').sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
         const localDinner = eventsWithCoords.filter(e => e.isLocal && e.shift === 'dinner').sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
-        
+
         const intercityLunch = eventsWithCoords.filter(e => !e.isLocal && e.shift === 'lunch').sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
         const intercityDinner = eventsWithCoords.filter(e => !e.isLocal && e.shift === 'dinner').sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
 
@@ -3039,7 +3043,7 @@ window.autoDistributeLogistics = async () => {
 
             let evtIdx = 0;
             let vIdx = 0;
-            
+
             while (evtIdx < events.length) {
                 const vehicle = vehicleList[vIdx % vehicleList.length];
                 const capacity = vehicle.capacity || 3;
@@ -3066,7 +3070,7 @@ window.autoDistributeLogistics = async () => {
         // Distribute shift by shift (Lunch first, then Dinner) to keep vehicles running sequentially
         distributeEventsList(localLunch, cityVehicles);
         distributeEventsList(localDinner, cityVehicles);
-        
+
         distributeEventsList(intercityLunch, outraVehicles);
         distributeEventsList(intercityDinner, outraVehicles);
 
@@ -3076,7 +3080,7 @@ window.autoDistributeLogistics = async () => {
         renderLogisticsVehicleCards();
         renderLogisticsEventsList();
         updateUnassignedCountBadge();
-        
+
         showLogisticsLoader('Calculando rotas OSRM e tempos de viagem...');
         await drawLogisticsRoutes(eventsWithCoords);
 
@@ -3145,7 +3149,7 @@ async function drawLogisticsRoutes(eventsWithCoords) {
 
                         // Add event marker
                         const stopIndex = trip.eventIds.indexOf(evtId) + 1;
-                        
+
                         const pinStyleSelect = document.getElementById('logistics-map-pin-style');
                         const pinStyle = pinStyleSelect ? pinStyleSelect.value : (localStorage.getItem('logistics_pin_style') || 'teardrop');
                         if (pinStyleSelect && pinStyleSelect.value !== pinStyle) {
@@ -3219,11 +3223,11 @@ async function drawLogisticsRoutes(eventsWithCoords) {
                         window._logisticsState.routeLayers.push(marker);
                     }
                 }
-                
+
                 const rawPoints = [base, ...eventCoords, base];
                 let drawPoints = rawPoints;
                 let firstLegDurationSeconds = 0;
-                
+
                 // Query OSRM to get real driving route coordinates
                 try {
                     const coordsString = rawPoints.map(p => `${p[1]},${p[0]}`).join(';');
@@ -3265,7 +3269,7 @@ async function drawLogisticsRoutes(eventsWithCoords) {
                     travelTimeMinutes = Math.ceil(firstLegDurationSeconds / 60);
                     const bufferMinutes = 15;
                     const totalMinutesNeeded = travelTimeMinutes + bufferMinutes;
-                    
+
                     // Recommended departure is calculated to arrive at the setup time (3 hours / 180 minutes before the event start time)
                     let departureMinutes = (firstEventMinutes - 180) - totalMinutesNeeded;
                     if (departureMinutes < 0) departureMinutes = 0;
@@ -3305,7 +3309,7 @@ async function drawLogisticsRoutes(eventsWithCoords) {
             const group = new L.featureGroup([...window._logisticsState.routeLayers]);
             try {
                 window._logisticsMap.fitBounds(group.getBounds().pad(0.3));
-            } catch (e) {}
+            } catch (e) { }
         }
 
         setTimeout(() => { if (window._logisticsMap) window._logisticsMap.invalidateSize(); }, 350);
@@ -3372,7 +3376,7 @@ window.printLogistics = () => {
         const driver = drivers.find(d => d.id === assignment.driverId);
         const driverName = driver ? driver.name : '— Motorista não selecionado —';
 
-        const vehicleColors = ['#38bdf8','#2ed573','#fb923c','#a78bfa','#f472b6','#facc15'];
+        const vehicleColors = ['#38bdf8', '#2ed573', '#fb923c', '#a78bfa', '#f472b6', '#facc15'];
         const color = vehicleColors[idx % vehicleColors.length];
 
         const tripsHtml = assignment.trips.map((trip, ti) => {
@@ -3474,9 +3478,9 @@ async function renderEventsList() {
     listContainer.innerHTML = '';
 
     const events = await StorageManager.getEvents();
-    
+
     // Sort events: upcoming first
-    const sortedEvents = events.sort((a,b) => new Date(b.date + 'T00:00:00') - new Date(a.date + 'T00:00:00'));
+    const sortedEvents = events.sort((a, b) => new Date(b.date + 'T00:00:00') - new Date(a.date + 'T00:00:00'));
 
     if (sortedEvents.length === 0) {
         listContainer.innerHTML = `
@@ -3493,7 +3497,7 @@ async function renderEventsList() {
     for (const evt of sortedEvents) {
         const dateObj = new Date(evt.date + 'T00:00:00');
         const formattedDate = dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
-        
+
         let statusBadge = '';
         let cardBorderClass = '';
         if (evt.status === 'pending') {
@@ -3549,7 +3553,7 @@ async function renderEventsList() {
         const scales = await StorageManager.getEventScale(evt.id);
         const card = document.createElement('div');
         card.className = `glass-card ${cardBorderClass}`;
-        
+
         card.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                 <div>
@@ -3576,7 +3580,7 @@ async function renderEventsList() {
                     <i data-lucide="wallet" style="width:16px; color:var(--secondary-yellow);"></i> Status de Pagamento: 
                     <span style="font-size:12px;">
                         Pago: <strong style="color: var(--primary-green-glow);">R$ ${parseFloat(evt.paidAmount || 0).toLocaleString('pt-BR')}</strong> | 
-                        Falta: <strong style="color: ${ (evt.price - (evt.paidAmount || 0)) <= 0 ? 'var(--primary-green-glow)' : 'var(--accent-red-glow)' };">
+                        Falta: <strong style="color: ${(evt.price - (evt.paidAmount || 0)) <= 0 ? 'var(--primary-green-glow)' : 'var(--accent-red-glow)'};">
                             R$ ${parseFloat(evt.price - (evt.paidAmount || 0)).toLocaleString('pt-BR')}
                         </strong>
                     </span>
@@ -3746,13 +3750,13 @@ function renderFilteredStaffList(employeesList) {
             roleBadge = '<span class="badge badge-both" style="margin-bottom:4px;">Sem Função</span>';
         }
 
-        let contractBadge = emp.contract === 'freelancer' 
-            ? '<span class="badge badge-freelancer">Freelancer</span>' 
+        let contractBadge = emp.contract === 'freelancer'
+            ? '<span class="badge badge-freelancer">Freelancer</span>'
             : '<span class="badge badge-clt">Registrado CLT</span>';
 
         const isActive = emp.active !== 0 && emp.active !== false && emp.active !== '0';
-        let statusBadge = isActive 
-            ? '<span class="badge" style="background:rgba(34,197,94,0.15); color:#22c55e; border:1px solid rgba(34,197,94,0.3); margin-bottom:4px;">Ativo</span>' 
+        let statusBadge = isActive
+            ? '<span class="badge" style="background:rgba(34,197,94,0.15); color:#22c55e; border:1px solid rgba(34,197,94,0.3); margin-bottom:4px;">Ativo</span>'
             : '<span class="badge" style="background:rgba(239,68,68,0.15); color:#ef4444; border:1px solid rgba(239,68,68,0.3); margin-bottom:4px;">Inativo</span>';
 
         const card = document.createElement('div');
@@ -3766,7 +3770,7 @@ function renderFilteredStaffList(employeesList) {
             <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; width: 100%;">
                 <div style="display:flex; align-items:center; gap:12px; flex-grow: 1;">
                     <div class="avatar-wrapper" style="width:36px; height:36px; font-size:14px;">
-                        ${emp.name.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase()}
+                        ${emp.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase()}
                     </div>
                     <div>
                         <h4 style="font-family:var(--font-heading); font-size:14px; font-weight:700; color:var(--text-pure);">${emp.name}</h4>
@@ -3844,12 +3848,12 @@ window.deleteStaffConfirm = async (id) => {
 async function renderScheduler() {
     const rawEvents = await StorageManager.getEvents();
     const events = rawEvents.filter(e => e.status !== 'canceled');
-    
+
     // Sort events by date ascending
     const sortedEvents = [...events].sort((a, b) => a.date.localeCompare(b.date));
-    
+
     const select = document.getElementById('scheduler-event-select');
-    
+
     // Function to get weekday name in Portuguese
     const getWeekdayName = (dateStr) => {
         const date = new Date(dateStr + 'T00:00:00');
@@ -3862,18 +3866,18 @@ async function renderScheduler() {
         const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
         return weekdays[date.getDay()];
     };
-    
+
     // Populate select dropdown
     select.innerHTML = '<option value="">-- Escolha da lista geral --</option>';
     sortedEvents.forEach(evt => {
         const opt = document.createElement('option');
         opt.value = evt.id;
-        
+
         // Format date to DD/MM/YYYY
         const dateParts = evt.date.split('-');
         const dateFormatted = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}` : evt.date;
         const weekday = getWeekdayName(evt.date);
-        
+
         opt.textContent = `${dateFormatted} (${weekday}) - ${evt.clientName}`;
         if (evt.id === activeScalingEventId) {
             opt.selected = true;
@@ -3885,14 +3889,14 @@ async function renderScheduler() {
     const weeklyCardsContainer = document.getElementById('scheduler-weekly-cards-container');
     if (weeklyCardsContainer) {
         weeklyCardsContainer.innerHTML = '';
-        
+
         // Filter events from 2 days ago onwards to plan scales
         const twoDaysAgo = new Date();
         twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
         const twoDaysAgoStr = twoDaysAgo.toLocaleDateString('en-CA');
-        
+
         const upcomingEvents = sortedEvents.filter(e => e.date >= twoDaysAgoStr && e.status !== 'completed');
-        
+
         if (upcomingEvents.length === 0) {
             weeklyCardsContainer.innerHTML = `
                 <div style="font-size: 12px; color: var(--text-muted); font-style: italic; padding: 12px 0;">
@@ -3902,25 +3906,25 @@ async function renderScheduler() {
         } else {
             // Get scales data to know completed status
             const allScales = await StorageManager.getScales();
-            
+
             upcomingEvents.forEach(evt => {
                 const card = document.createElement('div');
                 card.className = `scheduler-weekly-card ${evt.id === activeScalingEventId ? 'active' : ''}`;
                 card.setAttribute('data-event-id', evt.id);
-                
+
                 const weekday = getWeekdayName(evt.date);
                 const shortWeekday = getShortWeekdayName(evt.date);
-                
+
                 // Color code the day badge
                 let weekdayClass = 'weekday-other';
                 if (weekday.toLowerCase().startsWith('sexta')) weekdayClass = 'weekday-sexta';
                 else if (weekday.toLowerCase().startsWith('sáb')) weekdayClass = 'weekday-sabado';
                 else if (weekday.toLowerCase().startsWith('dom')) weekdayClass = 'weekday-domingo';
-                
+
                 // Date formatting
                 const dateParts = evt.date.split('-');
                 const dateFormatted = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}` : evt.date;
-                
+
                 // Scale status
                 const staffCount = (allScales[evt.id] || []).length;
                 let statusHtml = '';
@@ -3931,26 +3935,26 @@ async function renderScheduler() {
                 } else {
                     statusHtml = `<span style="color: var(--accent-red-glow);"><i data-lucide="alert-triangle" style="width:11px; height:11px; vertical-align:middle;"></i> Pendente</span>`;
                 }
-                
+
                 card.innerHTML = `
                     <span class="weekly-card-weekday ${weekdayClass}">${weekday}</span>
                     <span class="weekly-card-date">${dateFormatted} • ${shortWeekday}</span>
                     <span class="weekly-card-client" title="${evt.clientName}">${evt.clientName}</span>
                     <div class="weekly-card-status">${statusHtml}</div>
                 `;
-                
+
                 // Handle card click
                 card.addEventListener('click', async () => {
                     activeScalingEventId = evt.id;
                     select.value = evt.id; // Sync general select
-                    
+
                     // Toggle active classes on cards
                     document.querySelectorAll('.scheduler-weekly-card').forEach(c => c.classList.remove('active'));
                     card.classList.add('active');
-                    
+
                     await updateSchedulerBody();
                 });
-                
+
                 weeklyCardsContainer.appendChild(card);
             });
         }
@@ -3959,7 +3963,7 @@ async function renderScheduler() {
     // Handle dropdown change selection
     select.onchange = async (e) => {
         activeScalingEventId = e.target.value;
-        
+
         // Sync card active states
         document.querySelectorAll('.scheduler-weekly-card').forEach(c => {
             if (c.getAttribute('data-event-id') === activeScalingEventId) {
@@ -3968,7 +3972,7 @@ async function renderScheduler() {
                 c.classList.remove('active');
             }
         });
-        
+
         await updateSchedulerBody();
     };
 
@@ -3978,7 +3982,7 @@ async function renderScheduler() {
 async function updateSchedulerBody() {
     const body = document.getElementById('scheduler-active-body');
     const detailBox = document.getElementById('scheduler-event-details');
-    
+
     if (!activeScalingEventId) {
         body.style.display = 'none';
         detailBox.innerHTML = `
@@ -3992,7 +3996,7 @@ async function updateSchedulerBody() {
     }
 
     body.style.display = 'grid';
-    
+
     const events = await StorageManager.getEvents();
     const evt = events.find(e => e.id === activeScalingEventId);
     if (!evt) return;
@@ -4050,7 +4054,7 @@ async function updateSchedulerBody() {
     const forneirosSlotsGrid = document.getElementById('scheduler-slots-forneiros');
     const garconsSlotsGrid = document.getElementById('scheduler-slots-garcons');
     const othersSlotsGrid = document.getElementById('scheduler-slots-others');
-    
+
     forneirosSlotsGrid.innerHTML = '';
     garconsSlotsGrid.innerHTML = '';
     othersSlotsGrid.innerHTML = '';
@@ -4085,9 +4089,9 @@ async function updateSchedulerBody() {
     if (evt.hasFreight === 1 && parseFloat(evt.freightValue || 0) > 0) {
         totalScaleCost += parseFloat(evt.freightValue);
     }
-    
+
     const profitMargin = evt.price > 0 ? Math.round(((evt.price - totalScaleCost) / evt.price) * 100) : 0;
-    
+
     // Update scheduler financial indicator
     document.getElementById('scheduler-cost-tally').innerHTML = `
         <div style="font-size:13px; color:var(--text-secondary);">Custo Operacional de Staff: <strong>R$ ${totalScaleCost.toLocaleString('pt-BR')}</strong></div>
@@ -4113,7 +4117,7 @@ async function updateSchedulerBody() {
         currentForneiros.forEach((emp, i) => {
             const slot = document.createElement('div');
             slot.className = 'slot-item filled';
-            
+
             let cargoText = '';
             if (emp.goesWithCargo === 1) {
                 cargoText = `<span style="font-size:11px; color:var(--primary-green-glow); display:block; margin-top:2px;"><i data-lucide="truck" style="width:11px; height:11px; display:inline-block; vertical-align:middle; margin-right:3px;"></i> Vai c/ carga - Chegada na base: <strong>${emp.baseArrivalTime}</strong></span>`;
@@ -4123,7 +4127,7 @@ async function updateSchedulerBody() {
 
             slot.innerHTML = `
                 <div class="slot-info">
-                    <span class="slot-role"><i data-lucide="flame" style="width:14px; vertical-align:middle; color:var(--accent-red-glow);"></i> Forneiro #${i+1}</span>
+                    <span class="slot-role"><i data-lucide="flame" style="width:14px; vertical-align:middle; color:var(--accent-red-glow);"></i> Forneiro #${i + 1}</span>
                     <span class="slot-employee-name">${emp.name} (R$ ${parseFloat(emp.rate).toLocaleString('pt-BR')})</span>
                     ${cargoText}
                     ${evt.hasFreight === 1 && parseFloat(evt.freightValue || 0) > 0 ? `<span style="font-size:11px; color:var(--secondary-yellow); display:block; margin-top:2px;"><i data-lucide="truck" style="width:11px; height:11px; display:inline-block; vertical-align:middle; margin-right:3px;"></i> Frete Cobrado: R$ ${parseFloat(evt.freightValue).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>` : ''}
@@ -4155,7 +4159,7 @@ async function updateSchedulerBody() {
         currentGarcons.forEach((emp, i) => {
             const slot = document.createElement('div');
             slot.className = 'slot-item filled';
-            
+
             let cargoText = '';
             if (emp.goesWithCargo === 1) {
                 cargoText = `<span style="font-size:11px; color:var(--primary-green-glow); display:block; margin-top:2px;"><i data-lucide="truck" style="width:11px; height:11px; display:inline-block; vertical-align:middle; margin-right:3px;"></i> Vai c/ carga - Chegada na base: <strong>${emp.baseArrivalTime}</strong></span>`;
@@ -4165,7 +4169,7 @@ async function updateSchedulerBody() {
 
             slot.innerHTML = `
                 <div class="slot-info">
-                    <span class="slot-role"><i data-lucide="award" style="width:14px; vertical-align:middle; color:var(--primary-green-glow);"></i> Garçom #${i+1}</span>
+                    <span class="slot-role"><i data-lucide="award" style="width:14px; vertical-align:middle; color:var(--primary-green-glow);"></i> Garçom #${i + 1}</span>
                     <span class="slot-employee-name">${emp.name} (R$ ${parseFloat(emp.rate).toLocaleString('pt-BR')})</span>
                     ${cargoText}
                 </div>
@@ -4190,7 +4194,7 @@ async function updateSchedulerBody() {
         currentOthers.forEach((emp, i) => {
             const slot = document.createElement('div');
             slot.className = 'slot-item filled';
-            
+
             let cargoText = '';
             if (emp.goesWithCargo === 1) {
                 cargoText = `<span style="font-size:11px; color:var(--primary-green-glow); display:block; margin-top:2px;"><i data-lucide="truck" style="width:11px; height:11px; display:inline-block; vertical-align:middle; margin-right:3px;"></i> Vai c/ carga - Chegada na base: <strong>${emp.baseArrivalTime}</strong></span>`;
@@ -4200,7 +4204,7 @@ async function updateSchedulerBody() {
 
             let roleLabel = emp.role === 'garcom_bebida' ? 'Garçom de Bebida' : (emp.role === 'copeira' ? 'Copeira' : emp.role);
             let roleIcon = emp.role === 'garcom_bebida' ? 'glass-water' : 'chef-hat';
-            
+
             slot.innerHTML = `
                 <div class="slot-info">
                     <span class="slot-role"><i data-lucide="${roleIcon}" style="width:14px; vertical-align:middle; color:var(--secondary-yellow);"></i> ${roleLabel}</span>
@@ -4223,11 +4227,11 @@ async function updateSchedulerBody() {
 window.openStaffPicker = async (role) => {
     const modal = document.getElementById('modal-staff-picker');
     document.getElementById('picker-event-id').value = activeScalingEventId;
-    
+
     const roleContainer = document.getElementById('picker-role-container');
     const roleSelect = document.getElementById('picker-role-assigned');
     const title = document.getElementById('staff-picker-title');
-    
+
     if (role === 'dynamic_support') {
         title.textContent = 'Adicionar Função de Apoio Extra';
         roleContainer.style.display = 'block';
@@ -4241,7 +4245,7 @@ window.openStaffPicker = async (role) => {
     const goesWithCargoCheckbox = document.getElementById('picker-goes-with-cargo');
     const baseArrivalTimeInput = document.getElementById('picker-base-arrival-time');
     const baseArrivalWrapper = document.getElementById('picker-base-arrival-wrapper');
-    
+
     goesWithCargoCheckbox.checked = false;
     baseArrivalTimeInput.value = '';
     baseArrivalWrapper.style.display = 'none';
@@ -4260,9 +4264,9 @@ window.openStaffPicker = async (role) => {
             baseArrivalWrapper.style.display = 'none';
         }
     };
-    
+
     await filterPickerEmployees();
-    
+
     modal.classList.add('active');
     lucide.createIcons();
 };
@@ -4272,39 +4276,39 @@ window.pickerCandidates = [];
 window.filterPickerEmployees = async () => {
     const eventId = document.getElementById('picker-event-id').value;
     const role = document.getElementById('picker-role-assigned').value;
-    
+
     // Clear search filter input
     const searchInput = document.getElementById('picker-search-input');
     if (searchInput) searchInput.value = '';
-    
+
     // Reset selected value
     document.getElementById('picker-employee-select').value = '';
     document.getElementById('picker-custom-rate').value = '';
-    
+
     const employees = await StorageManager.getEmployees();
     const events = await StorageManager.getEvents();
     const evt = events.find(e => e.id === eventId);
     if (!evt) return;
-    
+
     const scales = await StorageManager.getEventScale(eventId);
     const allScales = await StorageManager.getScales();
-    
+
     const qualified = employees.filter(emp => {
         if (emp.active === 0) return false;
-        
+
         // Match capabilities comma list
         const rolesList = emp.role === 'both' ? ['forneiro', 'garcom'] : (emp.role || '').split(',');
         if (!rolesList.includes(role)) return false;
-        
+
         // Skip already scaled
         if (scales.some(s => s.employeeId === emp.id)) return false;
-        
+
         return true;
     });
-    
+
     const evtDateStr = evt.date ? evt.date.substring(0, 10) : '';
     const evtIsLunch = evt.time < '16:00';
-    
+
     window.pickerCandidates = qualified.map(emp => {
         // DB Conflict checking
         let conflict = null;
@@ -4318,7 +4322,7 @@ window.filterPickerEmployees = async () => {
                 }
             }
         }
-        
+
         let isUnavailable = false;
         let unavailabilityReason = '';
         let partialBadge = '';
@@ -4370,7 +4374,7 @@ window.filterPickerEmployees = async () => {
                 }
             }
         }
-        
+
         return {
             ...emp,
             conflict,
@@ -4385,28 +4389,28 @@ window.filterPickerEmployees = async () => {
         if (a.isUnavailable && !b.isUnavailable) return 1;
         if (!a.isUnavailable && b.isUnavailable) return -1;
         if (a.isUnavailable && b.isUnavailable) return a.name.localeCompare(b.name);
-        
+
         const aConflict = !!a.conflict;
         const bConflict = !!b.conflict;
         if (aConflict && !bConflict) return 1;
         if (!aConflict && bConflict) return -1;
-        
+
         if (a.starred && !b.starred) return -1;
         if (!a.starred && b.starred) return 1;
-        
+
         return a.name.localeCompare(b.name);
     });
-    
+
     renderPickerCandidates();
 };
 
 window.renderPickerCandidates = (searchTerm = '') => {
     const container = document.getElementById('picker-candidates-container');
     container.innerHTML = '';
-    
+
     const term = searchTerm.toLowerCase().trim();
     const filtered = window.pickerCandidates.filter(c => c.name.toLowerCase().includes(term));
-    
+
     if (filtered.length === 0) {
         container.innerHTML = `
             <div style="text-align:center; padding: 25px; color:var(--text-muted); font-size:13px;">
@@ -4417,13 +4421,13 @@ window.renderPickerCandidates = (searchTerm = '') => {
         lucide.createIcons();
         return;
     }
-    
+
     const selectedId = document.getElementById('picker-employee-select').value;
-    
+
     filtered.forEach(emp => {
         const div = document.createElement('div');
         div.className = `picker-candidate-card`;
-        
+
         // Premium styles
         div.style.display = 'flex';
         div.style.justify = 'space-between';
@@ -4442,11 +4446,11 @@ window.renderPickerCandidates = (searchTerm = '') => {
             div.style.boxShadow = 'none';
         } else {
             div.style.cursor = 'pointer';
-            div.style.border = selectedId === emp.id 
-                ? '1.5px solid var(--primary-green-glow)' 
+            div.style.border = selectedId === emp.id
+                ? '1.5px solid var(--primary-green-glow)'
                 : '1px solid var(--border-glass)';
-            div.style.background = selectedId === emp.id 
-                ? 'rgba(39, 174, 96, 0.12)' 
+            div.style.background = selectedId === emp.id
+                ? 'rgba(39, 174, 96, 0.12)'
                 : 'rgba(255, 255, 255, 0.03)';
             div.style.boxShadow = selectedId === emp.id ? 'var(--glow-green)' : 'none';
 
@@ -4463,12 +4467,12 @@ window.renderPickerCandidates = (searchTerm = '') => {
                     div.style.borderColor = 'var(--border-glass)';
                 }
             };
-            
+
             div.onclick = () => {
                 selectPickerCandidate(emp.id, emp.rate);
             };
         }
-        
+
         let statusHtml = '';
         if (emp.isUnavailable) {
             statusHtml = `
@@ -4489,20 +4493,20 @@ window.renderPickerCandidates = (searchTerm = '') => {
                 </div>
             `;
         }
-        
+
         let selectLabel = '';
         if (emp.isUnavailable) {
             selectLabel = '<span class="badge" style="font-size:10px; background:rgba(239,68,68,0.1); color:#f87171; border:1px solid rgba(239,68,68,0.25); padding: 4px 8px;">Bloqueado</span>';
         } else {
-            selectLabel = selectedId === emp.id 
-                ? '<span class="badge badge-scaled" style="font-size:10px; padding: 4px 8px;">Selecionado ✓</span>' 
+            selectLabel = selectedId === emp.id
+                ? '<span class="badge badge-scaled" style="font-size:10px; padding: 4px 8px;">Selecionado ✓</span>'
                 : '<span class="badge badge-pending" style="font-size:10px; background:rgba(255,255,255,0.05); color:var(--text-secondary); padding: 4px 8px;">Selecionar</span>';
         }
-        
-        const starHtml = emp.starred 
-            ? `<i data-lucide="star" style="width:13.5px; height:13.5px; fill:#fbbf24; color:#fbbf24; display:inline-block; vertical-align:middle; margin-left:5px;"></i>` 
+
+        const starHtml = emp.starred
+            ? `<i data-lucide="star" style="width:13.5px; height:13.5px; fill:#fbbf24; color:#fbbf24; display:inline-block; vertical-align:middle; margin-left:5px;"></i>`
             : '';
-            
+
         div.innerHTML = `
             <div>
                 <strong style="color: var(--text-pure); font-size: 13.5px; display: inline-flex; align-items: center; gap: 2px;">
@@ -4517,21 +4521,21 @@ window.renderPickerCandidates = (searchTerm = '') => {
                 ${selectLabel}
             </div>
         `;
-        
+
         container.appendChild(div);
     });
-    
+
     lucide.createIcons();
 };
 
 window.selectPickerCandidate = (empId, rate) => {
     const hiddenInput = document.getElementById('picker-employee-select');
     hiddenInput.value = empId;
-    
+
     // Auto populate rate input
     const rateInput = document.getElementById('picker-custom-rate');
     rateInput.value = rate;
-    
+
     // Re-render candidates list to highlight select states!
     const searchVal = document.getElementById('picker-search-input').value;
     renderPickerCandidates(searchVal);
@@ -4545,12 +4549,12 @@ window.submitStaffPicker = async (event) => {
     const rate = document.getElementById('picker-custom-rate').value;
     const goesWithCargo = document.getElementById('picker-goes-with-cargo').checked ? 1 : 0;
     const baseArrivalTime = goesWithCargo ? document.getElementById('picker-base-arrival-time').value : '';
-    
+
     if (!employeeId) {
         showToast('Por favor, selecione um profissional do banco.', 'danger');
         return;
     }
-    
+
     const res = await StorageManager.assignStaffToEvent(eventId, employeeId, role, rate, goesWithCargo, baseArrivalTime);
     if (res.success) {
         showToast('Profissional escalado na vaga com sucesso!', 'success');
@@ -4563,24 +4567,24 @@ window.submitStaffPicker = async (event) => {
 
 window.openAssignModal = async (eventId, employeeId, defaultRole, defaultRate) => {
     const modal = document.getElementById('modal-scale-assign');
-    
+
     document.getElementById('assign-event-id').value = eventId;
     document.getElementById('assign-employee-id').value = employeeId;
-    
+
     // Set default role selector value. If role is 'both', map it to 'garcom' as default event role
     const roleSelect = document.getElementById('assign-role');
     roleSelect.value = (defaultRole === 'both' ? 'garcom' : defaultRole);
-    
+
     document.getElementById('assign-rate').value = defaultRate;
 
     // Fetch existing scales to see if the user is already scaled and pre-fill cargo details
     const scales = await StorageManager.getEventScale(eventId);
     const existingScale = scales.find(s => s.employeeId === employeeId);
-    
+
     const goesWithCargoCheckbox = document.getElementById('assign-goes-with-cargo');
     const baseArrivalTimeInput = document.getElementById('assign-base-arrival-time');
     const baseArrivalWrapper = document.getElementById('assign-base-arrival-wrapper');
-    
+
     const events = await StorageManager.getEvents();
     const evt = events.find(e => e.id === eventId);
     const eventTime = evt ? evt.time : '12:00';
@@ -4606,7 +4610,7 @@ window.openAssignModal = async (eventId, employeeId, defaultRole, defaultRate) =
             baseArrivalWrapper.style.display = 'none';
         }
     };
-    
+
     modal.classList.add('active');
     lucide.createIcons();
 };
@@ -4623,9 +4627,9 @@ window.submitScaleAssignment = async (event) => {
     const rate = document.getElementById('assign-rate').value;
     const goesWithCargo = document.getElementById('assign-goes-with-cargo').checked ? 1 : 0;
     const baseArrivalTime = goesWithCargo ? document.getElementById('assign-base-arrival-time').value : '';
-    
+
     const res = await StorageManager.assignStaffToEvent(eventId, employeeId, role, rate, goesWithCargo, baseArrivalTime);
-    
+
     if (res.success) {
         showToast('Escala de colaborador salva com sucesso!', 'success');
         closeAllModals();
@@ -4660,10 +4664,10 @@ async function renderFinancials() {
     const employees = await StorageManager.getEmployees();
     const scales = await StorageManager.getScales();
     const payments = await StorageManager.getPayments();
-    
+
     const dateInput = document.getElementById('financial-date-select');
     let targetDateStr = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
-    
+
     if (dateInput) {
         if (!dateInput.value) {
             dateInput.value = targetDateStr;
@@ -4671,13 +4675,13 @@ async function renderFinancials() {
             targetDateStr = dateInput.value;
         }
     }
-    
+
     const dateParts = targetDateStr.split('-');
     const formattedDate = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}` : targetDateStr;
-    
+
     // Filter events: only active/completed events of the target day
     const completedEvents = events.filter(e => e.date === targetDateStr && e.status !== 'canceled');
-    
+
     // Populate Freelancer diárias list
     const tableBody = document.getElementById('financials-payment-list');
     if (tableBody) {
@@ -4729,18 +4733,18 @@ async function renderFinancials() {
                 const customRate = assignment.rate !== undefined ? parseFloat(assignment.rate) : parseFloat(emp.rate);
                 const isPaid = !!payments[`${evt.id}_${empId}`];
                 const statusCheckboxId = `chk_pay_${evt.id}_${empId}`;
-                
+
                 const tr = document.createElement('tr');
-                
+
                 // Render client column only on the first row of this event to merge visually
-                const clientColumn = index === 0 
+                const clientColumn = index === 0
                     ? `<td rowspan="${staffAssignments.length}" class="desktop-event-cell" style="vertical-align: top; border-right: 1px solid var(--border-glass);"><strong style="color:var(--text-pure);">${evt.clientName}</strong><br><span style="font-size:11px; color:var(--text-muted);">${evt.date}</span></td>`
                     : '';
 
-                let roleLabel = customRole === 'forneiro' ? 'Forneiro' 
-                             : (customRole === 'garcom' ? 'Garçom' 
-                             : (customRole === 'garcom_bebida' ? 'Garçom de Bebida' 
-                             : (customRole === 'copeira' ? 'Copeira' : 'Ambas Funções')));
+                let roleLabel = customRole === 'forneiro' ? 'Forneiro'
+                    : (customRole === 'garcom' ? 'Garçom'
+                        : (customRole === 'garcom_bebida' ? 'Garçom de Bebida'
+                            : (customRole === 'copeira' ? 'Copeira' : 'Ambas Funções')));
 
                 let freightInfo = '';
                 if (customRole === 'forneiro' && evt.hasFreight === 1 && parseFloat(evt.freightValue || 0) > 0) {
@@ -4787,7 +4791,7 @@ async function renderFinancials() {
                         </label>
                     </td>
                 `;
-                
+
                 tableBody.appendChild(tr);
             });
         });
@@ -4811,7 +4815,7 @@ function parsePaymentHistory(evt) {
             history = evt.paymentHistory;
         }
     }
-    
+
     // Fallback: if no history exists yet but paidAmount > 0, generate initial entry
     if (history.length === 0 && parseFloat(evt.paidAmount || 0) > 0) {
         history = [{
@@ -4827,10 +4831,10 @@ function parsePaymentHistory(evt) {
 
 async function renderPayments() {
     const events = await StorageManager.getEvents();
-    
+
     const dateInput = document.getElementById('payments-date-select');
     let targetDateStr = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
-    
+
     if (dateInput) {
         if (!dateInput.value) {
             dateInput.value = targetDateStr;
@@ -4838,29 +4842,29 @@ async function renderPayments() {
             targetDateStr = dateInput.value;
         }
     }
-    
+
     const dateParts = targetDateStr.split('-');
     const formattedDate = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}` : targetDateStr;
-    
+
     // Filter events: only active/completed events of the target day
     const completedEvents = events.filter(e => e.date === targetDateStr && e.status !== 'canceled');
-    
+
     // 1. Calculate KPI summary metrics for selected date
     let totalContracted = 0;
     let totalPaid = 0;
-    
+
     completedEvents.forEach(evt => {
         const history = parsePaymentHistory(evt);
-        const evtPaidSum = history.length > 0 
+        const evtPaidSum = history.length > 0
             ? history.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0)
             : parseFloat(evt.paidAmount || 0);
 
         totalContracted += parseFloat(evt.price || 0);
         totalPaid += evtPaidSum;
     });
-    
+
     const totalPending = Math.max(0, totalContracted - totalPaid);
-    
+
     // 2. Populate `#financial-date-kpi` summary container
     const kpiContainer = document.getElementById('financial-date-kpi');
     if (kpiContainer) {
@@ -4881,7 +4885,7 @@ async function renderPayments() {
             </div>
         `;
     }
-    
+
     // 3. Populate Customer received balances list
     const clientsTableBody = document.getElementById('financials-clients-list');
     if (clientsTableBody) {
@@ -4898,12 +4902,12 @@ async function renderPayments() {
         } else {
             completedEvents.forEach(evt => {
                 const history = parsePaymentHistory(evt);
-                const currentPaid = history.length > 0 
+                const currentPaid = history.length > 0
                     ? history.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0)
                     : parseFloat(evt.paidAmount || 0);
 
                 const totalPendingVal = Math.max(0, parseFloat(evt.price) - currentPaid);
-                
+
                 // Status Badge logic
                 let statusBadge = '';
                 if (totalPendingVal <= 0) {
@@ -5052,7 +5056,7 @@ function renderPaymentHistoryTable(evt, history) {
 window.quickFillRemainingAmount = async () => {
     const eventId = document.getElementById('pay-history-event-id').value;
     if (!eventId) return;
-    
+
     const events = await StorageManager.getEvents();
     const evt = events.find(e => e.id === eventId);
     if (!evt) return;
@@ -5160,7 +5164,7 @@ window.deletePaymentEntry = async (eventId, entryId) => {
 window.togglePaymentStatus = async (eventId, employeeId, checkboxElement) => {
     const isPaid = checkboxElement.checked;
     await StorageManager.markPaymentStatus(eventId, employeeId, isPaid);
-    
+
     // Visual update of button style
     const label = checkboxElement.parentElement;
     if (isPaid) {
@@ -5197,7 +5201,7 @@ async function renderSettings() {
     const user = window.currentUser ? window.currentUser.username : 'admin';
     document.getElementById('settings-username').value = user;
     document.getElementById('settings-password').value = '';
-    
+
     // Hide or show company card based on permissions
     const companyCard = document.getElementById('settings-company-card');
     if (companyCard) {
@@ -5233,7 +5237,7 @@ async function renderSettings() {
             vehiclesCard.style.display = 'none';
         }
     }
-    
+
     // Toggle Import Excel Card
     const importCard = document.getElementById('settings-import-card');
     if (importCard) {
@@ -5270,7 +5274,7 @@ async function renderSettings() {
     // Toggle and Populate Telegram, Discord and Backup Time Cards
     const telegramCard = document.getElementById('settings-telegram-card');
     const discordCard = document.getElementById('settings-discord-card');
-    
+
     if (window.currentUser && window.currentUser.username === 'admin') {
         if (telegramCard) telegramCard.style.display = 'block';
         if (discordCard) discordCard.style.display = 'block';
@@ -5278,41 +5282,41 @@ async function renderSettings() {
             const res = await fetch('/api/settings');
             if (res.ok) {
                 const data = await res.json();
-                
+
                 // Telegram
                 if (telegramCard) {
                     const enabledTel = data.telegram_backup_enabled === '1';
                     document.getElementById('settings-telegram-enabled').checked = enabledTel;
                     document.getElementById('settings-telegram-token').value = data.telegram_bot_token || '';
                     document.getElementById('settings-telegram-chatid').value = data.telegram_chat_id || '';
-                    
+
                     const lastRunTel = data.telegram_backup_last_run;
                     if (lastRunTel) {
                         let formattedDate = lastRunTel;
                         try {
                             const dateObj = new Date(lastRunTel);
                             formattedDate = dateObj.toLocaleString('pt-BR');
-                        } catch (e) {}
+                        } catch (e) { }
                         document.getElementById('settings-telegram-lastrun').value = formattedDate;
                     } else {
                         document.getElementById('settings-telegram-lastrun').value = 'Nunca executado';
                     }
                     window.toggleTelegramSettingsFields(enabledTel);
                 }
-                
+
                 // Discord
                 if (discordCard) {
                     const enabledDisc = data.discord_backup_enabled === '1';
                     document.getElementById('settings-discord-enabled').checked = enabledDisc;
                     document.getElementById('settings-discord-webhook').value = data.discord_webhook_url || '';
-                    
+
                     const lastRunDisc = data.discord_backup_last_run;
                     if (lastRunDisc) {
                         let formattedDate = lastRunDisc;
                         try {
                             const dateObj = new Date(lastRunDisc);
                             formattedDate = dateObj.toLocaleString('pt-BR');
-                        } catch (e) {}
+                        } catch (e) { }
                         document.getElementById('settings-discord-lastrun').value = formattedDate;
                     } else {
                         document.getElementById('settings-discord-lastrun').value = 'Nunca executado';
@@ -5333,7 +5337,7 @@ async function renderSettings() {
         if (telegramCard) telegramCard.style.display = 'none';
         if (discordCard) discordCard.style.display = 'none';
     }
-    
+
     lucide.createIcons();
 }
 
@@ -5633,7 +5637,7 @@ async function loadCompanySettings() {
     } catch (e) {
         console.error("Erro ao carregar configurações da empresa:", e);
     }
-    
+
     // Update visual elements
     const sidebarLogoText = document.querySelector('.logo-text');
     if (sidebarLogoText) {
@@ -5645,7 +5649,7 @@ async function loadCompanySettings() {
             sidebarLogoText.innerHTML = `${name}<span></span>`;
         }
     }
-    
+
     const logoImg = document.querySelector('.logo-icon-wrapper img');
     if (logoImg) {
         logoImg.src = window.companyConfigs.company_logo || 'img/logo.png';
@@ -5658,7 +5662,7 @@ window.logoBase64String = null;
 window.handleLogoUpload = (fileInput) => {
     const file = fileInput.files[0];
     if (!file) return;
-    
+
     const reader = new FileReader();
     reader.onload = (e) => {
         window.logoBase64String = e.target.result;
@@ -5722,7 +5726,7 @@ window.updatePixSettings = async (event) => {
 // Update company settings from Settings view
 window.updateCompanySettings = async (event) => {
     event.preventDefault();
-    
+
     const name = document.getElementById('company-name-input').value.trim();
     const cnpj = document.getElementById('company-cnpj-input').value.trim();
     const address = document.getElementById('company-address-input').value.trim();
@@ -5790,7 +5794,7 @@ window.updateLockSettings = async (event) => {
     event.preventDefault();
     const enabled = document.getElementById('settings-lock-enabled').value;
     const days = document.getElementById('settings-lock-days').value;
-    
+
     try {
         const res = await fetch('/api/settings', {
             method: 'POST',
@@ -5840,11 +5844,11 @@ async function renderContracts() {
             const location = (evt.location || '').toLowerCase();
             const phone = (evt.clientPhone || '').toLowerCase();
             const notes = (evt.notes || '').toLowerCase();
-            return name.includes(window.contractsSearchQuery) || 
-                   dateStr.includes(window.contractsSearchQuery) || 
-                   location.includes(window.contractsSearchQuery) ||
-                   phone.includes(window.contractsSearchQuery) ||
-                   notes.includes(window.contractsSearchQuery);
+            return name.includes(window.contractsSearchQuery) ||
+                dateStr.includes(window.contractsSearchQuery) ||
+                location.includes(window.contractsSearchQuery) ||
+                phone.includes(window.contractsSearchQuery) ||
+                notes.includes(window.contractsSearchQuery);
         });
     }
 
@@ -5857,7 +5861,7 @@ async function renderContracts() {
             const paidVal = parseFloat(evt.paidAmount) || 0;
             const discountVal = parseFloat(evt.discount || 0);
             const courtesyVal = parseInt(evt.courtesy || 0);
-            
+
             let requiredDeposit = 0;
             if (courtesyVal !== 1) {
                 requiredDeposit = (totalVal - discountVal) * 0.20;
@@ -5927,16 +5931,16 @@ async function renderContracts() {
         const paidVal = parseFloat(evt.paidAmount) || 0;
         const discountVal = parseFloat(evt.discount || 0);
         const courtesyVal = parseInt(evt.courtesy || 0);
-        
+
         let requiredDeposit = 0;
         if (courtesyVal !== 1) {
             requiredDeposit = (totalVal - discountVal) * 0.20;
             if (requiredDeposit < 0) requiredDeposit = 0;
         }
-        
+
         let statusBadge = '';
         let stepText = '';
-        
+
         if (!evt.contractSigned) {
             if (evt.pixStatus === 'pending' && courtesyVal !== 1) {
                 if (evt.pixReceiptPath) {
@@ -5983,7 +5987,7 @@ async function renderContracts() {
             `;
         } else {
             let pixActionHtml = '';
-            
+
             // Always show receipt link if it was uploaded
             if (evt.pixReceiptPath) {
                 pixActionHtml += `
@@ -5992,7 +5996,7 @@ async function renderContracts() {
                     </a>
                 `;
             }
-            
+
             // Show approval buttons if PIX is still pending
             if (evt.pixStatus === 'pending' && courtesyVal !== 1) {
                 if (evt.pixReceiptPath) {
@@ -6081,7 +6085,7 @@ window.copyTextToClipboard = (text) => {
 function fallbackCopyText(text) {
     const textArea = document.createElement('textarea');
     textArea.value = text;
-    
+
     // Style to make it invisible but present in the DOM
     textArea.style.position = 'fixed';
     textArea.style.top = '-9999px';
@@ -6093,19 +6097,19 @@ function fallbackCopyText(text) {
     textArea.style.outline = 'none';
     textArea.style.boxShadow = 'none';
     textArea.style.background = 'transparent';
-    
+
     document.body.appendChild(textArea);
     textArea.focus();
     textArea.select();
     textArea.setSelectionRange(0, 99999);
-    
+
     let successful = false;
     try {
         successful = document.execCommand('copy');
     } catch (err) {
         console.error('Fallback copy failed:', err);
     }
-    
+
     document.body.removeChild(textArea);
     return successful;
 }
@@ -6126,7 +6130,7 @@ window.copySignLink = (evtId) => {
 window.openContractSharingModal = (evt) => {
     const modal = document.getElementById('modal-contract-link');
     if (!modal) return;
-    
+
     const input = document.getElementById('generated-contract-link-input');
     let origin = window.location.origin;
     if (origin.includes('localhost') || origin.includes('127.0.0.1')) {
@@ -6151,7 +6155,7 @@ window.copyGeneratedContractLink = (btn) => {
     if (!input) return;
     window.copyTextToClipboard(input.value).then(() => {
         showToast('Link copiado com sucesso!', 'success');
-        
+
         const originalHTML = btn.innerHTML;
         btn.innerHTML = `<i data-lucide="check" style="width: 14px; height: 14px; color: var(--primary-green-glow)"></i> Copiado`;
         lucide.createIcons();
@@ -6185,11 +6189,11 @@ window.openSignatureModal = async (evtId) => {
     await loadCompanySettings();
 
     const docTextContainer = document.getElementById('contract-document-text');
-    
+
     const dateObj = new Date(evt.date + 'T00:00:00');
     const formattedDate = dateObj.toLocaleDateString('pt-BR');
     const weekdayStr = dateObj.toLocaleDateString('pt-BR', { weekday: 'long' });
-    
+
     let endTimeStr = '';
     try {
         const parts = evt.time.split(':');
@@ -6209,12 +6213,12 @@ window.openSignatureModal = async (evtId) => {
     const payMethod = evt.contractPaymentMethod || 'Pix';
     const duration = evt.contractDuration || evt.duration || 4;
     const eventCity = evt.location.split(' - ')[2]?.split('/')[0] || 'Piracicaba';
-    const contractDateStr = evt.contractSignatureDate 
+    const contractDateStr = evt.contractSignatureDate
         ? new Date(evt.contractSignatureDate).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
         : new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
 
-    const signatureClientHtml = evt.contractSigned 
-        ? `<img src="${evt.contractSignature}" style="max-height: 50px; max-width: 100%;">` 
+    const signatureClientHtml = evt.contractSigned
+        ? `<img src="${evt.contractSignature}" style="max-height: 50px; max-width: 100%;">`
         : '___________________________';
 
     docTextContainer.innerHTML = `
@@ -6331,9 +6335,9 @@ window.openSignatureModal = async (evtId) => {
 function initAdminSignatureCanvas() {
     adminSigCanvas = document.getElementById('signature-canvas');
     if (!adminSigCanvas) return;
-    
+
     adminSigCtx = adminSigCanvas.getContext('2d');
-    
+
     const rect = adminSigCanvas.parentNode.getBoundingClientRect();
     adminSigCanvas.width = rect.width;
     adminSigCanvas.height = 160;
@@ -6442,13 +6446,13 @@ window.printContractDirectly = async (evtId) => {
         showToast('Evento não localizado.', 'danger');
         return;
     }
-    
+
     await loadCompanySettings();
-    
+
     const dateObj = new Date(evt.date + 'T00:00:00');
     const formattedDate = dateObj.toLocaleDateString('pt-BR');
     const weekdayStr = dateObj.toLocaleDateString('pt-BR', { weekday: 'long' });
-    
+
     let endTimeStr = '';
     try {
         const parts = evt.time.split(':');
@@ -6640,29 +6644,29 @@ window.submitContractSignature = async () => {
 window.updateCredentials = async (event) => {
     event.preventDefault();
     if (!window.currentUser) return;
-    
+
     const user = document.getElementById('settings-username').value.trim();
     const pass = document.getElementById('settings-password').value;
-    
+
     if (!user) {
         showToast('O usuário não pode estar em branco!', 'danger');
         return;
     }
-    
+
     const res = await StorageManager.updateUser(window.currentUser.id, {
         username: user,
         password: pass || undefined,
         role: window.currentUser.role,
         permissions: window.currentUser.permissions
     });
-    
+
     if (res.success) {
         window.currentUser.username = user;
         localStorage.setItem('pizza_home_active_user', JSON.stringify(window.currentUser));
-        
+
         const displayUser = document.getElementById('sidebar-display-username');
         if (displayUser) displayUser.textContent = user;
-        
+
         showToast('Credenciais de acesso atualizadas no banco de dados! 🛡️', 'success');
         document.getElementById('settings-password').value = '';
     } else {
@@ -6673,13 +6677,13 @@ window.updateCredentials = async (event) => {
 // Database-Driven Login and Logout
 window.handleLogin = async (event) => {
     event.preventDefault();
-    
+
     // Captcha Validation Check (Google reCAPTCHA v2)
     const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const recaptchaToken = typeof grecaptcha !== 'undefined' ? grecaptcha.getResponse() : '';
     if (!isLocalhost && !recaptchaToken) {
         showToast('Por favor, marque a caixa "Não sou um robô"!', 'danger');
-        
+
         // Add dynamic shake effect on captcha fail
         const card = document.querySelector('.login-card');
         if (card) {
@@ -6690,13 +6694,13 @@ window.handleLogin = async (event) => {
         }
         return;
     }
-    
+
     const uInput = document.getElementById('login-username').value.trim();
     const pInput = document.getElementById('login-password').value;
     const rememberMe = document.getElementById('login-remember') ? document.getElementById('login-remember').checked : false;
-    
+
     const res = await StorageManager.loginUser(uInput, pInput, recaptchaToken);
-    
+
     if (res.success) {
         if (rememberMe) {
             localStorage.setItem('pizza_home_active_user', JSON.stringify(res.user));
@@ -6707,10 +6711,10 @@ window.handleLogin = async (event) => {
             localStorage.removeItem('pizza_home_remembered_username');
         }
         showToast(`Acesso autorizado! Bem-vindo de volta, ${res.user.username}! 🍕`, 'success');
-        
+
         document.getElementById('login-username').value = '';
         document.getElementById('login-password').value = '';
-        
+
         checkAuthentication();
     } else {
         showToast(res.message || 'Erro ao realizar login.', 'danger');
@@ -6764,7 +6768,7 @@ async function checkSystemVersion() {
         if (!res.ok) return;
         const data = await res.json();
         const serverVer = data.version;
-        
+
         if (!window.currentSystemVersion) {
             window.currentSystemVersion = serverVer;
         } else if (window.currentSystemVersion !== serverVer) {
@@ -6803,7 +6807,7 @@ async function checkSystemVersion() {
                         const localPerms = window.currentUser.permissions || '';
                         const serverRole = userData.role || '';
                         const serverPerms = userData.permissions || '';
-                        
+
                         if (localRole !== serverRole || localPerms !== serverPerms) {
                             const modal = document.getElementById('modal-permissions-update');
                             if (modal && !modal.classList.contains('active')) {
@@ -6853,14 +6857,14 @@ function initInactivityTimer() {
 
     // List of events to listen to
     const activityEvents = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart'];
-    
+
     // Throttled function to update last activity
     const updateActivity = () => {
         const now = Date.now();
         if (now - lastActivityTime > 10000) { // Throttle: update at most every 10 seconds
             lastActivityTime = now;
             localStorage.setItem('pizza_home_last_activity', now);
-            
+
             // Auto-close warning modal if they interact
             const modal = document.getElementById('modal-inactivity-warning');
             if (modal && modal.classList.contains('active')) {
@@ -6880,11 +6884,11 @@ function initInactivityTimer() {
             const now = Date.now();
             const storedActivity = localStorage.getItem('pizza_home_last_activity');
             const lastAct = storedActivity ? parseInt(storedActivity, 10) : lastActivityTime;
-            
+
             const elapsed = now - lastAct;
             const limit = 3 * 3600 * 1000; // 3 hours = 10,800,000 ms
             const warningLimit = limit - 5 * 60 * 1000; // 2h 55m = 10,500,000 ms
-            
+
             if (elapsed >= limit) {
                 // Expired! Log out
                 localStorage.setItem('pizza_home_logout_reason', 'inactivity');
@@ -6907,10 +6911,10 @@ function initInactivityTimer() {
 window.triggerConfetti = () => {
     const canvas = document.getElementById('raffle-confetti-canvas');
     if (!canvas) return;
-    
+
     canvas.style.display = 'block';
     const ctx = canvas.getContext('2d');
-    
+
     // Resize canvas to full screen
     const resizeCanvas = () => {
         canvas.width = window.innerWidth;
@@ -6918,11 +6922,11 @@ window.triggerConfetti = () => {
     };
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
-    
+
     const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ef4444', '#ec4899', '#8b5cf6'];
     const particles = [];
     const particleCount = 150;
-    
+
     class Particle {
         constructor(fromLeft) {
             this.x = fromLeft ? 0 : canvas.width;
@@ -6935,14 +6939,14 @@ window.triggerConfetti = () => {
             this.rotationSpeed = Math.random() * 6 - 3;
             this.gravity = 0.35;
         }
-        
+
         update() {
             this.speedY += this.gravity;
             this.y += this.speedY;
             this.x += this.speedX;
             this.rotation += this.rotationSpeed;
         }
-        
+
         draw() {
             ctx.save();
             ctx.translate(this.x, this.y);
@@ -6952,16 +6956,16 @@ window.triggerConfetti = () => {
             ctx.restore();
         }
     }
-    
+
     // Create bursts from both corners
     for (let i = 0; i < particleCount; i++) {
         particles.push(new Particle(i % 2 === 0));
     }
-    
+
     let animationFrameId;
     const animate = () => {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        
+
         let stillActive = false;
         particles.forEach(p => {
             p.update();
@@ -6971,7 +6975,7 @@ window.triggerConfetti = () => {
                 stillActive = true;
             }
         });
-        
+
         if (stillActive) {
             animationFrameId = requestAnimationFrame(animate);
         } else {
@@ -6980,7 +6984,7 @@ window.triggerConfetti = () => {
             cancelAnimationFrame(animationFrameId);
         }
     };
-    
+
     animate();
 };
 
@@ -6989,7 +6993,7 @@ function initVersionCheck() {
     if (window.currentUser) {
         checkSystemVersion();
     }
-    
+
     // Check version every 15 seconds (highly optimized, fast check)
     setInterval(() => {
         if (window.currentUser) {
@@ -7002,9 +7006,9 @@ function initVersionCheck() {
 async function renderUsersList() {
     const tableBody = document.getElementById('users-list-tbody');
     tableBody.innerHTML = '';
-    
+
     const users = await StorageManager.getUsers();
-    
+
     if (users.length === 0) {
         tableBody.innerHTML = `
             <tr>
@@ -7017,10 +7021,10 @@ async function renderUsersList() {
         lucide.createIcons();
         return;
     }
-    
+
     users.forEach(usr => {
         const tr = document.createElement('tr');
-        
+
         let roleBadgeClass = 'badge-canceled'; // visualizer
         let roleLabel = 'Visualizador';
         if (usr.role === 'master') {
@@ -7030,7 +7034,7 @@ async function renderUsersList() {
             roleBadgeClass = 'badge-pending';
             roleLabel = 'Editor (Operador)';
         }
-        
+
         // Split permissions
         let permsBadgesHtml = '';
         if (usr.role === 'master' || usr.permissions === 'all') {
@@ -7058,14 +7062,14 @@ async function renderUsersList() {
                 permsBadgesHtml += `<span class="badge badge-pending" style="margin-right:4px; margin-bottom:4px; font-size:10px; display:inline-block;">${badgeLabel}</span>`;
             });
         }
-        
+
         // Master admins or users with users:delete permission can delete users (except self)
         const isSelf = window.currentUser && window.currentUser.id === usr.id;
         const canDeleteUser = hasPermission('users:delete') || (window.currentUser && window.currentUser.role === 'master');
-        const deleteButton = isSelf 
+        const deleteButton = isSelf
             ? `<span style="font-size:11px; color:var(--text-muted); font-style:italic;">(Você mesmo)</span>`
             : (canDeleteUser ? `<button class="btn btn-danger btn-sm" onclick="deleteUserConfirm('${usr.id}', '${usr.username}')" style="padding: 4px 8px;">Excluir</button>` : '');
-            
+
         tr.innerHTML = `
             <td data-label="Nome de Usuário"><strong style="color:var(--text-pure);">${usr.username}</strong></td>
             <td data-label="Nível de Função"><span class="badge ${roleBadgeClass}">${roleLabel}</span></td>
@@ -7077,10 +7081,10 @@ async function renderUsersList() {
                 </div>
             </td>
         `;
-        
+
         tableBody.appendChild(tr);
     });
-    
+
     lucide.createIcons();
 }
 
@@ -7088,31 +7092,31 @@ window.openUserModal = async (usrId = null) => {
     const modal = document.getElementById('modal-user');
     const title = document.getElementById('modal-user-title');
     const form = document.getElementById('form-add-user');
-    
+
     form.reset();
     document.getElementById('user-editing-id').value = usrId || '';
-    
+
     const passwordInput = document.getElementById('user-password');
     const passwordHelp = document.getElementById('user-password-help');
-    
+
     // Enable all perms checks by default
     document.querySelectorAll('input[name="user-perms"]').forEach(cb => {
         cb.disabled = false;
         cb.checked = true;
     });
-    
+
     if (usrId) {
         title.textContent = 'Editar Usuário';
         passwordInput.required = false;
         passwordHelp.style.display = 'block';
-        
+
         const users = await StorageManager.getUsers();
         const usr = users.find(u => u.id === usrId);
         if (usr) {
             document.getElementById('user-username').value = usr.username;
             document.getElementById('user-role').value = usr.role;
             document.getElementById('user-must-change-password').checked = (usr.mustChangePassword === 1);
-            
+
             // Set checkboxes
             if (usr.role === 'master' || usr.permissions === 'all') {
                 document.querySelectorAll('input[name="user-perms"]').forEach(cb => {
@@ -7131,19 +7135,19 @@ window.openUserModal = async (usrId = null) => {
         passwordInput.required = true;
         passwordHelp.style.display = 'none';
         document.getElementById('user-must-change-password').checked = false;
-        
+
         // Default role select triggers defaults
         document.getElementById('user-role').value = 'editor';
         handleUserRoleChange('editor');
     }
-    
+
     modal.classList.add('active');
     lucide.createIcons();
 };
 
 window.handleUserRoleChange = (role) => {
     const checkBoxes = document.querySelectorAll('input[name="user-perms"]');
-    
+
     if (role === 'master') {
         checkBoxes.forEach(cb => {
             cb.checked = true;
@@ -7173,19 +7177,19 @@ window.saveUserForm = async (event) => {
     const password = document.getElementById('user-password').value;
     const role = document.getElementById('user-role').value;
     const mustChangePassword = document.getElementById('user-must-change-password').checked ? 1 : 0;
-    
+
     // Get checked checkboxes
     let permsStr = 'all';
     if (role !== 'master') {
         const checkedBoxes = document.querySelectorAll('input[name="user-perms"]:checked');
         permsStr = Array.from(checkedBoxes).map(cb => cb.value).join(',');
     }
-    
+
     if (!username) {
         showToast('O nome de usuário é obrigatório.', 'danger');
         return;
     }
-    
+
     let res;
     if (id) {
         // Edit User
@@ -7206,11 +7210,11 @@ window.saveUserForm = async (event) => {
             mustChangePassword
         });
     }
-    
+
     if (res.success) {
         showToast(id ? 'Usuário atualizado com sucesso!' : 'Novo usuário cadastrado com sucesso!', 'success');
         closeAllModals();
-        
+
         // If they edited their own profile, sync local storage session
         if (id && window.currentUser && window.currentUser.id === id) {
             window.currentUser.username = username;
@@ -7219,7 +7223,7 @@ window.saveUserForm = async (event) => {
             localStorage.setItem('pizza_home_active_user', JSON.stringify(window.currentUser));
             checkAuthentication();
         }
-        
+
         await navigateTo(currentView);
     } else {
         showToast('Erro ao gravar dados do usuário. Tente outro nome de usuário.', 'danger');
@@ -7252,24 +7256,24 @@ async function renderRaffle() {
     const now = new Date();
     const curMonth = String(now.getMonth() + 1).padStart(2, '0');
     const curYear = String(now.getFullYear());
-    
+
     const monthSelectStart = document.getElementById('raffle-month-start');
     const yearSelectStart = document.getElementById('raffle-year-start');
     const monthSelectEnd = document.getElementById('raffle-month-end');
     const yearSelectEnd = document.getElementById('raffle-year-end');
     const winnersInput = document.getElementById('raffle-winners-count');
-    
+
     if (monthSelectStart) monthSelectStart.value = curMonth;
     if (yearSelectStart) yearSelectStart.value = curYear;
     if (monthSelectEnd) monthSelectEnd.value = curMonth;
     if (yearSelectEnd) yearSelectEnd.value = curYear;
     if (winnersInput) winnersInput.value = 1;
-    
+
     // Hide roulette and winners blocks
     document.getElementById('raffle-roulette-section').style.display = 'none';
     document.getElementById('raffle-winners-section').style.display = 'none';
     document.getElementById('raffle-winners-grid').innerHTML = '';
-    
+
     lucide.createIcons();
 }
 
@@ -7279,38 +7283,38 @@ async function startRaffle() {
     const monthEnd = document.getElementById('raffle-month-end').value;
     const yearEnd = document.getElementById('raffle-year-end').value;
     const winnersCount = parseInt(document.getElementById('raffle-winners-count').value) || 1;
-    
+
     const startPeriod = `${yearStart}-${monthStart}`;
     const endPeriod = `${yearEnd}-${monthEnd}`;
-    
+
     if (startPeriod > endPeriod) {
         showToast('O período inicial não pode ser maior que o período final!', 'danger');
         return;
     }
-    
+
     const events = await StorageManager.getEvents();
-    
+
     // Filter events: date YYYY-MM-DD falls within startPeriod and endPeriod & not canceled
     const eligibleEvents = events.filter(evt => {
         const evtPeriod = evt.date.substring(0, 7);
         return evtPeriod >= startPeriod && evtPeriod <= endPeriod && evt.status !== 'canceled';
     });
-    
+
     if (eligibleEvents.length === 0) {
         showToast('Nenhum evento localizado no período selecionado!', 'danger');
         return;
     }
-    
+
     if (winnersCount < 1) {
         showToast('A quantidade de vencedores deve ser pelo menos 1!', 'danger');
         return;
     }
-    
+
     if (winnersCount > eligibleEvents.length) {
         showToast(`Número de vencedores (${winnersCount}) excede a quantidade de eventos cadastrados (${eligibleEvents.length})!`, 'danger');
         return;
     }
-    
+
     // Disable inputs and buttons during draw
     document.getElementById('btn-start-raffle').disabled = true;
     document.getElementById('raffle-month-start').disabled = true;
@@ -7318,23 +7322,23 @@ async function startRaffle() {
     document.getElementById('raffle-month-end').disabled = true;
     document.getElementById('raffle-year-end').disabled = true;
     document.getElementById('raffle-winners-count').disabled = true;
-    
+
     // Reset views
     document.getElementById('raffle-roulette-section').style.display = 'block';
     document.getElementById('raffle-winners-section').style.display = 'none';
     document.getElementById('raffle-winners-grid').innerHTML = '';
-    
+
     const pool = [...eligibleEvents];
     const winners = [];
-    
+
     // We will do sequential rolls
     let currentRollIndex = 0;
-    
+
     async function executeNextRoll() {
         if (currentRollIndex >= winnersCount) {
             // Sorteio concluído!
             document.getElementById('raffle-status-title').textContent = 'Sorteio concluído! Parabéns aos vencedores! 🎉';
-            
+
             // Re-enable controls
             document.getElementById('btn-start-raffle').disabled = false;
             document.getElementById('raffle-month-start').disabled = false;
@@ -7344,26 +7348,26 @@ async function startRaffle() {
             document.getElementById('raffle-winners-count').disabled = false;
             return;
         }
-        
+
         document.getElementById('raffle-status-title').textContent = `Sorteando vencedor ${currentRollIndex + 1} de ${winnersCount}... 🎲`;
-        
+
         // Pick a random event from the pool
         const randPoolIndex = Math.floor(Math.random() * pool.length);
         const winnerEvent = pool[randPoolIndex];
-        
+
         // Remove from pool
         pool.splice(randPoolIndex, 1);
         winners.push(winnerEvent);
-        
+
         // Setup horizontal strip
         const totalStripCards = 40;
         const winnerSlotIndex = 28; // landed card index
-        
+
         const stripEl = document.getElementById('roulette-strip');
         stripEl.innerHTML = '';
         stripEl.style.transition = 'none';
         stripEl.style.transform = 'translateX(0)';
-        
+
         // Populate strip
         const stripItems = [];
         for (let i = 0; i < totalStripCards; i++) {
@@ -7374,7 +7378,7 @@ async function startRaffle() {
                 stripItems.push(randomEvt);
             }
         }
-        
+
         stripItems.forEach((evt, idx) => {
             const card = document.createElement('div');
             card.className = 'roulette-item';
@@ -7394,28 +7398,28 @@ async function startRaffle() {
             stripEl.appendChild(card);
         });
         lucide.createIcons();
-        
+
         // Calculate deterministic scroll translation to center winner card
         const containerWidth = document.querySelector('.roulette-wrapper').clientWidth;
         const centerPos = containerWidth / 2;
         const cardWidth = 180;
         const cardGap = 12;
         const cardTotalWidth = cardWidth + cardGap;
-        
+
         // translation = centerPos - (cardIndex * cardTotalWidth + cardWidth/2)
         const targetTranslation = centerPos - (winnerSlotIndex * cardTotalWidth + (cardWidth / 2));
-        
+
         // Add random micro-offset to feel realistic
         const microOffset = Math.floor(Math.random() * 80) - 40;
         const finalTranslateX = targetTranslation + microOffset;
-        
+
         // Visual ticks tracking
         let lastLoggedIndex = -1;
         const tickInterval = setInterval(() => {
             const style = window.getComputedStyle(stripEl);
             const matrix = new WebKitCSSMatrix(style.transform);
             const currentX = matrix.m41;
-            
+
             // Current index under the needle
             const passingIndex = Math.floor((Math.abs(currentX) + centerPos) / cardTotalWidth);
             if (passingIndex !== lastLoggedIndex && passingIndex >= 0 && passingIndex < totalStripCards) {
@@ -7429,10 +7433,10 @@ async function startRaffle() {
                 }
             }
         }, 30);
-        
+
         // Trigger GPU-accelerated spin reflow
         stripEl.offsetHeight;
-        
+
         // Calculate spin time dynamically depending on number of events (more events = longer spin)
         const numEvents = eligibleEvents.length;
         let spinDurationSeconds = 5;
@@ -7441,25 +7445,25 @@ async function startRaffle() {
         } else if (numEvents > 15) {
             spinDurationSeconds = 7;
         }
-        
+
         stripEl.style.transition = `transform ${spinDurationSeconds}s cubic-bezier(0.1, 0.85, 0.25, 1)`;
         stripEl.style.transform = `translateX(${finalTranslateX}px)`;
-        
+
         // Wait for spin completion
         setTimeout(() => {
             clearInterval(tickInterval);
-            
+
             // Highlight winning card in the carousel
             const winnerCarouselCard = document.getElementById(`winner-card-roll-${currentRollIndex}`);
             if (winnerCarouselCard) {
                 winnerCarouselCard.classList.add('winner-glow');
             }
-            
+
             // Add winner to grid showcase with celebrate bounce
             const winnersSection = document.getElementById('raffle-winners-section');
             const winnersGrid = document.getElementById('raffle-winners-grid');
             winnersSection.style.display = 'block';
-            
+
             const wCard = document.createElement('div');
             wCard.className = 'winner-card';
             wCard.innerHTML = `
@@ -7472,20 +7476,20 @@ async function startRaffle() {
                 </div>
             `;
             winnersGrid.appendChild(wCard);
-            
+
             // Sound/Toast celebration
             showToast(`Vencedor sorteado: "${winnerEvent.clientName}"! 🏆`, 'success');
             if (typeof window.triggerConfetti === 'function') {
                 window.triggerConfetti();
             }
-            
+
             // Move to next roll
             currentRollIndex++;
             setTimeout(executeNextRoll, 1800);
-            
+
         }, spinDurationSeconds * 1000 + 200);
     }
-    
+
     // Start sequential draws
     executeNextRoll();
 }
@@ -7515,7 +7519,7 @@ function toggleMobileSidebar() {
     if (sidebar && overlay) {
         const isOpen = sidebar.classList.toggle('mobile-open');
         overlay.classList.toggle('active');
-        
+
         // Prevent body scroll behind drawer on mobile
         if (isOpen) {
             document.body.style.overflow = 'hidden';
@@ -7571,12 +7575,12 @@ window.openWhatsAppShareModal = async (eventId) => {
         if (parts.length === 3) {
             dateStr = `${parts[2]}/${parts[1]}/${parts[0].substring(2)}`;
         }
-    } catch (e) {}
+    } catch (e) { }
 
     const totalVal = parseFloat(evt.price) || 0;
     const paidVal = parseFloat(evt.paidAmount) || 0;
     const remainingVal = totalVal - paidVal;
-    
+
     let remainingText = '';
     if (remainingVal > 0) {
         remainingText = `*Falta acertar o restante:* R$ ${remainingVal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} que será no pix \nEstou no aguardo!\n\n`;
@@ -7674,7 +7678,7 @@ window.openChangePasswordModal = (forced = false) => {
         window.isPasswordChangeForced = forced;
         document.getElementById('form-change-password').reset();
         window.validatePasswordStrengthIndicator();
-        
+
         const closeBtn = modal.querySelector('.modal-close');
         const cancelBtn = modal.querySelector('.modal-footer .btn-secondary');
         if (forced) {
@@ -7684,7 +7688,7 @@ window.openChangePasswordModal = (forced = false) => {
             if (closeBtn) closeBtn.style.display = '';
             if (cancelBtn) cancelBtn.style.display = '';
         }
-        
+
         modal.classList.add('active');
         lucide.createIcons();
     }
@@ -7704,13 +7708,13 @@ window.activeTicketImageBase64 = null;
 window.previewTicketImage = (event) => {
     const file = event.target.files[0];
     if (!file) return;
-    
+
     if (!file.type.startsWith('image/')) {
         showToast('Por favor, selecione apenas arquivos de imagem!', 'danger');
         event.target.value = '';
         return;
     }
-    
+
     const reader = new FileReader();
     reader.onload = (e) => {
         window.activeTicketImageBase64 = e.target.result;
@@ -7738,27 +7742,27 @@ window.submitSupportTicket = async (event) => {
         showToast('Você precisa estar logado para abrir um chamado!', 'danger');
         return;
     }
-    
+
     const type = document.getElementById('ticket-type').value;
     const description = document.getElementById('ticket-description').value.trim();
-    
+
     if (!description) {
         showToast('A descrição é obrigatória!', 'danger');
         return;
     }
-    
+
     const ticketData = {
         type,
         description,
         image: window.activeTicketImageBase64 || null,
         createdBy: window.currentUser.username
     };
-    
+
     const res = await StorageManager.addTicket(ticketData);
     if (res.success) {
         showToast('Chamado de suporte enviado com sucesso! 🎫', 'success');
         closeAllModals();
-        
+
         if (currentView === 'tickets') {
             await renderTicketsList();
         }
@@ -7769,7 +7773,7 @@ window.submitSupportTicket = async (event) => {
 
 window.validatePasswordStrengthIndicator = () => {
     const newPwd = document.getElementById('pwd-new').value;
-    
+
     const rules = {
         length: newPwd.length >= 8,
         upper: /[A-Z]/.test(newPwd),
@@ -7777,7 +7781,7 @@ window.validatePasswordStrengthIndicator = () => {
         number: /[0-9]/.test(newPwd),
         special: /[!@#$%^&*(),.?":{}|<>]/.test(newPwd)
     };
-    
+
     for (const key in rules) {
         const el = document.getElementById(`rule-${key}`);
         if (el) {
@@ -7795,41 +7799,41 @@ window.validatePasswordStrengthIndicator = () => {
 window.submitChangePassword = async (event) => {
     event.preventDefault();
     if (!window.currentUser) return;
-    
+
     const currentPassword = document.getElementById('pwd-current').value;
     const newPassword = document.getElementById('pwd-new').value;
     const confirmPassword = document.getElementById('pwd-confirm').value;
-    
+
     if (newPassword !== confirmPassword) {
         showToast('As senhas não coincidem!', 'danger');
         return;
     }
-    
+
     const minLength = 8;
     const hasUpper = /[A-Z]/.test(newPassword);
     const hasLower = /[a-z]/.test(newPassword);
     const hasDigit = /[0-9]/.test(newPassword);
     const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(newPassword);
-    
+
     if (newPassword.length < minLength || !hasUpper || !hasLower || !hasDigit || !hasSpecial) {
         showToast('A nova senha não atende aos requisitos de segurança!', 'danger');
         return;
     }
-    
+
     const res = await StorageManager.changePassword(window.currentUser.id, currentPassword, newPassword);
     if (res.success) {
         showToast('Senha alterada com sucesso! 🔑', 'success');
-        
+
         if (window.isPasswordChangeForced) {
             window.isPasswordChangeForced = false;
             window.currentUser.mustChangePassword = 0;
-            
+
             if (localStorage.getItem('pizza_home_active_user')) {
                 localStorage.setItem('pizza_home_active_user', JSON.stringify(window.currentUser));
             } else if (sessionStorage.getItem('pizza_home_active_user')) {
                 sessionStorage.setItem('pizza_home_active_user', JSON.stringify(window.currentUser));
             }
-            
+
             closeAllModals();
             checkAuthentication();
         } else {
@@ -7843,9 +7847,9 @@ window.submitChangePassword = async (event) => {
 async function renderTicketsList() {
     const container = document.getElementById('tickets-cards-container');
     if (!container) return;
-    
+
     container.innerHTML = '';
-    
+
     if (!window.currentUser) {
         container.innerHTML = `
             <div class="glass-card" style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-muted);">
@@ -7862,7 +7866,7 @@ async function renderTicketsList() {
     if (btnCreateTicket) {
         btnCreateTicket.style.display = 'inline-flex';
     }
-    
+
     const tickets = await StorageManager.getTickets(isAdmin ? null : window.currentUser.username);
     if (tickets.length === 0) {
         container.innerHTML = `
@@ -7874,17 +7878,17 @@ async function renderTicketsList() {
         lucide.createIcons();
         return;
     }
-    
+
     tickets.forEach(tkt => {
         const card = document.createElement('div');
         card.className = `ticket-card ${tkt.status === 'resolved' ? 'resolved-opacity' : ''}`;
-        
+
         let typeLabel = tkt.type;
         if (tkt.type === 'bug') typeLabel = 'Bug';
         if (tkt.type === 'erro') typeLabel = 'Erro';
         if (tkt.type === 'melhorias') typeLabel = 'Melhoria';
         if (tkt.type === 'outros') typeLabel = 'Outros';
-        
+
         let imgHtml = '';
         if (tkt.image) {
             imgHtml = `
@@ -7896,28 +7900,28 @@ async function renderTicketsList() {
                 </div>
             `;
         }
-        
+
         let dateFormatted = tkt.createdAt;
         try {
             const parts = tkt.createdAt.split(' ');
             if (parts.length === 2) {
                 dateFormatted = parts[0].split('-').reverse().join('/') + ' ' + parts[1];
             }
-        } catch (e) {}
-        
+        } catch (e) { }
+
         let actionsHtml = '';
         if (isAdmin) {
-            actionsHtml = tkt.status === 'open' 
+            actionsHtml = tkt.status === 'open'
                 ? `<button class="btn btn-primary btn-sm" onclick="toggleTicketStatus('${tkt.id}', 'resolved')" style="padding: 6px 12px; display: inline-flex; align-items: center; gap: 4px;"><i data-lucide="check" style="width: 14px; height: 14px;"></i> Concluir</button>`
                 : `<button class="btn btn-secondary btn-sm" onclick="toggleTicketStatus('${tkt.id}', 'open')" style="padding: 6px 12px; display: inline-flex; align-items: center; gap: 4px;"><i data-lucide="rotate-ccw" style="width: 14px; height: 14px;"></i> Reabrir</button>`;
         }
-        
+
         const chatButton = `<button class="btn btn-secondary btn-sm" onclick="openTicketChat('${tkt.id}')" style="padding: 6px 12px; display: inline-flex; align-items: center; gap: 4px; margin-right: 6px;"><i data-lucide="message-square" style="width: 14px; height: 14px;"></i> Chat</button>`;
-        
+
         const statusBadge = tkt.status === 'open'
             ? `<span class="badge badge-pending">Aberto</span>`
             : `<span class="badge badge-scaled">Concluído</span>`;
-        
+
         card.innerHTML = `
             <div class="ticket-header">
                 <span class="ticket-type-badge ticket-type-${tkt.type}">${typeLabel}</span>
@@ -7940,7 +7944,7 @@ async function renderTicketsList() {
         `;
         container.appendChild(card);
     });
-    
+
     lucide.createIcons();
 }
 
@@ -7973,10 +7977,10 @@ window.chatIntervalId = null;
 window.openTicketChat = async (ticketId) => {
     closeAllModals();
     window.activeChatTicketId = ticketId;
-    
+
     const modal = document.getElementById('modal-ticket-chat');
     if (!modal) return;
-    
+
     // Fetch individual ticket to populate the header card
     const tickets = await StorageManager.getTickets();
     const tkt = tickets.find(t => t.id === ticketId);
@@ -7984,26 +7988,26 @@ window.openTicketChat = async (ticketId) => {
         showToast('Chamado não localizado.', 'danger');
         return;
     }
-    
+
     document.getElementById('chat-active-ticket-id').value = ticketId;
     document.getElementById('chat-modal-title').textContent = `Chat do Chamado #${ticketId.substring(4, 8)}`;
-    
+
     let typeLabel = tkt.type;
     if (tkt.type === 'bug') typeLabel = 'Bug';
     if (tkt.type === 'erro') typeLabel = 'Erro';
     if (tkt.type === 'melhorias') typeLabel = 'Melhoria';
     if (tkt.type === 'outros') typeLabel = 'Outros';
-    
+
     const typeBadge = document.getElementById('chat-ticket-type');
     typeBadge.className = `ticket-type-badge ticket-type-${tkt.type}`;
     typeBadge.textContent = typeLabel;
-    
+
     const statusBadge = document.getElementById('chat-ticket-status');
     statusBadge.className = `badge ${tkt.status === 'open' ? 'badge-pending' : 'badge-scaled'}`;
     statusBadge.textContent = tkt.status === 'open' ? 'Aberto' : 'Concluído';
-    
+
     document.getElementById('chat-ticket-desc').textContent = tkt.description;
-    
+
     const imgContainer = document.getElementById('chat-ticket-image-container');
     const imgEl = document.getElementById('chat-ticket-image');
     if (tkt.image) {
@@ -8013,25 +8017,25 @@ window.openTicketChat = async (ticketId) => {
         imgContainer.style.display = 'none';
         imgEl.src = '';
     }
-    
+
     document.getElementById('chat-ticket-author').innerHTML = `Criado por: <strong>${tkt.createdBy}</strong>`;
-    
+
     let dateFormatted = tkt.createdAt;
     try {
         const parts = tkt.createdAt.split(' ');
         if (parts.length === 2) {
             dateFormatted = parts[0].split('-').reverse().join('/') + ' ' + parts[1];
         }
-    } catch (e) {}
+    } catch (e) { }
     document.getElementById('chat-ticket-date').textContent = `Data: ${dateFormatted}`;
-    
+
     document.getElementById('chat-input-message').value = '';
-    
+
     await loadChatMessages(ticketId);
-    
+
     modal.classList.add('active');
     lucide.createIcons();
-    
+
     if (window.chatIntervalId) clearInterval(window.chatIntervalId);
     window.chatIntervalId = setInterval(async () => {
         if (window.activeChatTicketId === ticketId && modal.classList.contains('active')) {
@@ -8052,16 +8056,16 @@ window.openTicketChatImageZoom = () => {
 async function loadChatMessages(ticketId, shouldScroll = true) {
     const container = document.getElementById('chat-messages-container');
     if (!container) return;
-    
+
     const messages = await StorageManager.getTicketMessages(ticketId);
-    
+
     const currentBubbleCount = container.querySelectorAll('.chat-bubble').length;
     if (currentBubbleCount === messages.length && !shouldScroll) {
         return;
     }
-    
+
     container.innerHTML = '';
-    
+
     if (messages.length === 0) {
         container.innerHTML = `
             <div style="text-align: center; padding: 20px 0; color: var(--text-muted); font-size: 12px; font-style: italic;">
@@ -8070,22 +8074,22 @@ async function loadChatMessages(ticketId, shouldScroll = true) {
         `;
         return;
     }
-    
+
     messages.forEach(msg => {
         const bubble = document.createElement('div');
         const isSentByMe = window.currentUser && msg.sender === window.currentUser.username;
         bubble.className = `chat-bubble ${isSentByMe ? 'sent' : 'received'}`;
-        
+
         let dateFormatted = msg.createdAt;
         try {
             const parts = msg.createdAt.split(' ');
             if (parts.length === 2) {
                 dateFormatted = parts[0].split('-').reverse().join('/') + ' ' + parts[1].substring(0, 5);
             }
-        } catch (e) {}
-        
+        } catch (e) { }
+
         const senderLabel = (!isSentByMe) ? `<span class="chat-sender-name">${msg.sender}</span>` : '';
-        
+
         bubble.innerHTML = `
             ${senderLabel}
             <div>${msg.message}</div>
@@ -8093,7 +8097,7 @@ async function loadChatMessages(ticketId, shouldScroll = true) {
         `;
         container.appendChild(bubble);
     });
-    
+
     if (shouldScroll) {
         setTimeout(() => {
             container.scrollTop = container.scrollHeight;
@@ -8104,14 +8108,14 @@ async function loadChatMessages(ticketId, shouldScroll = true) {
 window.sendChatMessage = async (event) => {
     event.preventDefault();
     if (!window.currentUser || !window.activeChatTicketId) return;
-    
+
     const input = document.getElementById('chat-input-message');
     const message = input.value.trim();
     if (!message) return;
-    
+
     const ticketId = window.activeChatTicketId;
     const sender = window.currentUser.username;
-    
+
     const res = await StorageManager.sendChatMessage(ticketId, sender, message);
     if (res.success) {
         input.value = '';
@@ -8153,7 +8157,7 @@ function getAuditActionBadgeHtml(action) {
         actionLabel = 'ALT. DATAS';
         actionClass = 'badge-pending';
     }
-    
+
     return `<span class="badge ${actionClass}" style="${extraStyle}">${actionLabel}</span>`;
 }
 
@@ -8173,7 +8177,7 @@ async function renderAuditLog() {
     try {
         const logs = await StorageManager.getAuditLogs();
         window.allAuditLogs = Array.isArray(logs) ? logs : [];
-        
+
         // Populate user filter dynamically
         const userFilterEl = document.getElementById('audit-filter-user');
         if (userFilterEl) {
@@ -8240,7 +8244,7 @@ function filterAuditLogs(resetPage = true) {
     if (resetPage) {
         window.auditCurrentPage = 1;
     }
-    
+
     const totalLogs = filtered.length;
     const totalPages = Math.ceil(totalLogs / logsPerPage);
 
@@ -8309,7 +8313,7 @@ function filterAuditLogs(resetPage = true) {
                 const seconds = String(dateObj.getSeconds()).padStart(2, '0');
                 formattedDate = `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
             }
-        } catch (e) {}
+        } catch (e) { }
 
         // Action Badge mapping
         let actionBadge = getAuditActionBadgeHtml(log.action);
@@ -8367,7 +8371,7 @@ function renderAuditPagination(totalPages) {
     prevBtn.onclick = () => window.changeAuditPage(-1);
     container.appendChild(prevBtn);
 
-    const range = 1; 
+    const range = 1;
     const pages = [];
 
     for (let i = 1; i <= totalPages; i++) {
@@ -8425,7 +8429,7 @@ function openAuditDetailsModal(logId) {
 
     // Populate metadata
     document.getElementById('audit-detail-user').textContent = log.user;
-    
+
     let formattedDate = log.timestamp;
     try {
         const dateObj = new Date(log.timestamp);
@@ -8438,7 +8442,7 @@ function openAuditDetailsModal(logId) {
             const seconds = String(dateObj.getSeconds()).padStart(2, '0');
             formattedDate = `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
         }
-    } catch (e) {}
+    } catch (e) { }
     document.getElementById('audit-detail-time').textContent = formattedDate;
 
     // Action Badge
@@ -8677,10 +8681,10 @@ function openAuditDetailsModal(logId) {
                     oldTd = `<span style="color: var(--accent-red-glow); text-decoration: line-through;">${oldValFormatted}</span>`;
                     newTd = `<span style="color: var(--text-muted); font-style: italic;">(Excluído)</span>`;
                 } else {
-                    oldTd = oldValFormatted !== '' 
+                    oldTd = oldValFormatted !== ''
                         ? `<span style="color: var(--accent-red-glow); text-decoration: line-through;">${oldValFormatted}</span>`
                         : `<span style="color: var(--text-muted); font-style: italic;">(Vazio)</span>`;
-                    newTd = newValFormatted !== '' 
+                    newTd = newValFormatted !== ''
                         ? `<span style="color: var(--primary-green-glow); font-weight: 600;">${newValFormatted}</span>`
                         : `<span style="color: var(--text-muted); font-style: italic;">(Vazio)</span>`;
                 }
@@ -8733,12 +8737,12 @@ document.addEventListener('click', (e) => {
 
 window.checkNotifications = async () => {
     if (!window.currentUser) return;
-    
+
     const notifications = await StorageManager.getNotifications(window.currentUser.username);
-    
+
     const badge = document.getElementById('notification-badge');
     const unreadCount = notifications.filter(n => !n.isRead).length;
-    
+
     if (badge) {
         if (unreadCount > 0) {
             badge.textContent = unreadCount;
@@ -8747,7 +8751,7 @@ window.checkNotifications = async () => {
             badge.style.display = 'none';
         }
     }
-    
+
     const container = document.getElementById('notifications-list-container');
     if (container) {
         container.innerHTML = '';
@@ -8759,8 +8763,8 @@ window.checkNotifications = async () => {
             `;
             return;
         }
-        
-         notifications.forEach(n => {
+
+        notifications.forEach(n => {
             const el = document.createElement('div');
             el.style.background = n.isRead ? 'rgba(255,255,255,0.02)' : 'rgba(46, 213, 115, 0.08)';
             el.style.border = '1px solid ' + (n.isRead ? 'var(--border-glass)' : 'rgba(46, 213, 115, 0.25)');
@@ -8773,12 +8777,12 @@ window.checkNotifications = async () => {
             el.style.gap = '4px';
             el.style.position = 'relative';
             el.style.transition = 'all 0.2s ease';
-            
+
             const isPixNotif = n.message.toLowerCase().includes('comprovante pix');
             if (isPixNotif) {
                 el.style.cursor = 'pointer';
                 el.title = 'Clique para ver o contrato e liberar o PIX';
-                
+
                 el.addEventListener('mouseenter', () => {
                     el.style.background = 'rgba(234, 179, 8, 0.1)';
                     el.style.borderColor = 'rgba(234, 179, 8, 0.4)';
@@ -8790,24 +8794,24 @@ window.checkNotifications = async () => {
 
                 el.addEventListener('click', async (e) => {
                     if (e.target.closest('.delete-notif-btn')) return;
-                    
+
                     const popover = document.getElementById('notification-popover');
                     if (popover) popover.style.display = 'none';
 
                     const match = n.message.match(/com\s+"([^"]+)"/i);
                     const clientName = (match && match[1]) ? match[1] : '';
-                    
+
                     await navigateTo('contracts', clientName);
                 });
             }
-            
+
             let timeFormatted = n.createdAt;
             try {
                 const parts = n.createdAt.split(' ');
                 if (parts.length === 2) {
                     timeFormatted = parts[0].split('-').reverse().join('/') + ' ' + parts[1];
                 }
-            } catch (e) {}
+            } catch (e) { }
 
             el.innerHTML = `
                 <div style="line-height: 1.4; padding-right: 4px;">${n.message}</div>
@@ -8818,7 +8822,7 @@ window.checkNotifications = async () => {
             `;
             container.appendChild(el);
         });
-        
+
         lucide.createIcons();
     }
 };
@@ -8842,7 +8846,7 @@ window.deleteNotification = async (event, id) => {
 window.markAllNotificationsRead = async (event) => {
     if (event) event.stopPropagation();
     if (!window.currentUser) return;
-    
+
     const res = await StorageManager.markNotificationsRead(window.currentUser.username);
     if (res.success) {
         await window.checkNotifications();
@@ -8862,11 +8866,11 @@ window.updateSidebarAvatar = () => {
     const avatarWrapper = document.querySelector('.sidebar-footer .avatar-wrapper');
     const displayUsername = document.getElementById('sidebar-display-username');
     if (!avatarWrapper || !window.currentUser) return;
-    
+
     if (displayUsername) {
         displayUsername.textContent = window.currentUser.username;
     }
-    
+
     if (window.currentUser.profile_picture) {
         avatarWrapper.innerHTML = `<img src="${window.currentUser.profile_picture}" alt="Avatar">`;
     } else {
@@ -8879,15 +8883,15 @@ window.openUserProfileModal = () => {
     closeAllModals();
     const modal = document.getElementById('modal-user-profile');
     if (!modal || !window.currentUser) return;
-    
+
     // Reset change password inputs
     document.getElementById('profile-pwd-current').value = '';
     document.getElementById('profile-pwd-new').value = '';
     document.getElementById('profile-pwd-confirm').value = '';
-    
+
     // Set fields
     document.getElementById('profile-username').value = window.currentUser.username;
-    
+
     // Set contracts page limit if they have permission contracts:access
     const pageGroup = document.getElementById('profile-contracts-per-page-group');
     if (hasPermission('contracts:access')) {
@@ -8897,7 +8901,7 @@ window.openUserProfileModal = () => {
         pageGroup.style.display = 'none';
         document.getElementById('profile-contracts-per-page').value = '';
     }
-    
+
     // Set image preview
     const previewCircle = document.getElementById('profile-picture-preview-circle');
     if (window.currentUser.profile_picture) {
@@ -8906,22 +8910,22 @@ window.openUserProfileModal = () => {
         const initials = (window.currentUser.username || 'PH').substring(0, 2).toUpperCase();
         previewCircle.innerHTML = initials;
     }
-    
+
     // Save current image base64 locally in state so we can refer to it when submitting or deleting
     window.profileImageTempBase64 = window.currentUser.profile_picture || null;
-    
+
     modal.classList.add('active');
 };
 
 window.handleProfilePictureUpload = (event) => {
     const file = event.target.files[0];
     if (!file) return;
-    
+
     if (file.size > 1 * 1024 * 1024) { // 1MB limit check before canvas processing just in case
         showToast('Escolha uma imagem menor que 1MB.', 'danger');
         return;
     }
-    
+
     const reader = new FileReader();
     reader.onload = (e) => {
         const img = new Image();
@@ -8931,17 +8935,17 @@ window.handleProfilePictureUpload = (event) => {
             canvas.width = 128;
             canvas.height = 128;
             const ctx = canvas.getContext('2d');
-            
+
             // Draw cropped to square
             const size = Math.min(img.width, img.height);
             const sx = (img.width - size) / 2;
             const sy = (img.height - size) / 2;
-            
+
             ctx.drawImage(img, sx, sy, size, size, 0, 0, 128, 128);
-            
+
             const base64 = canvas.toDataURL('image/jpeg', 0.85); // JPEG compression
             window.profileImageTempBase64 = base64;
-            
+
             const previewCircle = document.getElementById('profile-picture-preview-circle');
             if (previewCircle) {
                 previewCircle.innerHTML = `<img src="${base64}" alt="Avatar">`;
@@ -8967,26 +8971,26 @@ window.removeProfilePicture = () => {
 window.submitUserProfile = async (event) => {
     if (event) event.preventDefault();
     if (!window.currentUser) return;
-    
+
     const username = document.getElementById('profile-username').value.trim();
     if (!username) {
         showToast('Nome de usuário é obrigatório.', 'danger');
         return;
     }
-    
+
     const contractsPerPageVal = document.getElementById('profile-contracts-per-page').value;
     const contracts_per_page = contractsPerPageVal ? parseInt(contractsPerPageVal) : 12;
-    
+
     const currentPassword = document.getElementById('profile-pwd-current').value;
     const newPassword = document.getElementById('profile-pwd-new').value;
     const confirmPassword = document.getElementById('profile-pwd-confirm').value;
-    
+
     const profileData = {
         username,
         profile_picture: window.profileImageTempBase64,
         contracts_per_page
     };
-    
+
     if (currentPassword || newPassword || confirmPassword) {
         if (!currentPassword || !newPassword || !confirmPassword) {
             showToast('Para alterar a senha, preencha todos os campos de senha.', 'danger');
@@ -8999,12 +9003,12 @@ window.submitUserProfile = async (event) => {
         profileData.currentPassword = currentPassword;
         profileData.newPassword = newPassword;
     }
-    
+
     const res = await StorageManager.updateProfile(window.currentUser.id, profileData);
     if (res.success && res.user) {
         // Update window.currentUser and local storage session
         window.currentUser = res.user;
-        
+
         if (localStorage.getItem('pizza_home_active_user')) {
             localStorage.setItem('pizza_home_active_user', JSON.stringify(window.currentUser));
         } else if (sessionStorage.getItem('pizza_home_active_user')) {
@@ -9012,12 +9016,12 @@ window.submitUserProfile = async (event) => {
         } else {
             localStorage.setItem('pizza_home_active_user', JSON.stringify(window.currentUser));
         }
-        
+
         // Update sidebar and view
         window.updateSidebarAvatar();
         closeAllModals();
         showToast('Perfil atualizado com sucesso!', 'success');
-        
+
         // If they had contracts open, re-render to apply pagination changes
         if (currentView === 'contracts') {
             window.contractsCurrentPage = 1;
@@ -9066,8 +9070,8 @@ window.renderContractsPagination = (totalPages) => {
 
     for (let i = 1; i <= totalPages; i++) {
         if (
-            i === 1 || 
-            i === totalPages || 
+            i === 1 ||
+            i === totalPages ||
             (i >= window.contractsCurrentPage - range && i <= window.contractsCurrentPage + range)
         ) {
             pages.push(i);
@@ -9116,7 +9120,7 @@ window.renderContractsPagination = (totalPages) => {
 window.toggleRaffleFullscreen = () => {
     const section = document.getElementById('view-raffle');
     if (!section) return;
-    
+
     if (!document.fullscreenElement) {
         section.requestFullscreen().then(() => {
             section.classList.add('fullscreen-mode');
@@ -9135,7 +9139,7 @@ document.addEventListener('fullscreenchange', () => {
     const section = document.getElementById('view-raffle');
     const btn = document.getElementById('btn-raffle-fullscreen');
     if (!section || !btn) return;
-    
+
     if (document.fullscreenElement) {
         section.classList.add('fullscreen-mode');
         btn.innerHTML = '<i data-lucide="minimize" style="width: 14px; height: 14px;"></i> Sair da Tela Cheia';
@@ -9174,22 +9178,22 @@ window.handleImportFileSelect = (event) => {
 
 function processImportFile(file) {
     const reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onload = function (e) {
         try {
             const data = new Uint8Array(e.target.result);
             const workbook = XLSX.read(data, { type: 'array' });
             const firstSheetName = workbook.SheetNames[0];
             const worksheet = workbook.Sheets[firstSheetName];
-            
+
             // Convert worksheet to JSON (header is row 0)
             const rawRows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
             if (rawRows.length === 0) {
                 showToast('A planilha está vazia!', 'error');
                 return;
             }
-            
+
             const headers = rawRows[0].map(h => h ? h.toString().trim() : '');
-            
+
             // Map columns
             const clientIdx = headers.findIndex(h => h.toLowerCase() === 'cliente');
             const dateIdx = headers.findIndex(h => h.toLowerCase() === 'data');
@@ -9259,7 +9263,7 @@ function processImportFile(file) {
             // Show Preview Area
             document.getElementById('import-preview-area').style.display = 'block';
             document.getElementById('import-preview-count').textContent = `${parsedImportData.length} evento(s)`;
-            
+
             const tbody = document.getElementById('import-preview-tbody');
             tbody.innerHTML = '';
             // Show only first 5 rows in preview
@@ -9279,7 +9283,7 @@ function processImportFile(file) {
                 tr.innerHTML = `<td colspan="5" style="text-align: center; color: var(--text-muted);">...e mais ${parsedImportData.length - 5} eventos...</td>`;
                 tbody.appendChild(tr);
             }
-            
+
             showToast('Planilha carregada! Verifique a pré-visualização abaixo.', 'success');
         } catch (err) {
             console.error(err);
@@ -9306,7 +9310,7 @@ window.submitBulkImport = async () => {
         if (res.success) {
             showToast(`${res.count} eventos importados com sucesso!`, 'success');
             window.cancelImportPreview();
-            
+
             // Reload views
             if (typeof window.loadEvents === 'function') window.loadEvents();
             if (typeof window.loadDashboard === 'function') window.loadDashboard();
@@ -9378,19 +9382,19 @@ window.updateTelegramSettings = async (event) => {
 window.testTelegramBackup = async () => {
     const btn = document.getElementById('btn-test-telegram-backup');
     if (!btn) return;
-    
+
     const token = document.getElementById('settings-telegram-token').value.trim();
     const chatId = document.getElementById('settings-telegram-chatid').value.trim();
-    
+
     if (!token || !chatId) {
         showToast('Preencha o Token do Bot e o Chat ID para realizar o teste.', 'warning');
         return;
     }
-    
+
     btn.disabled = true;
     const oldHtml = btn.innerHTML;
     btn.innerHTML = '<i class="spinner-border spinner-border-sm"></i> Enviando...';
-    
+
     try {
         const res = await fetch('/api/backup/telegram-test', {
             method: 'POST',
@@ -9401,7 +9405,7 @@ window.testTelegramBackup = async () => {
                 requesterUsername: window.currentUser.username
             })
         });
-        
+
         const data = await res.json();
         if (res.ok && data.success) {
             showToast('Backup enviado para o Telegram com sucesso!', 'success');
@@ -9470,18 +9474,18 @@ window.updateDiscordSettings = async (event) => {
 window.testDiscordBackup = async () => {
     const btn = document.getElementById('btn-test-discord-backup');
     if (!btn) return;
-    
+
     const webhookUrl = document.getElementById('settings-discord-webhook').value.trim();
-    
+
     if (!webhookUrl) {
         showToast('Preencha a URL do Webhook do Discord para realizar o teste.', 'warning');
         return;
     }
-    
+
     btn.disabled = true;
     const oldHtml = btn.innerHTML;
     btn.innerHTML = '<i class="spinner-border spinner-border-sm"></i> Enviando...';
-    
+
     try {
         const res = await fetch('/api/backup/discord-test', {
             method: 'POST',
@@ -9491,7 +9495,7 @@ window.testDiscordBackup = async () => {
                 requesterUsername: window.currentUser.username
             })
         });
-        
+
         const data = await res.json();
         if (res.ok && data.success) {
             showToast('Backup enviado para o Discord com sucesso!', 'success');
