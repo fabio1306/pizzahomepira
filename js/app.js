@@ -9683,7 +9683,7 @@ window.updateBulkOldValuePreview = async () => {
         });
 
         if (targetEmps.length > 0) {
-            oldInput.value = targetEmps[0].agreedValue ? parseFloat(targetEmps[0].agreedValue).toFixed(2) : '0.00';
+            oldInput.value = targetEmps[0].rate ? parseFloat(targetEmps[0].rate).toFixed(2) : '0.00';
         } else {
             oldInput.value = 'Nenhum colaborador encontrado';
         }
@@ -9721,8 +9721,8 @@ window.submitBulkUpdate = async () => {
 
         let updatedCount = 0;
         for (const emp of targetEmps) {
-            emp.agreedValue = parseFloat(newValue);
-            await StorageManager.updateEmployee(emp);
+            emp.rate = parseFloat(newValue);
+            await StorageManager.updateEmployee(emp.id, emp);
             updatedCount++;
         }
 
