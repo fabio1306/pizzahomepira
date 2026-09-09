@@ -317,17 +317,17 @@
             <!-- 🍕 VIEW 3: EVENTS LIST -->
             <section class="view-section" id="view-events">
                 <!-- Flex Filters -->
-                <!-- Flex Filters -->
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
                     <div style="display: flex; gap: 12px; align-items: center; background: rgba(0,0,0,0.2); padding: 8px 16px; border-radius: var(--border-radius-md); border: 1px solid var(--border-glass);">
-                        <select id="events-filter-time" class="form-input" style="width: auto; min-width: 180px; padding-top: 6px; padding-bottom: 6px;" onchange="window.eventsCurrentPage = 1; renderEventsList()">
+                        <select id="events-filter-time" class="form-control" style="width: auto; min-width: 180px; padding-top: 6px; padding-bottom: 6px;" onchange="window.eventsCurrentPage = 1; renderEventsList()">
                             <option value="this_month">Eventos Deste Mês</option>
                             <option value="this_week">Eventos Desta Semana</option>
                             <option value="all">Todos os Eventos</option>
                         </select>
-                        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
+                        <label class="switch-container" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer; user-select: none;">
                             <input type="checkbox" id="events-filter-completed" class="switch-input" onchange="window.eventsCurrentPage = 1; renderEventsList()">
-                            Mostrar Concluídos
+                            <span class="switch-slider"></span>
+                            <span>Mostrar Concluídos</span>
                         </label>
                     </div>
 
@@ -1374,29 +1374,22 @@
                     <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">Altere o valor combinado para todos os colaboradores que possuam a função selecionada.</p>
                     <div class="form-group">
                         <label class="form-label">Selecione a Função</label>
-                        <select id="bulk-update-role" class="form-input" required onchange="updateBulkOldValuePreview()">
+                        <select id="bulk-update-role" class="form-control" required onchange="updateBulkOldValuePreview()">
                             <option value="">Selecione...</option>
-                            <option value="pizzaiolo">Pizzaiolo</option>
-                            <option value="forneiro">Forneiro</option>
-                            <option value="garcom">Garçom</option>
+                            <option value="forneiro">Forneiro (Forno)</option>
+                            <option value="garcom">Garçom / Garçonete</option>
                             <option value="garcom_bebida">Garçom de Bebida</option>
                             <option value="copeira">Copeira</option>
-                            <option value="motorista">Motorista / Auxiliar</option>
+                            <option value="motorista">Motorista</option>
                         </select>
                     </div>
                     <div class="form-group" style="margin-top: 12px;">
-                        <label class="form-label">Valor Anterior Comum (Base baseada no 1º encontrado)</label>
-                        <div style="position: relative;">
-                            <span style="position: absolute; left: 12px; top: 10px; color: var(--text-muted);">R$</span>
-                            <input type="text" id="bulk-old-value" class="form-input" style="padding-left: 35px;" disabled placeholder="0,00">
-                        </div>
+                        <label class="form-label">Valor Anterior Comum (Base baseada no 1º encontrado) (R$)</label>
+                        <input type="text" id="bulk-old-value" class="form-control" disabled placeholder="0,00">
                     </div>
                     <div class="form-group" style="margin-top: 12px;">
-                        <label class="form-label">Novo Valor Global <span style="color: var(--accent-red-glow);">*</span></label>
-                        <div style="position: relative;">
-                            <span style="position: absolute; left: 12px; top: 10px; color: var(--text-muted);">R$</span>
-                            <input type="number" id="bulk-new-value" class="form-input" style="padding-left: 35px;" required min="0" step="0.01" placeholder="Ex: 150.00">
-                        </div>
+                        <label class="form-label">Novo Valor Global (R$) <span style="color: var(--accent-red-glow);">*</span></label>
+                        <input type="number" id="bulk-new-value" class="form-control" required min="0" step="0.01" placeholder="Ex: 150.00">
                     </div>
                 </div>
                 <div class="modal-footer">
