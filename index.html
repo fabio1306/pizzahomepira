@@ -242,7 +242,7 @@
                 </div>
 
                 <!-- Charts Row -->
-                <div class="dashboard-row" style="margin-bottom: 24px; gap: 24px; display: flex;">
+                <div class="dashboard-row" id="dashboard-charts-container" style="margin-bottom: 24px; gap: 24px; display: flex;">
                     <div class="glass-card" style="flex: 2; height: 350px;">
                         <h3 style="font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: var(--text-pure); margin-bottom: 16px;">Receitas e Custos Anuais</h3>
                         <div style="height: 280px; width: 100%;">
@@ -317,16 +317,30 @@
             <!-- 🍕 VIEW 3: EVENTS LIST -->
             <section class="view-section" id="view-events">
                 <!-- Flex Filters -->
-                <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 24px;">
+                <!-- Flex Filters -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+                    <div style="display: flex; gap: 12px; align-items: center; background: rgba(0,0,0,0.2); padding: 8px 16px; border-radius: var(--border-radius-md); border: 1px solid var(--border-glass);">
+                        <select id="events-filter-time" class="form-input" style="width: auto; min-width: 180px; padding-top: 6px; padding-bottom: 6px;" onchange="window.eventsCurrentPage = 1; renderEventsList()">
+                            <option value="this_month">Eventos Deste Mês</option>
+                            <option value="this_week">Eventos Desta Semana</option>
+                            <option value="all">Todos os Eventos</option>
+                        </select>
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
+                            <input type="checkbox" id="events-filter-completed" class="switch-input" onchange="window.eventsCurrentPage = 1; renderEventsList()">
+                            Mostrar Concluídos
+                        </label>
+                    </div>
+
                     <button class="btn btn-primary" onclick="openEventModal()">
                         <i data-lucide="plus-circle"></i> Cadastrar Evento
                     </button>
                 </div>
 
                 <!-- Event Cards Grid -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 24px;" id="events-cards-grid">
-                    <!-- Loaded dynamically -->
-                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 24px;" id="events-cards-grid"></div>
+
+                <!-- Events Pagination -->
+                <div id="events-pagination" style="display: flex; justify-content: center; gap: 8px; margin-top: 32px;"></div>
             </section>
 
             <!-- 📄 VIEW: CONTRACTS -->
@@ -397,6 +411,9 @@
                         <input type="text" id="staff-search-input" placeholder="Buscar por nome ou telefone..." oninput="filterStaffList()" style="width: 100%; padding: 8px 12px 8px 36px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); color: var(--text-pure); font-size: 13px; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--secondary-yellow)'" onblur="this.style.borderColor='var(--border-glass)'">
                     </div>
                     <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button class="btn btn-secondary" onclick="openBulkUpdateModal()" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <i data-lucide="edit-3"></i> Ajuste em Lote (Diárias)
+                        </button>
                         <button class="btn btn-secondary" onclick="copyGeneralAccessLink(this)" style="display: inline-flex; align-items: center; gap: 6px;">
                             <i data-lucide="link"></i> Link Acesso Geral
                         </button>
@@ -410,6 +427,9 @@
                 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px;" id="staff-cards-grid">
                     <!-- Loaded dynamically -->
                 </div>
+
+                <!-- Staff Pagination -->
+                <div id="staff-pagination" style="display: flex; justify-content: center; gap: 8px; margin-top: 32px;"></div>
             </section>
 
             <!-- ⚖️ VIEW 5: SCHEDULER ENGINE -->
@@ -1342,6 +1362,51 @@
     <!-- 🖼️ MODAL WINDOWS FOR DATA REGISTRY -->
     
     <!-- MODAL 1: ADD/EDIT STAFF -->
+    <!-- 👥 MODAL: BULK UPDATE STAFF RATE -->
+    <div class="modal-overlay" id="modal-bulk-update">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h3 class="modal-title"><i data-lucide="edit-3"></i> Ajuste em Lote (Diárias)</h3>
+                <button class="modal-close" onclick="closeAllModals()"><i data-lucide="x"></i></button>
+            </div>
+            <form id="form-bulk-update" onsubmit="event.preventDefault(); submitBulkUpdate();">
+                <div class="modal-body">
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">Altere o valor combinado para todos os colaboradores que possuam a função selecionada.</p>
+                    <div class="form-group">
+                        <label class="form-label">Selecione a Função</label>
+                        <select id="bulk-update-role" class="form-input" required onchange="updateBulkOldValuePreview()">
+                            <option value="">Selecione...</option>
+                            <option value="pizzaiolo">Pizzaiolo</option>
+                            <option value="forneiro">Forneiro</option>
+                            <option value="garcom">Garçom</option>
+                            <option value="garcom_bebida">Garçom de Bebida</option>
+                            <option value="copeira">Copeira</option>
+                            <option value="motorista">Motorista / Auxiliar</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-top: 12px;">
+                        <label class="form-label">Valor Anterior Comum (Base baseada no 1º encontrado)</label>
+                        <div style="position: relative;">
+                            <span style="position: absolute; left: 12px; top: 10px; color: var(--text-muted);">R$</span>
+                            <input type="text" id="bulk-old-value" class="form-input" style="padding-left: 35px;" disabled placeholder="0,00">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 12px;">
+                        <label class="form-label">Novo Valor Global <span style="color: var(--accent-red-glow);">*</span></label>
+                        <div style="position: relative;">
+                            <span style="position: absolute; left: 12px; top: 10px; color: var(--text-muted);">R$</span>
+                            <input type="number" id="bulk-new-value" class="form-input" style="padding-left: 35px;" required min="0" step="0.01" placeholder="Ex: 150.00">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-close-modal" onclick="closeAllModals()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i data-lucide="check-circle"></i> Atualizar Todos</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="modal-staff">
         <div class="modal-content">
             <div class="modal-header">
@@ -2179,6 +2244,9 @@
                     <div class="form-group">
                         <label class="form-label">Permissões Específicas</label>
                         <div style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+                            <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
+                                <input type="checkbox" name="user-perms" value="dashboard:charts" checked style="cursor: pointer;"> Visualizar Gráficos no Dashboard
+                            </label>
                             <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); cursor: pointer;">
                                 <input type="checkbox" name="user-perms" value="events:read" checked style="cursor: pointer;"> Visualizar Eventos & Calendário
                             </label>

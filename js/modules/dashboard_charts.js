@@ -8,6 +8,13 @@ window.DashboardCharts = {
             return;
         }
 
+        if (window.hasPermission && !window.hasPermission('dashboard:charts')) {
+            console.log('[DashboardCharts] User lacks dashboard:charts permission. Hiding charts.');
+            const chartsContainer = document.getElementById('dashboard-charts-container');
+            if (chartsContainer) chartsContainer.style.display = 'none';
+            return;
+        }
+
         try {
             console.log('[DashboardCharts] Fetching data...');
             const events = await StorageManager.getEvents();

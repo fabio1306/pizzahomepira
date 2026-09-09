@@ -3494,28 +3494,66 @@ window.saveLogistics = window.saveLogistics;
 window.printLogistics = window.printLogistics;
 
 
+window.eventsCurrentPage = 1;
+
 async function renderEventsList() {
     const listContainer = document.getElementById('events-cards-grid');
+    const paginationContainer = document.getElementById('events-pagination');
+    if (!listContainer) return;
     listContainer.innerHTML = '';
+    if (paginationContainer) paginationContainer.innerHTML = '';
 
     const events = await StorageManager.getEvents();
+    
+    // Filters
+    const timeFilter = document.getElementById('events-filter-time') ? document.getElementById('events-filter-time').value : 'this_month';
+    const showCompleted = document.getElementById('events-filter-completed') ? document.getElementById('events-filter-completed').checked : false;
+
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    const startOfWeek = new Date(now);
+    startOfWeek.setDate(now.getDate() - now.getDay()); // Sunday
+    const endOfWeek = new Date(startOfWeek);
+    endOfWeek.setDate(startOfWeek.getDate() + 6); // Saturday
+
+    let filteredEvents = events.filter(evt => {
+        if (!showCompleted && (evt.status === 'completed' || evt.status === 'canceled')) return false;
+
+        const evtDate = new Date(evt.date + 'T12:00:00');
+        if (timeFilter === 'this_month') {
+            return evtDate.getMonth() === currentMonth && evtDate.getFullYear() === currentYear;
+        } else if (timeFilter === 'this_week') {
+            return evtDate >= startOfWeek && evtDate <= endOfWeek;
+        }
+        return true; // 'all'
+    });
 
     // Sort events: upcoming first
-    const sortedEvents = events.sort((a, b) => new Date(b.date + 'T00:00:00') - new Date(a.date + 'T00:00:00'));
+    filteredEvents.sort((a, b) => new Date(b.date + 'T00:00:00') - new Date(a.date + 'T00:00:00'));
 
-    if (sortedEvents.length === 0) {
+    const ITEMS_PER_PAGE = 10;
+    const totalPages = Math.ceil(filteredEvents.length / ITEMS_PER_PAGE);
+    
+    if (window.eventsCurrentPage > totalPages && totalPages > 0) window.eventsCurrentPage = totalPages;
+    if (window.eventsCurrentPage < 1) window.eventsCurrentPage = 1;
+
+    const startIndex = (window.eventsCurrentPage - 1) * ITEMS_PER_PAGE;
+    const paginatedEvents = filteredEvents.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+    if (paginatedEvents.length === 0) {
         listContainer.innerHTML = `
             <div style="grid-column: span 3; text-align:center; padding: 40px; background:var(--bg-panel); border-radius:var(--border-radius-lg); border:1px solid var(--border-glass);">
                 <i data-lucide="clipboard-list" style="width:52px; height:52px; color:var(--text-muted); margin-bottom:12px;"></i>
-                <h3 style="color:var(--text-pure)">Nenhum evento registrado no banco</h3>
-                <p style="color:var(--text-secondary); font-size:13px; margin-top:4px;">Crie um novo evento clicando no botão "Cadastrar Evento" acima.</p>
+                <h3 style="color:var(--text-pure)">Nenhum evento encontrado</h3>
+                <p style="color:var(--text-secondary); font-size:13px; margin-top:4px;">Nenhum evento correspondente aos filtros atuais.</p>
             </div>
         `;
         lucide.createIcons();
         return;
     }
 
-    for (const evt of sortedEvents) {
+    for (const evt of paginatedEvents) {
         const dateObj = new Date(evt.date + 'T00:00:00');
         const formattedDate = dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
 
@@ -3640,6 +3678,27 @@ async function renderEventsList() {
         listContainer.appendChild(card);
     }
 
+    if (paginationContainer && totalPages > 1) {
+        let paginationHtml = '';
+        
+        // Previous Button
+        paginationHtml += `<button class="btn btn-secondary btn-sm" ${window.eventsCurrentPage === 1 ? 'disabled' : ''} onclick="window.eventsCurrentPage--; renderEventsList()"><i data-lucide="chevron-left"></i></button>`;
+        
+        // Page numbers
+        for (let i = 1; i <= totalPages; i++) {
+            if (i === window.eventsCurrentPage) {
+                paginationHtml += `<button class="btn btn-primary btn-sm">${i}</button>`;
+            } else {
+                paginationHtml += `<button class="btn btn-secondary btn-sm" onclick="window.eventsCurrentPage = ${i}; renderEventsList()">${i}</button>`;
+            }
+        }
+        
+        // Next Button
+        paginationHtml += `<button class="btn btn-secondary btn-sm" ${window.eventsCurrentPage === totalPages ? 'disabled' : ''} onclick="window.eventsCurrentPage++; renderEventsList()"><i data-lucide="chevron-right"></i></button>`;
+        
+        paginationContainer.innerHTML = paginationHtml;
+    }
+
     lucide.createIcons();
 }
 
@@ -3726,9 +3785,14 @@ window.filterStaffList = () => {
     renderFilteredStaffList(filtered);
 };
 
+window.staffCurrentPage = 1;
+
 function renderFilteredStaffList(employeesList) {
     const grid = document.getElementById('staff-cards-grid');
+    const paginationContainer = document.getElementById('staff-pagination');
+    if (!grid) return;
     grid.innerHTML = '';
+    if (paginationContainer) paginationContainer.innerHTML = '';
 
     if (employeesList.length === 0) {
         grid.innerHTML = `
@@ -3757,7 +3821,16 @@ function renderFilteredStaffList(employeesList) {
         return (a.name || '').localeCompare(b.name || '');
     });
 
-    sortedList.forEach(emp => {
+    const ITEMS_PER_PAGE = 12;
+    const totalPages = Math.ceil(sortedList.length / ITEMS_PER_PAGE);
+    
+    if (window.staffCurrentPage > totalPages && totalPages > 0) window.staffCurrentPage = totalPages;
+    if (window.staffCurrentPage < 1) window.staffCurrentPage = 1;
+
+    const startIndex = (window.staffCurrentPage - 1) * ITEMS_PER_PAGE;
+    const paginatedStaff = sortedList.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+    paginatedStaff.forEach(emp => {
         let roleBadge = '';
         const rolesList = emp.role === 'both' ? ['forneiro', 'garcom'] : (emp.role || '').split(',');
         rolesList.forEach(r => {
@@ -3842,6 +3915,27 @@ function renderFilteredStaffList(employeesList) {
         `;
         grid.appendChild(card);
     });
+
+    if (paginationContainer && totalPages > 1) {
+        let paginationHtml = '';
+        
+        // Previous Button
+        paginationHtml += `<button class="btn btn-secondary btn-sm" ${window.staffCurrentPage === 1 ? 'disabled' : ''} onclick="window.staffCurrentPage--; filterStaffList()"><i data-lucide="chevron-left"></i></button>`;
+        
+        // Page numbers
+        for (let i = 1; i <= totalPages; i++) {
+            if (i === window.staffCurrentPage) {
+                paginationHtml += `<button class="btn btn-primary btn-sm">${i}</button>`;
+            } else {
+                paginationHtml += `<button class="btn btn-secondary btn-sm" onclick="window.staffCurrentPage = ${i}; filterStaffList()">${i}</button>`;
+            }
+        }
+        
+        // Next Button
+        paginationHtml += `<button class="btn btn-secondary btn-sm" ${window.staffCurrentPage === totalPages ? 'disabled' : ''} onclick="window.staffCurrentPage++; filterStaffList()"><i data-lucide="chevron-right"></i></button>`;
+        
+        paginationContainer.innerHTML = paginationHtml;
+    }
 
     lucide.createIcons();
 }
@@ -9562,4 +9656,88 @@ window.updateBackupTime = async (event) => {
     }
 };
 
+// --- BULK UPDATE STAFF RATE ---
+window.openBulkUpdateModal = () => {
+    if (!hasPermission('staff:write')) {
+        showToast('Você não tem permissão para editar colaboradores.', 'danger');
+        return;
+    }
+    document.getElementById('form-bulk-update').reset();
+    document.getElementById('bulk-old-value').value = '';
+    document.getElementById('modal-bulk-update').classList.add('active');
+};
 
+window.updateBulkOldValuePreview = async () => {
+    const role = document.getElementById('bulk-update-role').value;
+    const oldInput = document.getElementById('bulk-old-value');
+    if (!role) {
+        oldInput.value = '';
+        return;
+    }
+
+    try {
+        const employees = await StorageManager.getEmployees();
+        const targetEmps = employees.filter(e => {
+            const rolesList = e.role === 'both' ? ['forneiro', 'garcom'] : (e.role || '').split(',');
+            return rolesList.includes(role);
+        });
+
+        if (targetEmps.length > 0) {
+            oldInput.value = targetEmps[0].agreedValue ? parseFloat(targetEmps[0].agreedValue).toFixed(2) : '0.00';
+        } else {
+            oldInput.value = 'Nenhum colaborador encontrado';
+        }
+    } catch(e) {
+        console.error('Error fetching employees for bulk preview', e);
+    }
+};
+
+window.submitBulkUpdate = async () => {
+    const role = document.getElementById('bulk-update-role').value;
+    const newValue = document.getElementById('bulk-new-value').value;
+
+    if (!role || !newValue) {
+        showToast('Preencha a função e o novo valor.', 'danger');
+        return;
+    }
+
+    try {
+        const employees = await StorageManager.getEmployees();
+        const targetEmps = employees.filter(e => {
+            const rolesList = e.role === 'both' ? ['forneiro', 'garcom'] : (e.role || '').split(',');
+            return rolesList.includes(role);
+        });
+
+        if (targetEmps.length === 0) {
+            showToast('Nenhum colaborador com essa função foi encontrado.', 'warning');
+            return;
+        }
+
+        const btn = document.querySelector('#form-bulk-update button[type="submit"]');
+        const oldHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader"></i> Atualizando...';
+        lucide.createIcons();
+
+        let updatedCount = 0;
+        for (const emp of targetEmps) {
+            emp.agreedValue = parseFloat(newValue);
+            await StorageManager.updateEmployee(emp);
+            updatedCount++;
+        }
+
+        showToast(`${updatedCount} colaborador(es) atualizado(s) com sucesso!`, 'success');
+        document.getElementById('modal-bulk-update').classList.remove('active');
+        await renderStaffList();
+    } catch (e) {
+        console.error('Erro no ajuste em lote:', e);
+        showToast('Erro ao atualizar colaboradores em lote.', 'danger');
+    } finally {
+        const btn = document.querySelector('#form-bulk-update button[type="submit"]');
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="check-circle"></i> Atualizar Todos';
+            lucide.createIcons();
+        }
+    }
+};
