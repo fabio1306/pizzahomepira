@@ -1107,7 +1107,7 @@
 
         <!-- 🌐 FOOTER SIGNATURE & VERSION -->
         <footer style="text-align: center; padding: 24px 0 12px 0; margin-top: 24px; border-top: 1px solid var(--border-glass); font-size: 12px; color: var(--text-muted); width: 100%; box-sizing: border-box;">
-            Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão do Sistema: <span style="font-family: monospace;">1.0.31</span>
+            Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão: <span style="font-family: monospace;">1.0.32</span>
         </footer>
     </div>
 
@@ -1338,7 +1338,7 @@
             </div>
             
             <div style="text-align: center; margin-top: 24px; font-size: 11px; color: var(--text-muted);">
-                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão do Sistema: <span style="font-family: monospace;">1.0.31</span>
+                Desenvolvido por: <strong style="color: var(--text-secondary);">Fabio Maligieri</strong> | Versão: <span style="font-family: monospace;">1.0.32</span>
             </div>
         </div>
     </div>
@@ -2023,8 +2023,14 @@
             await saveUnavailabilities();
         }
 
+        let isSavingUnavailabilities = false;
+
         // Save unavailabilities to DB
         async function saveUnavailabilities() {
+            if (isSavingUnavailabilities) return;
+            isSavingUnavailabilities = true;
+            const saveBtns = document.querySelectorAll("#unavail-select-modal-overlay button");
+            saveBtns.forEach(b => b.disabled = true);
             try {
                 const response = await fetch(`/api/public/agenda/${magicToken}/unavailabilities`, {
                     method: 'POST',
@@ -2049,6 +2055,9 @@
                 currentUnavailabilities = [...originalUnavailabilities];
                 renderCalendar();
                 showToast('Erro de conexão ao salvar.', 'error');
+            } finally {
+                isSavingUnavailabilities = false;
+                saveBtns.forEach(b => b.disabled = false);
             }
         }
 

@@ -79,15 +79,100 @@ window.closeCustomConfirm = function (result) {
     }
 };
 
+// --- 🔒 GLOBAL ANTI-DOUBLE-CLICK / BUTTON LOCK UTILITY ---
+const _activeActionLocks = new Set();
+
+window.withButtonLock = async function (targetOrSelector, asyncFn, loadingText = 'Salvando...', lockKey = null) {
+    let btn = null;
+    if (typeof targetOrSelector === 'string') {
+        btn = document.querySelector(targetOrSelector);
+    } else if (targetOrSelector && targetOrSelector instanceof Event) {
+        const evt = targetOrSelector;
+        if (evt.submitter) {
+            btn = evt.submitter;
+        } else if (evt.currentTarget && evt.currentTarget.tagName === 'FORM') {
+            btn = evt.currentTarget.querySelector('button[type="submit"]');
+        } else if (evt.target && evt.target.tagName === 'FORM') {
+            btn = evt.target.querySelector('button[type="submit"]');
+        } else if (evt.currentTarget && evt.currentTarget.tagName === 'BUTTON') {
+            btn = evt.currentTarget;
+        } else if (evt.target && evt.target.closest) {
+            btn = evt.target.closest('button');
+        }
+    } else if (targetOrSelector && targetOrSelector.tagName === 'FORM') {
+        btn = targetOrSelector.querySelector('button[type="submit"]');
+    } else if (targetOrSelector && targetOrSelector.tagName === 'BUTTON') {
+        btn = targetOrSelector;
+    }
+
+    const effectiveKey = lockKey || (btn ? (btn.id || btn.textContent.trim() || 'btn_lock') : 'global_action_lock');
+
+    if (_activeActionLocks.has(effectiveKey) || (btn && (btn.dataset.locked === 'true' || btn.disabled))) {
+        return;
+    }
+
+    _activeActionLocks.add(effectiveKey);
+    let originalHtml = null;
+
+    if (btn) {
+        originalHtml = btn.innerHTML;
+        btn.dataset.locked = 'true';
+        btn.disabled = true;
+        btn.classList.add('btn-is-saving');
+        if (loadingText) {
+            btn.innerHTML = `<span class="btn-inline-spinner"></span> ${loadingText}`;
+        }
+    }
+
+    try {
+        return await asyncFn();
+    } finally {
+        setTimeout(() => {
+            _activeActionLocks.delete(effectiveKey);
+            if (btn) {
+                btn.dataset.locked = 'false';
+                btn.disabled = false;
+                btn.classList.remove('btn-is-saving');
+                if (originalHtml !== null) {
+                    btn.innerHTML = originalHtml;
+                    if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                        lucide.createIcons();
+                    }
+                }
+            }
+        }, 300);
+    }
+};
+
 // Initialize when DOM loads
 document.addEventListener('DOMContentLoaded', () => {
-    // Inject custom animation styles for shake effects
+    // Inject custom animation styles for shake effects and button anti-double-click locks
     const animStyle = document.createElement('style');
     animStyle.textContent = `
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
             20%, 60% { transform: translateX(-8px); }
             40%, 80% { transform: translateX(8px); }
+        }
+        @keyframes btnSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .btn-is-saving {
+            opacity: 0.75 !important;
+            cursor: not-allowed !important;
+            pointer-events: none !important;
+        }
+        .btn-inline-spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: btnSpin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-right: 4px;
         }
     `;
     document.head.appendChild(animStyle);
@@ -610,7 +695,7 @@ function setupEventListeners() {
     if (staffForm) {
         staffForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            await saveStaffForm();
+            await window.withButtonLock(e, () => saveStaffForm(), 'Salvando...', 'save_staff_form');
         });
     }
 
@@ -626,7 +711,7 @@ function setupEventListeners() {
     if (eventForm) {
         eventForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            await saveEventForm();
+            await window.withButtonLock(e, () => saveEventForm(), 'Salvando...', 'save_event_form');
         });
     }
 
@@ -2017,77 +2102,10 @@ async function openCalendarMap(dateStr, dayEvents) {
         ];
     };
 
-    // Geocode address or fallback
+    // Geocode address using high-precision hybrid backend (ArcGIS + Nominatim)
     const geocodeAddress = async (address, index) => {
-        const parsed = parseLocation(address);
-
-        // Helper to query Nominatim
-        const queryNominatim = async (queryStr) => {
-            try {
-                // Tenta primeiro o backend proxy para evitar CORS
-                const response = await fetch(`/api/geocode?q=${encodeURIComponent(queryStr)}`);
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data && data.lat && data.lon) {
-                        return [data.lat, data.lon];
-                    }
-                }
-            } catch (err) {
-                console.warn("Proxy de geocodificação do backend falhou:", err);
-            }
-            try {
-                const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(queryStr)}`);
-                const data = await response.json();
-                if (data && data.length > 0) {
-                    return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
-                }
-            } catch (err) {
-                console.warn("Nominatim fallback fetch warning for query:", queryStr, err);
-            }
-            return null;
-        };
-
-        // Stage 1: Full structured address query
-        let terms = [];
-        if (parsed.street) {
-            const cleanStreet = parsed.street.replace(/salão de festas|sítio|chácara|espaço/gi, '').trim();
-            if (cleanStreet) {
-                terms.push(cleanStreet);
-                if (parsed.number) terms.push(parsed.number);
-            }
-        }
-        if (parsed.neighborhood) terms.push(parsed.neighborhood);
-        if (parsed.city) terms.push(parsed.city);
-        if (parsed.state) terms.push(parsed.state);
-        if (parsed.cep) terms.push(parsed.cep);
-        terms.push('Brasil');
-
-        let coords = await queryNominatim(terms.join(', '));
-        if (coords) return coords;
-
-        // Stage 2: Fallback to Street + City + State + Brasil (dropping number/neighborhood, common failure reason)
-        if (parsed.street && parsed.city) {
-            const cleanStreet = parsed.street.replace(/salão de festas|sítio|chácara|espaço/gi, '').trim();
-            if (cleanStreet) {
-                coords = await queryNominatim(`${cleanStreet}, ${parsed.city}, ${parsed.state || 'SP'}, Brasil`);
-                if (coords) return coords;
-            }
-        }
-
-        // Stage 3: Fallback to CEP with City + State (never CEP alone to prevent matching other cities!)
-        if (parsed.cep) {
-            coords = await queryNominatim(`${parsed.cep}, ${parsed.city || ''}, ${parsed.state || 'SP'}, Brasil`);
-            if (coords) return coords;
-        }
-
-        // Stage 4: Fallback to City + State
-        if (parsed.city) {
-            coords = await queryNominatim(`${parsed.city}, ${parsed.state || 'SP'}, Brasil`);
-            if (coords) return coords;
-        }
-
-        // Stage 5: Static hash offset based on city coordinates
-        return await getFallbackCoords(address, index, parsed.city, parsed.state);
+        const res = await geocodeForLogistics(address, index);
+        return Array.isArray(res) ? res : [res.lat, res.lon];
     };
 
     // Map markers rendering loop
@@ -2203,6 +2221,8 @@ window.openCalendarMap = openCalendarMap;
 // 🚛 LOGISTICS & ROUTE PLANNING SYSTEM
 // ============================================================
 
+const LOGISTICS_BASE_COORDS = [-22.675919, -47.693485]; // Rua Manoel Ferreira Grosso 376, Vila Sônia (Exact Number 376)
+
 // State for the logistics modal
 window._logisticsState = {
     dateStr: null,
@@ -2210,18 +2230,21 @@ window._logisticsState = {
     vehicles: [],
     drivers: [],
     assignments: {}, // { vehicleId: { driverId, trips: [{ eventIds: [], label }] } }
+    customCoords: {}, // { eventId: [lat, lon] } manually adjusted pins
     logisticsMap: null,
-    routeLayers: []
+    routeLayers: [],
+    markersByEventId: {}
 };
 
-// Open the Logistics & Route Planning modal
 // Open the Logistics & Route Planning modal
 async function openLogisticsModal(dateStr, dayEvents) {
     window._logisticsState.dateStr = dateStr;
     window._logisticsState.dayEvents = dayEvents;
     window._logisticsState.assignments = {};
+    window._logisticsState.customCoords = {};
     window._logisticsState.currentTab = 'unassigned';
     window._logisticsState.searchQuery = '';
+    window._logisticsState.markersByEventId = {};
 
     const modal = document.getElementById('modal-logistics');
     const title = document.getElementById('calendar-logistics-title');
@@ -2232,10 +2255,10 @@ async function openLogisticsModal(dateStr, dayEvents) {
 
     modal.classList.add('active');
 
-    // Clear browser-side geocode cache to ensure it fetches fresh from our new backend proxy
+    // Remove legacy v1 localStorage cache keys
     for (let i = localStorage.length - 1; i >= 0; i--) {
         const key = localStorage.key(i);
-        if (key && key.startsWith('geocode_cache_')) {
+        if (key && key.startsWith('geocode_cache_') && !key.startsWith('geocode_cache_v2_')) {
             localStorage.removeItem(key);
         }
     }
@@ -2259,18 +2282,26 @@ async function openLogisticsModal(dateStr, dayEvents) {
         }
     } catch (e) { console.error('Erro ao carregar veículos:', e); }
 
-    // Load drivers (employees with 'motorista' in role)
+    // Load drivers and all employees + scales for cargo & team manifest
     let drivers = [];
+    let allEmployees = [];
+    let allScales = {};
     try {
-        const res = await fetch('/api/employees');
-        if (res.ok) {
-            const all = await res.json();
-            drivers = all.filter(e => e.active && (e.role || '').includes('motorista'));
+        const [empRes, scalesData] = await Promise.all([
+            fetch('/api/employees'),
+            StorageManager.getScales().catch(() => ({}))
+        ]);
+        if (empRes.ok) {
+            allEmployees = await empRes.json();
+            drivers = allEmployees.filter(e => e.active && (e.role || '').includes('motorista'));
         }
-    } catch (e) { console.error('Erro ao carregar motoristas:', e); }
+        allScales = scalesData || {};
+    } catch (e) { console.error('Erro ao carregar motoristas/escalas:', e); }
 
     window._logisticsState.vehicles = vehicles;
     window._logisticsState.drivers = drivers;
+    window._logisticsState.allEmployees = allEmployees;
+    window._logisticsState.allScales = allScales;
 
     const vehicleFilter = document.getElementById('logistics-map-vehicle-filter');
     if (vehicleFilter) {
@@ -2295,19 +2326,27 @@ async function openLogisticsModal(dateStr, dayEvents) {
             if (saved && saved.vehicles) {
                 window._logisticsState.assignments = saved.vehicles;
             }
+            if (saved && saved.customCoords) {
+                window._logisticsState.customCoords = saved.customCoords;
+            }
         }
     } catch (e) { /* no saved data */ }
+
+    // Initialize Leaflet map first so markers can be drawn as soon as geocoding finishes
+    initLogisticsMap();
 
     // Pre-geocode all events in a background routine to draw routes immediately on load
     (async () => {
         showLogisticsLoader('Carregando dados de logística...');
         try {
-            const base = [-22.6747887, -47.6928589]; // Rua Manoel Ferreira Grosso 376, Vila Sônia
+            const base = LOGISTICS_BASE_COORDS;
             const eventsWithCoords = [];
             for (let i = 0; i < dayEvents.length; i++) {
                 const evt = dayEvents[i];
                 showLogisticsLoader(`Geocodificando endereço ${i + 1} de ${dayEvents.length}: ${evt.clientName || 'Cliente'}...`);
-                const coords = await geocodeForLogistics(evt.location, i);
+                const geoResult = await geocodeForLogistics(evt.location, i, evt.id);
+                const coords = geoResult.coords || geoResult;
+                const precision = geoResult.precision || 'exact';
                 const parsed = parseLocation(evt.location);
                 const city = (parsed.city || '').toLowerCase().trim();
                 const isLocal = !city || city.includes('piracicaba') || city === '';
@@ -2315,13 +2354,15 @@ async function openLogisticsModal(dateStr, dayEvents) {
                 eventsWithCoords.push({
                     ...evt,
                     coords,
+                    precision,
                     isLocal,
                     angle,
                     time: evt.time || '00:00'
                 });
             }
             window._logisticsState._eventsWithCoords = eventsWithCoords;
-            showLogisticsLoader('Desenhando rotas salvas...');
+            renderLogisticsEventsList();
+            showLogisticsLoader('Desenhando rotas e marcadores...');
             await drawLogisticsRoutes(eventsWithCoords);
         } catch (e) {
             console.error("Erro no carregamento inicial da logística:", e);
@@ -2334,9 +2375,6 @@ async function openLogisticsModal(dateStr, dayEvents) {
     renderLogisticsVehicleCards();
     renderLogisticsEventsList();
     updateUnassignedCountBadge();
-
-    // Initialize Leaflet map
-    initLogisticsMap();
 }
 
 // Visual helpers for switching tabs
@@ -2417,7 +2455,7 @@ function renderLogisticsEventsList() {
     if (!container) return;
     container.innerHTML = '';
 
-    const { dayEvents, currentTab, searchQuery, vehicles, assignments } = window._logisticsState;
+    const { dayEvents, currentTab, searchQuery, vehicles, assignments, _eventsWithCoords } = window._logisticsState;
 
     let filtered = dayEvents;
 
@@ -2447,6 +2485,7 @@ function renderLogisticsEventsList() {
     filtered.forEach(evt => {
         const parsedLoc = parseLocation(evt.location);
         const cityNeigh = `${parsedLoc.neighborhood || ''}${parsedLoc.neighborhood && parsedLoc.city ? ', ' : ''}${parsedLoc.city || ''}`;
+        const evtCoordObj = (_eventsWithCoords || []).find(ec => ec.id === evt.id);
 
         const card = document.createElement('div');
         card.className = 'logistics-event-card';
@@ -2466,7 +2505,6 @@ function renderLogisticsEventsList() {
         // Status indicator if assigned
         let assignedStatusHtml = '';
         if (isEventAssigned(evt.id)) {
-            // Find which vehicle and trip
             let foundVehicle = null;
             let foundTripIdx = -1;
             for (const v of vehicles) {
@@ -2489,18 +2527,32 @@ function renderLogisticsEventsList() {
             }
         }
 
+        // Precision indicator badge
+        let precisionBadge = '';
+        if (evtCoordObj) {
+            if (evtCoordObj.precision === 'custom') {
+                precisionBadge = `<span style="font-size:9px; color:#38bdf8; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); border-radius:4px; padding:1px 5px;" title="Posição ajustada manualmente no mapa">📌 Ajustado</span>`;
+            } else if (evtCoordObj.precision === 'approximate') {
+                precisionBadge = `<span style="font-size:9px; color:#f59e0b; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); border-radius:4px; padding:1px 5px;" title="Endereço aproximado — clique para ver no mapa e arraste o pino se necessário">⚠️ Aprox.</span>`;
+            }
+        }
+
         card.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:4px;">
                 <div>
                     <strong style="font-size:12px; color:var(--text-pure); display:block; line-height:1.2;">${evt.clientName}</strong>
                     <span style="font-size:10px; color:var(--text-muted); display:block; margin-top:2px;">🕒 ${evt.time} · 👥 ${evt.guests || 0} pax</span>
                 </div>
+                ${precisionBadge}
             </div>
-            <div style="font-size:11px; color:var(--text-secondary); margin-top:4px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;" title="${evt.location}">
+            <div style="font-size:11px; color:var(--text-secondary); margin-top:4px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; cursor:pointer;" onclick="focusLogisticsMapEvent('${evt.id}')" title="Clique para focar no mapa: ${evt.location}">
                 📍 ${cityNeigh || evt.location}
             </div>
             ${assignedStatusHtml}
-            <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+            <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <button type="button" onclick="focusLogisticsMapEvent('${evt.id}')" style="background:rgba(255,255,255,0.05); border:1px solid var(--border-glass); color:var(--text-secondary); font-size:10px; height:24px; padding:2px 8px; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:3px;" title="Localizar pino no mapa">
+                    🎯 Mapa
+                </button>
                 <select class="form-control" style="font-size:10px; height:24px; padding:2px 6px; width:auto; border-radius:4px;" onchange="if(this.value) { const [vId, tIdx] = this.value.split(':'); assignEventToVehicle('${evt.id}', vId, parseInt(tIdx)); this.value=''; }">
                     ${assignOptions}
                 </select>
@@ -2511,6 +2563,204 @@ function renderLogisticsEventsList() {
 
     lucide.createIcons();
 }
+
+// Open full multi-stop trip route in Google Maps for the driver
+window.openTripInGoogleMaps = (vehicleId, tripIndex) => {
+    const { assignments, dayEvents } = window._logisticsState;
+    const assign = assignments[vehicleId];
+    if (!assign || !assign.trips || !assign.trips[tripIndex]) return;
+    const trip = assign.trips[tripIndex];
+    const eventIds = trip.eventIds || [];
+    if (eventIds.length === 0) {
+        showToast('Adicione pelo menos 1 entrega na viagem para abrir no Google Maps.', 'warning');
+        return;
+    }
+
+    const baseStr = `${LOGISTICS_BASE_COORDS[0]},${LOGISTICS_BASE_COORDS[1]}`;
+    const stops = eventIds.map(id => {
+        const evtWithCoords = (window._logisticsState._eventsWithCoords || []).find(e => e.id === id);
+        if (evtWithCoords && evtWithCoords.precision === 'custom' && evtWithCoords.coords) {
+            return `${evtWithCoords.coords[0]},${evtWithCoords.coords[1]}`;
+        }
+        const ev = dayEvents.find(e => e.id === id);
+        return ev ? ev.location : (evtWithCoords && evtWithCoords.coords ? `${evtWithCoords.coords[0]},${evtWithCoords.coords[1]}` : '');
+    }).filter(Boolean);
+
+    if (stops.length === 0) return;
+    const waypointsParam = stops.map(s => encodeURIComponent(s)).join('|');
+    const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(baseStr)}&destination=${encodeURIComponent(baseStr)}&waypoints=${waypointsParam}&travelmode=driving`;
+    window.open(url, '_blank');
+};
+
+// Calculate cargo summary (ovens, gas cylinders, guests, pizzas, staff going in vehicle) for a trip
+function getTripCargoSummary(eventIds = []) {
+    const { dayEvents = [], allScales = {}, allEmployees = [] } = window._logisticsState || {};
+    let totalOvens = 0;
+    let totalGuests = 0;
+    const cargoStaffNames = [];
+    const perStopDetails = [];
+
+    eventIds.forEach((evtId, idx) => {
+        const evt = dayEvents.find(e => e.id === evtId);
+        if (!evt) return;
+        const guests = parseInt(evt.guests) || 0;
+        const ovens = parseInt(evt.ovens) || Math.max(1, Math.ceil((guests || 30) / 45));
+        totalOvens += ovens;
+        totalGuests += guests;
+
+        const evtScale = allScales[evt.id] || [];
+        const stopCargoStaff = [];
+        evtScale.forEach(s => {
+            if (s.goesWithCargo === 1) {
+                const emp = allEmployees.find(em => em.id === s.employeeId);
+                if (emp && emp.name) {
+                    const firstName = emp.name.split(' ').slice(0, 2).join(' ');
+                    stopCargoStaff.push(firstName);
+                    if (!cargoStaffNames.includes(firstName)) {
+                        cargoStaffNames.push(firstName);
+                    }
+                }
+            }
+        });
+
+        perStopDetails.push({
+            stopNumber: idx + 1,
+            evt,
+            ovens,
+            gas: ovens,
+            guests,
+            cargoStaff: stopCargoStaff
+        });
+    });
+
+    return {
+        totalOvens,
+        totalGas: totalOvens,
+        totalGuests,
+        estimatedPizzas: Math.ceil(totalGuests * 1.1),
+        cargoStaffNames,
+        perStopDetails
+    };
+}
+
+// Toggle loading checklist items per vehicle trip (saved in localStorage)
+window.toggleTripChecklistItem = (vehicleId, tripIndex, itemKey) => {
+    const { dateStr } = window._logisticsState || {};
+    if (!dateStr) return;
+    const storageKey = `logistics_chk_${dateStr}_${vehicleId}_${tripIndex}`;
+    let state = {};
+    try {
+        state = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    } catch (e) { state = {}; }
+    state[itemKey] = !state[itemKey];
+    localStorage.setItem(storageKey, JSON.stringify(state));
+
+    renderLogisticsVehicleCards();
+    if (window._logisticsState && window._logisticsState._eventsWithCoords) {
+        // Restore dynamic departure/conflict badges without re-fetching OSRM
+        updateLogisticsTripBadgesFromState();
+    }
+};
+
+function getTripChecklistState(vehicleId, tripIndex) {
+    const { dateStr } = window._logisticsState || {};
+    if (!dateStr) return {};
+    try {
+        return JSON.parse(localStorage.getItem(`logistics_chk_${dateStr}_${vehicleId}_${tripIndex}`) || '{}');
+    } catch (e) {
+        return {};
+    }
+}
+
+// Share complete trip itinerary & loading checklist to Driver's WhatsApp
+window.shareTripOnWhatsApp = (vehicleId, tripIndex) => {
+    const { dateStr, vehicles = [], drivers = [], assignments = {}, dayEvents = [], _eventsWithCoords = [] } = window._logisticsState || {};
+    const vehicle = vehicles.find(v => v.id === vehicleId);
+    const assign = assignments[vehicleId];
+    if (!vehicle || !assign || !assign.trips || !assign.trips[tripIndex]) return;
+
+    const trip = assign.trips[tripIndex];
+    const eventIds = trip.eventIds || [];
+    if (eventIds.length === 0) {
+        showToast('Adicione pelo menos 1 entrega na viagem antes de enviar no WhatsApp.', 'warning');
+        return;
+    }
+
+    const driver = drivers.find(d => d.id === assign.driverId);
+    const driverName = driver ? driver.name : 'Motorista';
+    const dateParts = (dateStr || '').split('-');
+    const formattedDate = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}` : dateStr;
+
+    const cargo = getTripCargoSummary(eventIds);
+    const baseStr = `${LOGISTICS_BASE_COORDS[0]},${LOGISTICS_BASE_COORDS[1]}`;
+    const stopsForMaps = [];
+
+    let stopsText = '';
+    cargo.perStopDetails.forEach(detail => {
+        const { stopNumber, evt, ovens, guests, cargoStaff } = detail;
+        const evtCoordObj = _eventsWithCoords.find(ec => ec.id === evt.id);
+        const mapTarget = (evtCoordObj && evtCoordObj.precision === 'custom' && evtCoordObj.coords)
+            ? `${evtCoordObj.coords[0]},${evtCoordObj.coords[1]}`
+            : (evt.location || '');
+        if (mapTarget) stopsForMaps.push(mapTarget);
+
+        const singleMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapTarget)}`;
+        const arrivalEta = trip.stopArrivals && trip.stopArrivals[stopNumber - 1] ? ` (Chegada est.: ~${trip.stopArrivals[stopNumber - 1]})` : '';
+
+        stopsText += `\n📍 *${stopNumber}ª PARADA — ${evt.clientName}*\n`;
+        stopsText += `🕒 Evento às *${evt.time}*${arrivalEta}\n`;
+        stopsText += `🔥 Carga: ${ovens} Forno(s) + ${ovens} Gás | 👥 ${guests} convidados\n`;
+        if (cargoStaff.length > 0) {
+            stopsText += `🚐 Equipe no carro: ${cargoStaff.join(', ')}\n`;
+        }
+        stopsText += `🏠 Endereço: ${evt.location}\n`;
+        if (evt.notes) {
+            stopsText += `📝 Obs: ${evt.notes}\n`;
+        }
+        stopsText += `🗺️ Mapa da Parada: ${singleMapUrl}\n`;
+    });
+
+    const waypointsParam = stopsForMaps.map(s => encodeURIComponent(s)).join('|');
+    const fullRouteUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(baseStr)}&destination=${encodeURIComponent(baseStr)}&waypoints=${waypointsParam}&travelmode=driving`;
+
+    let msg = `🍕 *ROTA DE ENTREGA — PIZZA HOME*\n`;
+    msg += `📅 *Data:* ${formattedDate}\n`;
+    msg += `🚗 *Veículo:* ${vehicle.name} (${vehicle.plate}) — *Viagem ${tripIndex + 1}*\n`;
+    msg += `👤 *Motorista:* ${driverName}\n`;
+    if (trip.departureTime && trip.departureTime !== '—') {
+        msg += `🕒 *Saída Recomendada da Base:* ${trip.departureTime}`;
+        if (trip.totalDistanceKm) msg += ` (🛣️ ~${trip.totalDistanceKm} km total)`;
+        msg += `\n`;
+    }
+    msg += `\n📦 *RESUMO DE CARGA DA VIAGEM:*\n`;
+    msg += `• 🔥 *${cargo.totalOvens}* Forno(s) e *${cargo.totalGas}* Botijão(ões) de Gás\n`;
+    msg += `• 👥 *${cargo.totalGuests}* Convidados (~${cargo.estimatedPizzas} pizzas est.)\n`;
+    msg += `• 🚐 *Equipe que vai no carro:* ${cargo.cargoStaffNames.length > 0 ? cargo.cargoStaffNames.join(', ') : 'Ninguém (equipe vai direto)'}\n`;
+    msg += `────────────────────`;
+    msg += stopsText;
+    msg += `────────────────────\n`;
+    msg += `🗺️ *ROTA COMPLETA NO GOOGLE MAPS:*\n${fullRouteUrl}`;
+
+    // Copy to clipboard as backup convenience
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).catch(() => {});
+    }
+
+    let cleanPhone = '';
+    if (driver && driver.phone) {
+        const digits = String(driver.phone).replace(/\D/g, '');
+        if (digits.length >= 10) {
+            cleanPhone = digits.startsWith('55') ? digits : `55${digits}`;
+        }
+    }
+
+    const waUrl = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
+        : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+
+    showToast(cleanPhone ? `Abrindo WhatsApp de ${driverName}...` : 'Rota copiada! Selecione o motorista no WhatsApp.', 'success');
+    window.open(waUrl, '_blank');
+};
 
 // Render the vehicle assignment cards in the middle panel
 function renderLogisticsVehicleCards() {
@@ -2579,7 +2829,7 @@ function renderLogisticsVehicleCards() {
                             <span style="font-size:9px; font-weight:800; color:${color}; background:${color}15; border-radius:3px; padding:1px 4px; display:inline-block; min-width:18px; text-align:center;">
                                 ${eIdx + 1}º
                             </span>
-                            <span style="font-weight:600; color:var(--text-pure); cursor:pointer; flex:1; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;" onclick="focusLogisticsMapEvent('${e.id}')" title="Clique para ver no mapa">
+                            <span style="font-weight:600; color:var(--text-pure); cursor:pointer; flex:1; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;" onclick="focusLogisticsMapEvent('${e.id}')" title="Clique para ver no mapa (arraste o pino para ajustar)">
                                 🕒 ${e.time} — ${e.clientName}
                             </span>
                             <div style="display:flex; align-items:center; gap:2px;">
@@ -2597,13 +2847,56 @@ function renderLogisticsVehicleCards() {
                     `;
                 }).join('');
 
+                const cargo = getTripCargoSummary(trip.eventIds || []);
+                const chk = getTripChecklistState(vehicle.id, ti);
+                const checklistItems = [
+                    { key: 'ovens', label: `🔥 ${cargo.totalOvens} Forno(s)` },
+                    { key: 'gas', label: `🧪 ${cargo.totalGas} Gás` },
+                    { key: 'dough', label: `🍕 Massas/Insumos (${cargo.totalGuests} pax)` },
+                    { key: 'utensils', label: `🧰 Utensílios/Bancada` }
+                ];
+                const checklistDoneCount = checklistItems.filter(it => chk[it.key]).length;
+
+                const cargoSummaryHtml = currentCount > 0 ? `
+                    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:6px; padding:6px 8px; margin-top:2px; display:flex; flex-direction:column; gap:5px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+                            <span style="font-size:9.5px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.3px;">
+                                📦 Checklist de Carga (${checklistDoneCount}/${checklistItems.length})
+                            </span>
+                            <span style="font-size:9.5px; color:${cargo.cargoStaffNames.length > 0 ? '#2ed573' : 'var(--text-muted)'}; font-weight:600;" title="Colaboradores escalados que vão junto no veículo">
+                                🚐 ${cargo.cargoStaffNames.length > 0 ? `Vai no carro: ${cargo.cargoStaffNames.join(', ')}` : 'Sem equipe no carro'}
+                            </span>
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                            ${checklistItems.map(item => {
+                                const isChecked = !!chk[item.key];
+                                return `
+                                    <button type="button" onclick="toggleTripChecklistItem('${vehicle.id}', ${ti}, '${item.key}')" style="background:${isChecked ? 'rgba(46,213,115,0.16)' : 'rgba(0,0,0,0.25)'}; border:1px solid ${isChecked ? 'rgba(46,213,115,0.45)' : 'var(--border-glass)'}; color:${isChecked ? '#2ed573' : 'var(--text-secondary)'}; border-radius:4px; padding:2px 6px; font-size:9.5px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:3px; transition:all 0.15s;" title="Clique para marcar/desmarcar item carregado no veículo">
+                                        <span>${isChecked ? '☑️' : '⬜'}</span> ${item.label}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                ` : '';
+
                 return `
                     <div style="background:rgba(0,0,0,0.15); border:1px solid var(--border-glass); border-radius:8px; padding:8px 10px; margin-bottom:8px; display:flex; flex-direction:column; gap:6px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <span style="font-size:11px; font-weight:700; color:${color};">
-                                Viagem ${ti + 1} <span id="logistics-trip-departure-${vehicle.id}-${ti}" style="font-size:9px; background:${color}20; color:${color}; border-radius:3px; padding:1px 4px; margin-left:4px; font-family:monospace; border:1px solid ${color}30; ${trip.departureTime ? '' : 'display:none;'}">🕒 Saída: ${trip.departureTime || ''}</span>
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+                            <span style="font-size:11px; font-weight:700; color:${color}; display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+                                Viagem ${ti + 1}
+                                <span id="logistics-trip-departure-${vehicle.id}-${ti}" style="font-size:9px; background:${color}20; color:${color}; border-radius:3px; padding:1px 4px; font-family:monospace; border:1px solid ${color}30; ${trip.departureTime ? '' : 'display:none;'}">🕒 Saída: ${trip.departureTime || ''}</span>
+                                <span id="logistics-trip-metrics-${vehicle.id}-${ti}" style="font-size:9px; background:rgba(255,255,255,0.06); color:var(--text-secondary); border-radius:3px; padding:1px 4px; font-family:monospace; ${trip.totalDistanceKm ? '' : 'display:none;'}">${trip.totalDistanceKm ? `🛣️ ${trip.totalDistanceKm} km` : ''}</span>
                             </span>
-                            <div style="display:flex; align-items:center; gap:8px;">
+                            <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+                                ${currentCount > 0 ? `
+                                <button type="button" onclick="openTripInGoogleMaps('${vehicle.id}', ${ti})" style="background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); color:#38bdf8; border-radius:4px; padding:1px 6px; font-size:9px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:3px;" title="Abrir rota completa com todas as paradas no Google Maps">
+                                    🗺️ Rota Maps
+                                </button>
+                                <button type="button" onclick="shareTripOnWhatsApp('${vehicle.id}', ${ti})" style="background:rgba(37,211,102,0.14); border:1px solid rgba(37,211,102,0.35); color:#25D366; border-radius:4px; padding:1px 6px; font-size:9px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:3px;" title="Enviar rota, paradas e carga no WhatsApp do motorista">
+                                    📲 WhatsApp
+                                </button>
+                                ` : ''}
                                 <span style="font-size:10px; font-weight:600; color:${ratioColor};">
                                     ${currentCount}/${capacity}
                                 </span>
@@ -2617,11 +2910,18 @@ function renderLogisticsVehicleCards() {
                         <div class="capacity-bar-container">
                             <div style="width:${Math.min(ratio * 100, 100)}%; height:100%; background:${ratioColor}; transition: width 0.3s ease;"></div>
                         </div>
+
+                        <!-- Conflict / Schedule Alert Banner -->
+                        <div id="logistics-trip-conflict-${vehicle.id}-${ti}" style="display:${trip.conflictAlert ? 'block' : 'none'}; font-size:10px; border-radius:5px; padding:5px 8px; line-height:1.35; ${trip.conflictLevel === 'danger' ? 'background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.35); color:#f87171;' : 'background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.35); color:#fbbf24;'}">
+                            ${trip.conflictAlert || ''}
+                        </div>
                         
                         <!-- Dropzone for events -->
                         <div class="trip-dropzone" ondragover="onEventDragOver(event)" ondragleave="onEventDragLeave(event)" ondrop="onEventDrop(event, '${vehicle.id}', ${ti})">
                             ${eventsHtml || `<div style="font-size:10px; color:var(--text-muted); text-align:center; padding:6px 0;">Vazia. Solte eventos aqui.</div>`}
                         </div>
+
+                        ${cargoSummaryHtml}
                     </div>
                 `;
             }).join('');
@@ -2819,12 +3119,41 @@ window.moveEventInTrip = (vehicleId, tripIndex, eventIndex, direction) => {
     }
 };
 
-// Centers map on event coordinates
+// Centers map on event coordinates and opens popup
 window.focusLogisticsMapEvent = (eventId) => {
     if (!window._logisticsMap || !window._logisticsState._eventsWithCoords) return;
     const evt = window._logisticsState._eventsWithCoords.find(e => e.id === eventId);
     if (evt && evt.coords) {
-        window._logisticsMap.setView(evt.coords, 16);
+        window._logisticsMap.setView(evt.coords, 17, { animate: true });
+        const marker = window._logisticsState.markersByEventId && window._logisticsState.markersByEventId[eventId];
+        if (marker) {
+            setTimeout(() => marker.openPopup(), 250);
+        }
+    }
+};
+
+// Reset a manually dragged pin back to automatic geocoding
+window.resetLogisticsEventPin = async (eventId) => {
+    const state = window._logisticsState;
+    if (!state || !state._eventsWithCoords) return;
+    const evtObj = state._eventsWithCoords.find(e => e.id === eventId);
+    if (!evtObj) return;
+
+    if (state.customCoords) {
+        delete state.customCoords[eventId];
+    }
+    localStorage.removeItem(`geocode_custom_${(evtObj.location || '').trim()}`);
+
+    showLogisticsLoader('Recalculando localização original do endereço...');
+    try {
+        const geoRes = await geocodeForLogistics(evtObj.location, 0, eventId, true);
+        evtObj.coords = geoRes.coords || geoRes;
+        evtObj.precision = geoRes.precision || 'exact';
+        renderLogisticsEventsList();
+        await drawLogisticsRoutes(state._eventsWithCoords);
+        showToast('Pino restaurado para o endereço original!', 'info');
+    } finally {
+        hideLogisticsLoader();
     }
 };
 
@@ -2849,7 +3178,7 @@ function initLogisticsMap() {
     const mapDiv = document.getElementById('logistics-leaflet-map');
     if (!mapDiv) return;
 
-    const defaultCenter = [-22.6747887, -47.6928589]; // Rua Manoel Ferreira Grosso 376, Vila Sônia
+    const defaultCenter = LOGISTICS_BASE_COORDS;
 
     window._logisticsMap = L.map('logistics-leaflet-map', {
         zoomControl: true,
@@ -2903,218 +3232,444 @@ function hideLogisticsLoader() {
     }
 }
 
-// Geocode an address using Nominatim (same strategy as openCalendarMap)
-async function geocodeForLogistics(address, index) {
-    const defaultCenter = [-22.6747887, -47.6928589]; // Rua Manoel Ferreira Grosso 376, Vila Sônia
-    const parsed = parseLocation(address);
+// Normalize Brazilian street and house number to prevent false negatives or wrong-street snaps
+function normalizeAddressPartsForGeocode(parsed) {
+    let rawStreet = (parsed.street || '').trim();
+    // Remove parenthetical complements e.g. "(Salão de Festas)"
+    rawStreet = rawStreet.replace(/\([^)]*\)/g, ' ').trim();
 
-    // Check local cache first
-    const cacheKey = `geocode_cache_${address.trim()}`;
-    const cached = localStorage.getItem(cacheKey);
-    if (cached) {
-        try {
-            return JSON.parse(cached);
-        } catch (e) { }
+    // If street contains a venue prefix before a dash/colon and an actual street keyword after it, keep the street part
+    const streetKeywordMatch = rawStreet.match(/\b(rua|r\.|avenida|av\.|alameda|al\.|travessa|tv\.|rodovia|rod\.|estrada|estr\.|praça|pç\.)\s+.+$/i);
+    if (streetKeywordMatch && rawStreet.indexOf(streetKeywordMatch[0]) > 3) {
+        rawStreet = streetKeywordMatch[0].trim();
+    } else {
+        rawStreet = rawStreet.replace(/^(salão de festas|salão|espaço|chácara|sítio|recanto|condomínio|residencial|edifício|clube|buffet)\s*[-–:]?\s*/gi, '').trim();
     }
 
-    const queryNominatim = async (q) => {
+    // Expand common Brazilian street abbreviations
+    rawStreet = rawStreet
+        .replace(/^r\.\s*/i, 'Rua ')
+        .replace(/^av\.\s*/i, 'Avenida ')
+        .replace(/^al\.\s*/i, 'Alameda ')
+        .replace(/^rod\.\s*/i, 'Rodovia ')
+        .replace(/^estr\.\s*/i, 'Estrada ')
+        .replace(/^tv\.\s*/i, 'Travessa ')
+        .replace(/^pç\.\s*/i, 'Praça ')
+        .replace(/\bdr\.\s*/gi, 'Doutor ')
+        .replace(/\bprof\.\s*/gi, 'Professor ')
+        .replace(/\bcel\.\s*/gi, 'Coronel ')
+        .replace(/\bgov\.\s*/gi, 'Governador ')
+        .replace(/\bpres\.\s*/gi, 'Presidente ')
+        .replace(/\beng\.\s*/gi, 'Engenheiro ')
+        .replace(/\bmal\.\s*/gi, 'Marechal ')
+        .replace(/\bgen\.\s*/gi, 'General ')
+        .replace(/\bjd\.\s*/gi, 'Jardim ')
+        .replace(/\bvl\.\s*/gi, 'Vila ')
+        .replace(/\bpq\.\s*/gi, 'Parque ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    // Extract clean numeric house number (strip complements like "123 - Bloco B" or "S/N")
+    let rawNumber = (parsed.number || '').trim();
+    const numMatch = rawNumber.match(/\d+/);
+    const cleanNumber = numMatch ? numMatch[0] : '';
+
+    // Clean neighborhood
+    let cleanNeighborhood = (parsed.neighborhood || '')
+        .replace(/\([^)]*\)/g, '')
+        .replace(/\bjd\.\s*/gi, 'Jardim ')
+        .replace(/\bvl\.\s*/gi, 'Vila ')
+        .replace(/\bpq\.\s*/gi, 'Parque ')
+        .trim();
+
+    return {
+        street: rawStreet,
+        number: cleanNumber,
+        neighborhood: cleanNeighborhood,
+        city: (parsed.city || 'Piracicaba').trim(),
+        state: (parsed.state || 'SP').trim(),
+        cep: (parsed.cep || '').replace(/[^\d-]/g, '').trim()
+    };
+}
+
+// High-precision geocoder for logistics & calendar maps (ArcGIS + Nominatim + Custom Pin Overrides)
+async function geocodeForLogistics(address, index, eventId = null, forceRefresh = false) {
+    const defaultCenter = LOGISTICS_BASE_COORDS;
+    const rawAddr = (address || '').trim();
+
+    // 1. Check if this event has a manually dragged pin override
+    if (!forceRefresh) {
+        if (eventId && window._logisticsState && window._logisticsState.customCoords && window._logisticsState.customCoords[eventId]) {
+            const custom = window._logisticsState.customCoords[eventId];
+            if (Array.isArray(custom) && custom.length === 2) {
+                return { coords: custom, precision: 'custom' };
+            }
+        }
+        const savedCustomAddr = localStorage.getItem(`geocode_custom_${rawAddr}`);
+        if (savedCustomAddr) {
+            try {
+                const parsedCustom = JSON.parse(savedCustomAddr);
+                if (Array.isArray(parsedCustom) && parsedCustom.length === 2) {
+                    return { coords: parsedCustom, precision: 'custom' };
+                }
+            } catch (e) { }
+        }
+    }
+
+    // 2. Check v2 local cache
+    const cacheKey = `geocode_cache_v2_${rawAddr.toLowerCase()}`;
+    if (!forceRefresh) {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+            try {
+                const parsedCache = JSON.parse(cached);
+                if (parsedCache && Array.isArray(parsedCache.coords)) {
+                    return parsedCache;
+                }
+            } catch (e) { }
+        }
+    }
+
+    const parsed = parseLocation(rawAddr);
+    const norm = normalizeAddressPartsForGeocode(parsed);
+
+    const queryGeocodeService = async (q, stagePrecision) => {
         try {
-            // Tenta primeiro o backend proxy para evitar problemas de CORS e usar cache centralizado
-            const r = await fetch(`/api/geocode?q=${encodeURIComponent(q)}`);
+            const refreshParam = forceRefresh ? '&refresh=1' : '';
+            const r = await fetch(`/api/geocode?q=${encodeURIComponent(q)}${refreshParam}`);
             if (r.ok) {
                 const data = await r.json();
-                if (data && data.lat && data.lon) return [data.lat, data.lon];
+                if (data && data.lat && data.lon) {
+                    return {
+                        coords: [data.lat, data.lon],
+                        precision: data.precision === 'exact' ? 'exact' : stagePrecision
+                    };
+                }
             }
         } catch (e) {
-            console.warn("Proxy de geocodificação do backend falhou, tentando Nominatim direto:", e);
+            console.warn("Proxy de geocodificação do backend falhou, tentando fallback direto:", e);
         }
 
         try {
-            // Restrict search to Brazil and SP state viewbox to prevent matches in other states
+            const arcUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&SingleLine=${encodeURIComponent(q)}&countryCode=BRA&searchExtent=-53.1,-25.3,-44.1,-19.8&outFields=Addr_type&maxLocations=1`;
+            const r = await fetch(arcUrl);
+            if (r.ok) {
+                const d = await r.json();
+                if (d && d.candidates && d.candidates.length > 0 && d.candidates[0].score >= 82) {
+                    const c = d.candidates[0];
+                    return {
+                        coords: [parseFloat(c.location.y), parseFloat(c.location.x)],
+                        precision: ['PointAddress', 'StreetAddress', 'Subaddress'].includes(c.attributes?.Addr_type) ? 'exact' : stagePrecision
+                    };
+                }
+            }
+        } catch (e) { }
+
+        try {
             const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&viewbox=-53.1,-25.3,-44.1,-19.8&bounded=1&q=${encodeURIComponent(q)}`);
             const d = await r.json();
-            if (d && d.length > 0) return [parseFloat(d[0].lat), parseFloat(d[0].lon)];
+            if (d && d.length > 0) {
+                return {
+                    coords: [parseFloat(d[0].lat), parseFloat(d[0].lon)],
+                    precision: stagePrecision
+                };
+            }
         } catch (e) { }
         return null;
     };
 
-    // Add sequential delay only for non-cached network requests to respect Nominatim guidelines
-    await new Promise(resolve => setTimeout(resolve, index * 200));
-
-    // Stage 1: Try full address
-    let terms = [];
-    if (parsed.street) terms.push(parsed.street.replace(/salão de festas|sítio|chácara|espaço/gi, '').trim());
-    if (parsed.number) terms.push(parsed.number);
-    if (parsed.neighborhood) terms.push(parsed.neighborhood);
-    if (parsed.city) terms.push(parsed.city);
-    if (parsed.state) terms.push(parsed.state);
-    terms.push('Brasil');
-    let coords = await queryNominatim(terms.filter(Boolean).join(', '));
-
-    // Stage 2: Fallback to Street + City + State + Brasil (dropping number and neighborhood)
-    if (!coords && parsed.street && parsed.city) {
-        const cleanStreet = parsed.street.replace(/salão de festas|sítio|chácara|espaço/gi, '').trim();
-        if (cleanStreet) {
-            coords = await queryNominatim(`${cleanStreet}, ${parsed.city}, ${parsed.state || 'SP'}, Brasil`);
-        }
+    // Slight stagger for uncached requests
+    if (index > 0) {
+        await new Promise(resolve => setTimeout(resolve, Math.min(index * 80, 400)));
     }
 
-    // Stage 3: Fallback to CEP with City + State (never CEP alone to prevent matching wrong cities!)
-    if (!coords && parsed.cep) {
-        coords = await queryNominatim(`${parsed.cep}, ${parsed.city || ''}, ${parsed.state || 'SP'}, Brasil`);
+    let result = null;
+
+    // Stage 1: Street + Number + Neighborhood + City + State + CEP + Brasil (Maximum specificity)
+    if (norm.street) {
+        const streetWithNum = norm.number ? `${norm.street}, ${norm.number}` : norm.street;
+        const terms = [streetWithNum, norm.neighborhood, norm.city, norm.state, norm.cep, 'Brasil'].filter(Boolean);
+        result = await queryGeocodeService(terms.join(', '), norm.number ? 'exact' : 'street');
     }
 
-    // Stage 4: Fallback to City + State + Brasil
-    if (!coords && parsed.city) {
-        coords = await queryNominatim(`${parsed.city}, ${parsed.state || 'SP'}, Brasil`);
+    // Stage 2: Street + Number + City + State + Brasil (KEEPING the house number while dropping neighborhood!)
+    if (!result && norm.street && norm.number && norm.city) {
+        result = await queryGeocodeService(`${norm.street}, ${norm.number}, ${norm.city}, ${norm.state}, Brasil`, 'exact');
     }
 
-    // Fallback if network/search fails
-    if (!coords) {
+    // Stage 3: Street + City + State + Brasil (Street-level fallback only if number wasn't matched)
+    if (!result && norm.street && norm.city) {
+        result = await queryGeocodeService(`${norm.street}, ${norm.city}, ${norm.state}, Brasil`, 'street');
+    }
+
+    // Stage 4: CEP + City + State + Brasil
+    if (!result && norm.cep) {
+        result = await queryGeocodeService(`${norm.cep}, ${norm.city}, ${norm.state}, Brasil`, 'approximate');
+    }
+
+    // Stage 5: Neighborhood + City + State + Brasil
+    if (!result && norm.neighborhood && norm.city) {
+        result = await queryGeocodeService(`${norm.neighborhood}, ${norm.city}, ${norm.state}, Brasil`, 'approximate');
+    }
+
+    // Stage 6: City + State + Brasil
+    if (!result && norm.city) {
+        result = await queryGeocodeService(`${norm.city}, ${norm.state}, Brasil`, 'approximate');
+    }
+
+    if (!result) {
         let hash = 0;
-        const str = address || `evt_${index}`;
+        const str = rawAddr || `evt_${index}`;
         for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
-        const lat = defaultCenter[0] + (((Math.abs(hash) % 100) / 1000) - 0.05) * 0.4;
-        const lng = defaultCenter[1] + ((((Math.abs(hash) >> 4) % 100) / 1000) - 0.05) * 0.4;
-        coords = [lat, lng];
+        const lat = defaultCenter[0] + (((Math.abs(hash) % 100) / 1000) - 0.05) * 0.15;
+        const lng = defaultCenter[1] + ((((Math.abs(hash) >> 4) % 100) / 1000) - 0.05) * 0.15;
+        result = { coords: [lat, lng], precision: 'approximate' };
     } else {
-        // Save successful geocode to cache
         try {
-            localStorage.setItem(cacheKey, JSON.stringify(coords));
+            localStorage.setItem(cacheKey, JSON.stringify(result));
         } catch (e) { }
     }
 
-    return coords;
+    // Support callers expecting either [lat, lon] or { coords, precision }
+    result.coords.precision = result.precision;
+    return result.coords;
 }
 
-// Auto-distribute logistics using a geographic Sweep-Line approach
-window.autoDistributeLogistics = async () => {
-    const { vehicles, dayEvents } = window._logisticsState;
+// Auto-distribute logistics using Geographic Sector Clustering + Nearest-Neighbor / Time Window ordering
+window.autoDistributeLogistics = async (btnOrEvent = null) => {
+    const btn = btnOrEvent || document.querySelector('#modal-logistics button[onclick*="autoDistributeLogistics"]');
+    await window.withButtonLock(btn, async () => {
+        const { vehicles, dayEvents } = window._logisticsState;
 
-    if (vehicles.length === 0) {
-        showToast('Cadastre veículos em Configurações antes de otimizar!', 'danger');
-        return;
-    }
-    if (dayEvents.length === 0) {
-        showToast('Não há eventos neste dia para roteirizar.', 'danger');
-        return;
-    }
-
-    showLogisticsLoader('Iniciando distribuição automática...');
-
-    try {
-        const base = [-22.6747887, -47.6928589]; // Rua Manoel Ferreira Grosso 376, Vila Sônia
-
-        // Geocode all events
-        const eventsWithCoords = [];
-        for (let i = 0; i < dayEvents.length; i++) {
-            const evt = dayEvents[i];
-            showLogisticsLoader(`Geocodificando evento ${i + 1} de ${dayEvents.length}: ${evt.clientName || 'Cliente'}...`);
-            const coords = await geocodeForLogistics(evt.location, i);
-            const parsed = parseLocation(evt.location);
-
-            // Determine if event is local (Piracicaba) or intercity
-            const city = (parsed.city || '').toLowerCase().trim();
-            const isLocal = !city || city.includes('piracicaba') || city === '';
-
-            // Compute polar angle relative to base for Sweep-Line ordering
-            const angle = Math.atan2(coords[0] - base[0], coords[1] - base[1]);
-
-            // Group by shift: Almoço (before 16:00) vs Jantar (16:00 onwards)
-            const timeStr = evt.time || '00:00';
-            const shift = timeStr < '16:00' ? 'lunch' : 'dinner';
-
-            eventsWithCoords.push({
-                ...evt,
-                coords,
-                isLocal,
-                angle,
-                shift,
-                time: timeStr
-            });
+        if (vehicles.length === 0) {
+            showToast('Cadastre veículos em Configurações antes de otimizar!', 'danger');
+            return;
+        }
+        if (dayEvents.length === 0) {
+            showToast('Não há eventos neste dia para roteirizar.', 'danger');
+            return;
         }
 
-        showLogisticsLoader('Calculando agrupamentos e trajetos de veículos...');
+        showLogisticsLoader('Iniciando distribuição geográfica inteligente...');
 
-        // Helper to convert time (HH:MM) to absolute minutes for robust chronological sorting
-        const timeToMinutes = (t) => {
-            const [h, m] = (t || '00:00').split(':').map(Number);
-            return (h || 0) * 60 + (m || 0);
-        };
+        try {
+            const base = LOGISTICS_BASE_COORDS;
 
-        // Separate local and intercity into Lunch and Dinner shifts
-        const localLunch = eventsWithCoords.filter(e => e.isLocal && e.shift === 'lunch').sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
-        const localDinner = eventsWithCoords.filter(e => e.isLocal && e.shift === 'dinner').sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
+            // Geocode all events
+            const eventsWithCoords = [];
+            for (let i = 0; i < dayEvents.length; i++) {
+                const evt = dayEvents[i];
+                showLogisticsLoader(`Geocodificando evento ${i + 1} de ${dayEvents.length}: ${evt.clientName || 'Cliente'}...`);
+                const coords = await geocodeForLogistics(evt.location, i, evt.id);
+                const parsed = parseLocation(evt.location);
 
-        const intercityLunch = eventsWithCoords.filter(e => !e.isLocal && e.shift === 'lunch').sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
-        const intercityDinner = eventsWithCoords.filter(e => !e.isLocal && e.shift === 'dinner').sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
+                const city = (parsed.city || '').toLowerCase().trim();
+                const isLocal = !city || city.includes('piracicaba') || city === '';
 
-        // Vehicles categorized
-        const cityVehicles = vehicles.filter(v => v.type === 'city');
-        const outraVehicles = vehicles.filter(v => v.type === 'outras');
+                // Polar angle relative to base for geographic sector clustering
+                const angle = Math.atan2(coords[0] - base[0], coords[1] - base[1]);
 
-        const newAssignments = {};
-        vehicles.forEach(vehicle => {
-            newAssignments[vehicle.id] = { driverId: (window._logisticsState.assignments[vehicle.id] || {}).driverId || '', trips: [] };
-        });
+                // Shift: Almoço (before 16:00) vs Jantar (16:00 onwards)
+                const timeStr = evt.time || '00:00';
+                const shift = timeStr < '16:00' ? 'lunch' : 'dinner';
 
-        // Helper: distribute events into trips per vehicle list
-        const distributeEventsList = (events, vehicleList) => {
-            if (vehicleList.length === 0 || events.length === 0) return;
-
-            let evtIdx = 0;
-            let vIdx = 0;
-
-            while (evtIdx < events.length) {
-                const vehicle = vehicleList[vIdx % vehicleList.length];
-                const capacity = vehicle.capacity || 3;
-                const trip = { eventIds: [], label: `Viagem ${(newAssignments[vehicle.id].trips.length + 1)}` };
-
-                for (let c = 0; c < capacity && evtIdx < events.length; c++, evtIdx++) {
-                    trip.eventIds.push(events[evtIdx].id);
-                }
-
-                // Sort event IDs in this trip chronologically by time so the earliest is visited first
-                trip.eventIds.sort((idA, idB) => {
-                    const evA = dayEvents.find(e => e.id === idA);
-                    const evB = dayEvents.find(e => e.id === idB);
-                    const timeA = evA ? (evA.time || '00:00') : '00:00';
-                    const timeB = evB ? (evB.time || '00:00') : '00:00';
-                    return timeToMinutes(timeA) - timeToMinutes(timeB);
+                eventsWithCoords.push({
+                    ...evt,
+                    coords: [coords[0], coords[1]],
+                    precision: coords.precision || 'exact',
+                    isLocal,
+                    angle,
+                    shift,
+                    time: timeStr
                 });
-
-                newAssignments[vehicle.id].trips.push(trip);
-                vIdx++;
             }
-        };
 
-        // Distribute shift by shift (Lunch first, then Dinner) to keep vehicles running sequentially
-        distributeEventsList(localLunch, cityVehicles);
-        distributeEventsList(localDinner, cityVehicles);
+            showLogisticsLoader('Agrupando entregas por proximidade geográfica e horário...');
 
-        distributeEventsList(intercityLunch, outraVehicles);
-        distributeEventsList(intercityDinner, outraVehicles);
+            const timeToMinutes = (t) => {
+                const [h, m] = (t || '00:00').split(':').map(Number);
+                return (h || 0) * 60 + (m || 0);
+            };
 
-        window._logisticsState.assignments = newAssignments;
-        window._logisticsState._eventsWithCoords = eventsWithCoords;
+            const distSq = (a, b) => Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2);
 
-        renderLogisticsVehicleCards();
-        renderLogisticsEventsList();
-        updateUnassignedCountBadge();
+            // Sort by polar angle first so nearby neighborhoods stay together in the same vehicle trip
+            const localLunch = eventsWithCoords.filter(e => e.isLocal && e.shift === 'lunch').sort((a, b) => a.angle - b.angle);
+            const localDinner = eventsWithCoords.filter(e => e.isLocal && e.shift === 'dinner').sort((a, b) => a.angle - b.angle);
 
-        showLogisticsLoader('Calculando rotas OSRM e tempos de viagem...');
-        await drawLogisticsRoutes(eventsWithCoords);
+            const intercityLunch = eventsWithCoords.filter(e => !e.isLocal && e.shift === 'lunch').sort((a, b) => a.angle - b.angle);
+            const intercityDinner = eventsWithCoords.filter(e => !e.isLocal && e.shift === 'dinner').sort((a, b) => a.angle - b.angle);
 
-        showToast(`Rotas otimizadas! Eventos divididos por turno (Almoço/Jantar) e ordenados por horário.`, 'success');
-    } catch (err) {
-        console.error("Erro na otimização:", err);
-        showToast('Erro na otimização: ' + err.message, 'danger');
-    } finally {
-        hideLogisticsLoader();
-    }
+            const cityVehicles = vehicles.filter(v => v.type === 'city');
+            const outraVehicles = vehicles.filter(v => v.type === 'outras');
+
+            const newAssignments = {};
+            vehicles.forEach(vehicle => {
+                newAssignments[vehicle.id] = { driverId: (window._logisticsState.assignments[vehicle.id] || {}).driverId || '', trips: [] };
+            });
+
+            // Distribute geographically clustered events and order stops inside each trip
+            const distributeEventsList = (events, vehicleList) => {
+                if (vehicleList.length === 0) return;
+                if (events.length === 0) return;
+
+                let evtIdx = 0;
+                let vIdx = 0;
+
+                while (evtIdx < events.length) {
+                    const vehicle = vehicleList[vIdx % vehicleList.length];
+                    const capacity = vehicle.capacity || 3;
+                    const chunk = [];
+
+                    for (let c = 0; c < capacity && evtIdx < events.length; c++, evtIdx++) {
+                        chunk.push(events[evtIdx]);
+                    }
+
+                    // Order stops inside this trip: if times differ by > 45 min, respect time priority; otherwise Nearest-Neighbor from base
+                    const orderedIds = [];
+                    const remaining = [...chunk];
+                    let currentPos = base;
+
+                    while (remaining.length > 0) {
+                        remaining.sort((a, b) => {
+                            const tDiff = timeToMinutes(a.time) - timeToMinutes(b.time);
+                            if (Math.abs(tDiff) > 45) return tDiff;
+                            return distSq(currentPos, a.coords) - distSq(currentPos, b.coords);
+                        });
+                        const nextEvt = remaining.shift();
+                        orderedIds.push(nextEvt.id);
+                        currentPos = nextEvt.coords;
+                    }
+
+                    newAssignments[vehicle.id].trips.push({
+                        eventIds: orderedIds,
+                        label: `Viagem ${(newAssignments[vehicle.id].trips.length + 1)}`
+                    });
+                    vIdx++;
+                }
+            };
+
+            distributeEventsList(localLunch, cityVehicles.length > 0 ? cityVehicles : vehicles);
+            distributeEventsList(localDinner, cityVehicles.length > 0 ? cityVehicles : vehicles);
+
+            distributeEventsList(intercityLunch, outraVehicles.length > 0 ? outraVehicles : vehicles);
+            distributeEventsList(intercityDinner, outraVehicles.length > 0 ? outraVehicles : vehicles);
+
+            window._logisticsState.assignments = newAssignments;
+            window._logisticsState._eventsWithCoords = eventsWithCoords;
+
+            renderLogisticsVehicleCards();
+            renderLogisticsEventsList();
+            updateUnassignedCountBadge();
+
+            showLogisticsLoader('Calculando rotas OSRM e tempos de viagem...');
+            await drawLogisticsRoutes(eventsWithCoords);
+
+            showToast('Rotas otimizadas por região geográfica e janela de horário!', 'success');
+        } catch (err) {
+            console.error("Erro na otimização:", err);
+            showToast('Erro na otimização: ' + err.message, 'danger');
+        } finally {
+            hideLogisticsLoader();
+        }
+    }, 'Otimizando...', 'auto_distribute_logistics');
 };
 
-// Draw polyline routes on the logistics map per vehicle
+// Helper to attach draggable behavior and popup to an event marker on the logistics map
+function createInteractiveLogisticsMarker(evtWithCoords, icon, popupHtml) {
+    const marker = L.marker(evtWithCoords.coords, {
+        icon,
+        draggable: true,
+        autoPan: true
+    })
+        .addTo(window._logisticsMap)
+        .bindPopup(popupHtml);
+
+    marker.on('dragend', async (e) => {
+        const newLatLng = e.target.getLatLng();
+        const newCoords = [parseFloat(newLatLng.lat.toFixed(6)), parseFloat(newLatLng.lng.toFixed(6))];
+
+        evtWithCoords.coords = newCoords;
+        evtWithCoords.precision = 'custom';
+
+        if (!window._logisticsState.customCoords) {
+            window._logisticsState.customCoords = {};
+        }
+        window._logisticsState.customCoords[evtWithCoords.id] = newCoords;
+
+        // Persist custom override locally and in backend geocode cache for this address
+        const rawAddr = (evtWithCoords.location || '').trim();
+        try {
+            localStorage.setItem(`geocode_custom_${rawAddr}`, JSON.stringify(newCoords));
+            fetch('/api/geocode/override', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ q: rawAddr, lat: newCoords[0], lon: newCoords[1] })
+            }).catch(() => { });
+        } catch (err) { }
+
+        renderLogisticsEventsList();
+        await drawLogisticsRoutes(window._logisticsState._eventsWithCoords);
+        showToast(`📍 Pino de "${evtWithCoords.clientName}" ajustado! Clique em Salvar Logística para gravar.`, 'info');
+    });
+
+    window._logisticsState.routeLayers.push(marker);
+    if (!window._logisticsState.markersByEventId) {
+        window._logisticsState.markersByEventId = {};
+    }
+    window._logisticsState.markersByEventId[evtWithCoords.id] = marker;
+    return marker;
+}
+
+// Sync departure time, distance, and conflict alert badges on trip cards from state
+function updateLogisticsTripBadgesFromState() {
+    const { vehicles = [], assignments = {} } = window._logisticsState || {};
+    vehicles.forEach(vehicle => {
+        const assignment = assignments[vehicle.id];
+        if (!assignment || !assignment.trips) return;
+        assignment.trips.forEach((trip, ti) => {
+            const depEl = document.getElementById(`logistics-trip-departure-${vehicle.id}-${ti}`);
+            if (depEl) {
+                if (trip.departureTime && trip.departureTime !== '—') {
+                    depEl.textContent = `🕒 Saída: ${trip.departureTime}`;
+                    depEl.style.display = 'inline-block';
+                } else {
+                    depEl.style.display = 'none';
+                }
+            }
+            const metricsEl = document.getElementById(`logistics-trip-metrics-${vehicle.id}-${ti}`);
+            if (metricsEl) {
+                if (trip.totalDistanceKm) {
+                    metricsEl.textContent = `🛣️ ${trip.totalDistanceKm} km`;
+                    metricsEl.style.display = 'inline-block';
+                } else {
+                    metricsEl.style.display = 'none';
+                }
+            }
+            const conflictEl = document.getElementById(`logistics-trip-conflict-${vehicle.id}-${ti}`);
+            if (conflictEl) {
+                if (trip.conflictAlert) {
+                    conflictEl.innerHTML = trip.conflictAlert;
+                    conflictEl.style.display = 'block';
+                    if (trip.conflictLevel === 'danger') {
+                        conflictEl.style.background = 'rgba(239,68,68,0.15)';
+                        conflictEl.style.border = '1px solid rgba(239,68,68,0.35)';
+                        conflictEl.style.color = '#f87171';
+                    } else {
+                        conflictEl.style.background = 'rgba(245,158,11,0.14)';
+                        conflictEl.style.border = '1px solid rgba(245,158,11,0.35)';
+                        conflictEl.style.color = '#fbbf24';
+                    }
+                } else {
+                    conflictEl.style.display = 'none';
+                    conflictEl.innerHTML = '';
+                }
+            }
+        });
+    });
+}
+
+// Draw polyline routes on the logistics map per vehicle + unassigned markers
 async function drawLogisticsRoutes(eventsWithCoords) {
     if (!window._logisticsMap) return;
 
@@ -3126,12 +3681,15 @@ async function drawLogisticsRoutes(eventsWithCoords) {
         // Clear old route layers
         (window._logisticsState.routeLayers || []).forEach(l => window._logisticsMap.removeLayer(l));
         window._logisticsState.routeLayers = [];
+        window._logisticsState.markersByEventId = {};
 
-        const base = [-22.6747887, -47.6928589]; // Rua Manoel Ferreira Grosso 376, Vila Sônia
+        const base = LOGISTICS_BASE_COORDS;
         const { vehicles, assignments } = window._logisticsState;
         const vehicleColors = ['#38bdf8', '#2ed573', '#fb923c', '#a78bfa', '#f472b6', '#facc15', '#34d399', '#f87171'];
 
-        const allMarkerCoords = [];
+        const allMarkerCoords = [base];
+        const allEventsList = eventsWithCoords || window._logisticsState._eventsWithCoords || [];
+        const renderedEventIds = new Set();
 
         for (let idx = 0; idx < vehicles.length; idx++) {
             const vehicle = vehicles[idx];
@@ -3154,7 +3712,6 @@ async function drawLogisticsRoutes(eventsWithCoords) {
             for (let ti = 0; ti < assignment.trips.length; ti++) {
                 const trip = assignment.trips[ti];
                 if (!trip.eventIds || trip.eventIds.length === 0) {
-                    // Update DOM element directly if empty
                     const depEl = document.getElementById(`logistics-trip-departure-${vehicle.id}-${ti}`);
                     if (depEl) depEl.style.display = 'none';
                     continue;
@@ -3163,12 +3720,12 @@ async function drawLogisticsRoutes(eventsWithCoords) {
                 // Build route: base → each event → base
                 const eventCoords = [];
                 for (const evtId of trip.eventIds) {
-                    const evtWithCoords = (eventsWithCoords || window._logisticsState._eventsWithCoords || []).find(e => e.id === evtId);
+                    const evtWithCoords = allEventsList.find(e => e.id === evtId);
                     if (evtWithCoords) {
+                        renderedEventIds.add(evtId);
                         eventCoords.push(evtWithCoords.coords);
                         allMarkerCoords.push(evtWithCoords.coords);
 
-                        // Add event marker
                         const stopIndex = trip.eventIds.indexOf(evtId) + 1;
 
                         const pinStyleSelect = document.getElementById('logistics-map-pin-style');
@@ -3232,24 +3789,30 @@ async function drawLogisticsRoutes(eventsWithCoords) {
                             iconSize: [28, 28],
                             iconAnchor: [14, 26]
                         });
-                        const marker = L.marker(evtWithCoords.coords, { icon: evtIcon })
-                            .addTo(window._logisticsMap)
-                            .bindPopup(`
-                                <div style="font-family:var(--font-body); min-width:180px;">
-                                    <strong style="color:${color};">${vehicle.name}</strong><br>
-                                    <span style="font-size:12px;">${evtWithCoords.time} — ${evtWithCoords.clientName}</span><br>
-                                    <span style="font-size:11px; color:var(--text-muted);">${evtWithCoords.location}</span>
-                                </div>
-                            `);
-                        window._logisticsState.routeLayers.push(marker);
+
+                        const resetBtnHtml = evtWithCoords.precision === 'custom'
+                            ? `<button type="button" onclick="resetLogisticsEventPin('${evtWithCoords.id}')" style="margin-top:6px; width:100%; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); color:#f87171; border-radius:4px; padding:3px 6px; font-size:10px; cursor:pointer;">↩️ Restaurar Posição Original</button>`
+                            : '';
+
+                        const popupHtml = `
+                            <div style="font-family:var(--font-body); min-width:200px;">
+                                <strong style="color:${color};">${vehicle.name} — ${stopIndex}ª Parada (V. ${ti + 1})</strong><br>
+                                <span style="font-size:12px; font-weight:600;">🕒 ${evtWithCoords.time} — ${evtWithCoords.clientName}</span><br>
+                                <span style="font-size:11px; color:var(--text-muted); display:block; margin-top:2px;">📍 ${evtWithCoords.location}</span>
+                                <span style="font-size:10px; color:#38bdf8; display:block; margin-top:4px;">💡 Dica: Arraste este pino no mapa para ajustar a portaria/rua exata.</span>
+                                ${resetBtnHtml}
+                            </div>
+                        `;
+                        createInteractiveLogisticsMarker(evtWithCoords, evtIcon, popupHtml);
                     }
                 }
 
                 const rawPoints = [base, ...eventCoords, base];
                 let drawPoints = rawPoints;
-                let firstLegDurationSeconds = 0;
+                let legDurationsSeconds = [];
+                let totalDistanceMeters = 0;
 
-                // Query OSRM to get real driving route coordinates
+                // Query OSRM to get real driving route coordinates and per-leg travel times
                 try {
                     const coordsString = rawPoints.map(p => `${p[1]},${p[0]}`).join(';');
                     const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${coordsString}?overview=full&geometries=geojson`;
@@ -3257,64 +3820,108 @@ async function drawLogisticsRoutes(eventsWithCoords) {
                     if (osrmRes.ok) {
                         const osrmData = await osrmRes.json();
                         if (osrmData.routes && osrmData.routes[0]) {
-                            if (osrmData.routes[0].geometry) {
-                                drawPoints = osrmData.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+                            const routeObj = osrmData.routes[0];
+                            if (routeObj.geometry) {
+                                drawPoints = routeObj.geometry.coordinates.map(c => [c[1], c[0]]);
                             }
-                            if (osrmData.routes[0].legs && osrmData.routes[0].legs[0]) {
-                                firstLegDurationSeconds = osrmData.routes[0].legs[0].duration; // seconds from base to first event
+                            if (Array.isArray(routeObj.legs)) {
+                                legDurationsSeconds = routeObj.legs.map(l => l.duration || 0);
                             }
+                            totalDistanceMeters = routeObj.distance || 0;
                         }
                     }
                 } catch (err) {
                     console.warn("Could not fetch road route from OSRM, using straight lines:", err);
                 }
 
-                // Fallback se OSRM falhar
-                if (firstLegDurationSeconds === 0 && eventCoords.length > 0) {
-                    const firstCoords = eventCoords[0];
-                    const dLat = firstCoords[0] - base[0];
-                    const dLon = firstCoords[1] - base[1];
-                    const distanceKm = Math.sqrt(Math.pow(dLat * 111, 2) + Math.pow(dLon * 111 * Math.cos(-22.7253 * Math.PI / 180), 2));
-                    firstLegDurationSeconds = (distanceKm / 40) * 3600; // velocidade media de 40 km/h
+                // Fallback leg estimation if OSRM was unreachable
+                if (legDurationsSeconds.length === 0 && rawPoints.length >= 2) {
+                    totalDistanceMeters = 0;
+                    for (let pIdx = 0; pIdx < rawPoints.length - 1; pIdx++) {
+                        const pA = rawPoints[pIdx];
+                        const pB = rawPoints[pIdx + 1];
+                        const dLat = pB[0] - pA[0];
+                        const dLon = pB[1] - pA[1];
+                        const distKm = Math.sqrt(Math.pow(dLat * 111, 2) + Math.pow(dLon * 111 * Math.cos(-22.7253 * Math.PI / 180), 2)) * 1.3;
+                        totalDistanceMeters += distKm * 1000;
+                        legDurationsSeconds.push((distKm / 38) * 3600);
+                    }
                 }
 
-                // Calcular horario recomendado de saida
+                const firstLegDurationSeconds = legDurationsSeconds[0] || 0;
+
+                // Calcular horario recomendado de saida e verificar conflitos entre paradas
                 const firstEventId = trip.eventIds[0];
                 const firstEvent = window._logisticsState.dayEvents.find(e => e.id === firstEventId);
                 let departureTimeStr = '—';
-                let travelTimeMinutes = 0;
+                let departureMinutes = 0;
+                let travelTimeMinutes = Math.ceil(firstLegDurationSeconds / 60);
+                const fmtMins = (mins) => {
+                    const normalized = ((Math.round(mins) % 1440) + 1440) % 1440;
+                    return `${String(Math.floor(normalized / 60)).padStart(2, '0')}:${String(normalized % 60).padStart(2, '0')}`;
+                };
+
                 if (firstEvent && firstEvent.time) {
                     const [h, m] = firstEvent.time.split(':').map(Number);
                     const firstEventMinutes = h * 60 + m;
-
-                    travelTimeMinutes = Math.ceil(firstLegDurationSeconds / 60);
                     const bufferMinutes = 15;
                     const totalMinutesNeeded = travelTimeMinutes + bufferMinutes;
 
-                    // Recommended departure is calculated to arrive at the setup time (3 hours / 180 minutes before the event start time)
-                    let departureMinutes = (firstEventMinutes - 180) - totalMinutesNeeded;
+                    departureMinutes = (firstEventMinutes - 180) - totalMinutesNeeded;
                     if (departureMinutes < 0) departureMinutes = 0;
+                    departureTimeStr = fmtMins(departureMinutes);
+                }
 
-                    const depH = String(Math.floor(departureMinutes / 60)).padStart(2, '0');
-                    const depM = String(departureMinutes % 60).padStart(2, '0');
-                    departureTimeStr = `${depH}:${depM}`;
+                // Simulate multi-stop arrival timeline to detect schedule conflicts
+                const UNLOAD_MINUTES = 15;
+                let simClock = departureMinutes;
+                const stopArrivals = [];
+                const conflictMessages = [];
+                let conflictLevel = 'warning';
+
+                for (let sIdx = 0; sIdx < trip.eventIds.length; sIdx++) {
+                    const stopEvt = window._logisticsState.dayEvents.find(e => e.id === trip.eventIds[sIdx]);
+                    const legMins = Math.ceil((legDurationsSeconds[sIdx] || 600) / 60);
+                    simClock += legMins;
+                    const arrStr = fmtMins(simClock);
+                    stopArrivals.push(arrStr);
+
+                    if (stopEvt && stopEvt.time) {
+                        const [eh, em] = stopEvt.time.split(':').map(Number);
+                        const evtStartMins = (eh || 0) * 60 + (em || 0);
+                        const marginBeforeEvent = evtStartMins - simClock;
+
+                        if (sIdx > 0) {
+                            const prevEvt = window._logisticsState.dayEvents.find(e => e.id === trip.eventIds[sIdx - 1]);
+                            if (prevEvt && prevEvt.time) {
+                                const [ph, pm] = prevEvt.time.split(':').map(Number);
+                                const prevStartMins = (ph || 0) * 60 + (pm || 0);
+                                if (evtStartMins < prevStartMins - 15) {
+                                    conflictMessages.push(`🔄 <strong>Ordem invertida:</strong> ${stopEvt.clientName} (${stopEvt.time}) começa antes da parada anterior (${prevEvt.clientName} às ${prevEvt.time}).`);
+                                }
+                            }
+                        }
+
+                        if (marginBeforeEvent < 60) {
+                            conflictLevel = 'danger';
+                            conflictMessages.push(`🚨 <strong>Conflito Crítico (${sIdx + 1}ª Parada):</strong> Chegada prevista em <strong>${stopEvt.clientName}</strong> às <strong>${arrStr}</strong> para evento às <strong>${stopEvt.time}</strong> (menos de 1h antes do início!).`);
+                        } else if (marginBeforeEvent < 120) {
+                            conflictMessages.push(`⚡ <strong>Janela Curta (${sIdx + 1}ª Parada):</strong> Chegada prevista em <strong>${stopEvt.clientName}</strong> às <strong>${arrStr}</strong> para evento às <strong>${stopEvt.time}</strong> (ideal: 3h antes).`);
+                        }
+                    }
+
+                    simClock += UNLOAD_MINUTES; // Unloading time at stop
                 }
 
                 trip.departureTime = departureTimeStr;
                 trip.travelTimeMinutes = travelTimeMinutes;
+                trip.totalDistanceKm = totalDistanceMeters > 0 ? (totalDistanceMeters / 1000).toFixed(1) : null;
+                trip.stopArrivals = stopArrivals;
+                trip.conflictAlert = conflictMessages.join('<br>');
+                trip.conflictLevel = conflictLevel;
 
-                // Update DOM label directly
-                const depEl = document.getElementById(`logistics-trip-departure-${vehicle.id}-${ti}`);
-                if (depEl) {
-                    if (departureTimeStr && departureTimeStr !== '—') {
-                        depEl.textContent = `🕒 Saída: ${departureTimeStr}`;
-                        depEl.style.display = 'inline-block';
-                    } else {
-                        depEl.style.display = 'none';
-                    }
-                }
+                updateLogisticsTripBadgesFromState();
 
-                // Draw polyline (use solid color with street-following routes!)
                 const polyline = L.polyline(drawPoints, {
                     color,
                     weight: 4,
@@ -3325,11 +3932,47 @@ async function drawLogisticsRoutes(eventsWithCoords) {
             }
         }
 
+        // Also render markers for UNASSIGNED events when filterVal === 'all' so the user can see and drag them too
+        if (filterVal === 'all') {
+            for (const evtWithCoords of allEventsList) {
+                if (renderedEventIds.has(evtWithCoords.id) || !evtWithCoords.coords) continue;
+                allMarkerCoords.push(evtWithCoords.coords);
+
+                const unassignedIcon = L.divIcon({
+                    html: `
+                        <div style="position: relative; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;">
+                            <div style="position: relative; z-index: 2; background: #475569; width: 18px; height: 18px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px dashed #e2e8f0; box-shadow: 0 3px 6px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center;">
+                                <span style="transform: rotate(45deg); color: #fff; font-family: var(--font-heading); font-size: 9px; font-weight: 800; line-height: 1;">?</span>
+                            </div>
+                        </div>
+                    `,
+                    className: 'custom-unassigned-pin',
+                    iconSize: [26, 26],
+                    iconAnchor: [13, 24]
+                });
+
+                const resetBtnHtml = evtWithCoords.precision === 'custom'
+                    ? `<button type="button" onclick="resetLogisticsEventPin('${evtWithCoords.id}')" style="margin-top:6px; width:100%; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); color:#f87171; border-radius:4px; padding:3px 6px; font-size:10px; cursor:pointer;">↩️ Restaurar Posição Original</button>`
+                    : '';
+
+                const popupHtml = `
+                    <div style="font-family:var(--font-body); min-width:200px;">
+                        <strong style="color:#94a3b8;">⏳ Sem Veículo Atribuído</strong><br>
+                        <span style="font-size:12px; font-weight:600;">🕒 ${evtWithCoords.time} — ${evtWithCoords.clientName}</span><br>
+                        <span style="font-size:11px; color:var(--text-muted); display:block; margin-top:2px;">📍 ${evtWithCoords.location}</span>
+                        <span style="font-size:10px; color:#38bdf8; display:block; margin-top:4px;">💡 Arraste este pino se precisar ajustar a localização exata.</span>
+                        ${resetBtnHtml}
+                    </div>
+                `;
+                createInteractiveLogisticsMarker(evtWithCoords, unassignedIcon, popupHtml);
+            }
+        }
+
         // Fit map to all route points
-        if (allMarkerCoords.length > 0) {
+        if (allMarkerCoords.length > 1 && window._logisticsState.routeLayers.length > 0) {
             const group = new L.featureGroup([...window._logisticsState.routeLayers]);
             try {
-                window._logisticsMap.fitBounds(group.getBounds().pad(0.3));
+                window._logisticsMap.fitBounds(group.getBounds().pad(0.25));
             } catch (e) { }
         }
 
@@ -3341,40 +3984,46 @@ async function drawLogisticsRoutes(eventsWithCoords) {
     }
 }
 
-// Save logistics assignment to backend
-window.saveLogistics = async () => {
-    const { dateStr, assignments } = window._logisticsState;
-    if (!dateStr) { showToast('Erro: data não definida.', 'danger'); return; }
+// Save logistics assignment to backend (with anti-double-click button lock)
+window.saveLogistics = async (btnOrEvent = null) => {
+    const btn = btnOrEvent || document.querySelector('#modal-logistics button[onclick*="saveLogistics"]');
+    await window.withButtonLock(btn, async () => {
+        const { dateStr, customCoords } = window._logisticsState;
+        if (!dateStr) { showToast('Erro: data não definida.', 'danger'); return; }
 
-    // Sync driver selections from DOM before saving
-    window._logisticsState.vehicles.forEach(vehicle => {
-        const select = document.getElementById(`logistics-driver-${vehicle.id}`);
-        if (select) {
-            if (!window._logisticsState.assignments[vehicle.id]) {
-                window._logisticsState.assignments[vehicle.id] = { driverId: '', trips: [] };
+        // Sync driver selections from DOM before saving
+        window._logisticsState.vehicles.forEach(vehicle => {
+            const select = document.getElementById(`logistics-driver-${vehicle.id}`);
+            if (select) {
+                if (!window._logisticsState.assignments[vehicle.id]) {
+                    window._logisticsState.assignments[vehicle.id] = { driverId: '', trips: [] };
+                }
+                window._logisticsState.assignments[vehicle.id].driverId = select.value;
             }
-            window._logisticsState.assignments[vehicle.id].driverId = select.value;
-        }
-    });
-
-    try {
-        const res = await fetch(`/api/logistics/${dateStr}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                data: { vehicles: window._logisticsState.assignments },
-                requesterUsername: window.currentUser ? window.currentUser.username : 'admin'
-            })
         });
-        if (res.ok) {
-            showToast('Logística salva e escalas de motoristas atualizadas!', 'success');
-        } else {
-            const err = await res.json();
-            showToast('Erro ao salvar logística: ' + err.error, 'danger');
+
+        try {
+            const res = await fetch(`/api/logistics/${dateStr}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    data: {
+                        vehicles: window._logisticsState.assignments,
+                        customCoords: customCoords || {}
+                    },
+                    requesterUsername: window.currentUser ? window.currentUser.username : 'admin'
+                })
+            });
+            if (res.ok) {
+                showToast('Logística salva e escalas de motoristas atualizadas!', 'success');
+            } else {
+                const err = await res.json();
+                showToast('Erro ao salvar logística: ' + err.error, 'danger');
+            }
+        } catch (e) {
+            showToast('Erro de conexão ao salvar logística.', 'danger');
         }
-    } catch (e) {
-        showToast('Erro de conexão ao salvar logística.', 'danger');
-    }
+    }, 'Salvando...', 'save_logistics_btn');
 };
 
 // Print Romaneio (route manifest) for all vehicles
@@ -3413,12 +4062,20 @@ window.printLogistics = () => {
                     </tr>
                 `;
             }).join('');
-            const depTimeHtml = trip.departureTime ? ` · <span style="background:#f3f4f6; color:#111; padding:2px 6px; border-radius:4px; font-family:monospace; text-transform:none; font-weight:600; border:1px solid #d1d5db;">🕒 Saída Recomendada da Base: ${trip.departureTime}</span>` : '';
+            const cargo = getTripCargoSummary(trip.eventIds || []);
+            const depTimeHtml = trip.departureTime ? ` · <span style="background:#f3f4f6; color:#111; padding:2px 6px; border-radius:4px; font-family:monospace; text-transform:none; font-weight:600; border:1px solid #d1d5db;">🕒 Saída Recomendada da Base: ${trip.departureTime}${trip.totalDistanceKm ? ` (${trip.totalDistanceKm} km)` : ''}</span>` : '';
+            const cargoManifestHtml = `
+                <div style="background:#f9fafb; border:1px solid #e5e7eb; border-radius:4px; padding:6px 10px; margin-bottom:6px; font-size:11px; color:#374151; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                    <span><strong>📦 Carga da Viagem:</strong> 🔥 ${cargo.totalOvens} Forno(s) · 🧪 ${cargo.totalGas} Botijão(ões) · 👥 ${cargo.totalGuests} pax</span>
+                    <span><strong>🚐 Equipe no Carro:</strong> ${cargo.cargoStaffNames.length > 0 ? cargo.cargoStaffNames.join(', ') : 'Ninguém'}</span>
+                </div>
+            `;
             return `
                 <div style="margin-top:12px;">
                     <div style="font-size:12px; font-weight:700; color:${color}; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">
                         🚗 Viagem ${ti + 1} (${(trip.eventIds || []).length} entrega(s)) ${depTimeHtml}
                     </div>
+                    ${cargoManifestHtml}
                     <table style="width:100%; border-collapse:collapse; font-family:Arial,sans-serif;">
                         <thead>
                             <tr style="background:#f3f4f6;">
@@ -3495,6 +4152,26 @@ window.printLogistics = window.printLogistics;
 
 
 window.eventsCurrentPage = 1;
+window.eventsQuickFilter = 'all';
+
+window.setEventsQuickFilter = (qf) => {
+    window.eventsQuickFilter = qf || 'all';
+    window.eventsCurrentPage = 1;
+    document.querySelectorAll('.events-qf-pill').forEach(btn => {
+        const isActive = btn.getAttribute('data-qf') === window.eventsQuickFilter;
+        btn.classList.toggle('active', isActive);
+        if (isActive) {
+            btn.style.background = 'var(--primary-green)';
+            btn.style.color = '#fff';
+            btn.style.borderColor = 'var(--primary-green-glow)';
+        } else {
+            btn.style.background = '';
+            btn.style.color = '';
+            btn.style.borderColor = '';
+        }
+    });
+    renderEventsList();
+};
 
 async function renderEventsList() {
     const listContainer = document.getElementById('events-cards-grid');
@@ -3503,11 +4180,15 @@ async function renderEventsList() {
     listContainer.innerHTML = '';
     if (paginationContainer) paginationContainer.innerHTML = '';
 
-    const events = await StorageManager.getEvents();
+    const [events, allScales] = await Promise.all([
+        StorageManager.getEvents(),
+        StorageManager.getScales().catch(() => ({}))
+    ]);
     
     // Filters
     const timeFilter = document.getElementById('events-filter-time') ? document.getElementById('events-filter-time').value : 'this_month';
     const showCompleted = document.getElementById('events-filter-completed') ? document.getElementById('events-filter-completed').checked : false;
+    const searchQuery = (document.getElementById('events-search-input')?.value || '').toLowerCase().trim();
 
     const now = new Date();
     const currentMonth = now.getMonth();
@@ -3517,8 +4198,16 @@ async function renderEventsList() {
     const endOfWeek = new Date(startOfWeek);
     endOfWeek.setDate(startOfWeek.getDate() + 6); // Saturday
 
-    let filteredEvents = events.filter(evt => {
+    // First filter by period + search + completed toggle
+    const periodEvents = events.filter(evt => {
         if (!showCompleted && (evt.status === 'completed' || evt.status === 'canceled')) return false;
+
+        if (searchQuery) {
+            const matchName = (evt.clientName || '').toLowerCase().includes(searchQuery);
+            const matchLoc = (evt.location || '').toLowerCase().includes(searchQuery);
+            const matchPkg = (evt.package || '').toLowerCase().includes(searchQuery);
+            if (!matchName && !matchLoc && !matchPkg) return false;
+        }
 
         const evtDate = new Date(evt.date + 'T12:00:00');
         if (timeFilter === 'this_month') {
@@ -3527,6 +4216,33 @@ async function renderEventsList() {
             return evtDate >= startOfWeek && evtDate <= endOfWeek;
         }
         return true; // 'all'
+    });
+
+    // Calculate counts for quick filter pills
+    const isPendingPayment = (e) => e.courtesy !== 1 && (parseFloat(e.price || 0) - parseFloat(e.paidAmount || 0)) > 0.01;
+    const isPendingContract = (e) => e.courtesy !== 1 && (!e.contractSigned || e.pixStatus === 'pending');
+
+    const countAll = periodEvents.length;
+    const countPendingScale = periodEvents.filter(e => e.status === 'pending').length;
+    const countScaled = periodEvents.filter(e => e.status === 'scaled').length;
+    const countPendingPay = periodEvents.filter(isPendingPayment).length;
+    const countPendingContract = periodEvents.filter(isPendingContract).length;
+
+    const setElText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    setElText('qf-count-all', `(${countAll})`);
+    setElText('qf-count-pending-scale', `(${countPendingScale})`);
+    setElText('qf-count-scaled', `(${countScaled})`);
+    setElText('qf-count-pending-payment', `(${countPendingPay})`);
+    setElText('qf-count-pending-contract', `(${countPendingContract})`);
+
+    // Apply Quick Filter
+    const qf = window.eventsQuickFilter || 'all';
+    let filteredEvents = periodEvents.filter(evt => {
+        if (qf === 'pending_scale') return evt.status === 'pending';
+        if (qf === 'scaled') return evt.status === 'scaled';
+        if (qf === 'pending_payment') return isPendingPayment(evt);
+        if (qf === 'pending_contract') return isPendingContract(evt);
+        return true;
     });
 
     // Sort events: upcoming first
@@ -3609,7 +4325,32 @@ async function renderEventsList() {
             `;
         }
 
-        const scales = await StorageManager.getEventScale(evt.id);
+        const scales = allScales[evt.id] || await StorageManager.getEventScale(evt.id);
+        const recForneiros = Math.max(1, Math.ceil((parseInt(evt.guests) || 30) / 45));
+        const recGarcons = Math.max(1, Math.ceil((parseInt(evt.guests) || 30) / 50));
+        const totalRecSlots = recForneiros + recGarcons;
+        const scaledForneiros = scales.filter(s => s.role === 'forneiro').length;
+        const scaledGarcons = scales.filter(s => s.role === 'garcom').length;
+        const scaledSupport = scales.filter(s => s.role !== 'forneiro' && s.role !== 'garcom').length;
+        const scalePct = Math.min(100, Math.round((scales.length / Math.max(1, totalRecSlots)) * 100));
+        const scaleBarColor = scalePct >= 100 ? 'var(--primary-green-glow)' : (scalePct > 0 ? 'var(--secondary-yellow)' : 'var(--accent-red-glow)');
+
+        const scaleProgressHtml = `
+            <div style="background: rgba(0,0,0,0.22); border: 1px solid var(--border-glass); border-radius: 8px; padding: 8px 10px; margin-top: 2px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; margin-bottom: 5px;">
+                    <span style="color: var(--text-pure); font-weight: 600; display: flex; align-items: center; gap: 6px;">
+                        👥 Equipe Escalada: <strong>${scales.length}/${totalRecSlots}</strong>
+                    </span>
+                    <span style="font-size: 10.5px; color: var(--text-secondary);">
+                        🔥 ${scaledForneiros}/${recForneiros} Forn. · 🍽️ ${scaledGarcons}/${recGarcons} Garç.${scaledSupport > 0 ? ` · +${scaledSupport} Apoio` : ''}
+                    </span>
+                </div>
+                <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden;">
+                    <div style="width: ${scalePct}%; height: 100%; background: ${scaleBarColor}; border-radius: 999px; transition: width 0.3s ease;"></div>
+                </div>
+            </div>
+        `;
+
         const card = document.createElement('div');
         card.className = `glass-card ${cardBorderClass}`;
 
@@ -3630,8 +4371,9 @@ async function renderEventsList() {
                     <i data-lucide="clock" style="width:16px; color:var(--primary-green-glow);"></i> Chegada da Equipe: <strong style="color:var(--primary-green-glow);">${getArrivalTime(evt.time)}</strong> <span style="font-size:11px; color:var(--text-muted);">(3h antes do início)</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-secondary);">
-                    <i data-lucide="users" style="width:16px; color:var(--primary-green-glow);"></i> ${evt.guests} Convidados (Staff: ${scales.length} escalados)
+                    <i data-lucide="users" style="width:16px; color:var(--primary-green-glow);"></i> ${evt.guests} Convidados · 🔥 ${evt.ovens || recForneiros} Forno(s)
                 </div>
+                ${scaleProgressHtml}
                 <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-secondary);">
                     <i data-lucide="dollar-sign" style="width:16px; color:var(--primary-green-glow);"></i> Valor Total Cobrado: <strong>R$ ${parseFloat(evt.price).toLocaleString('pt-BR')}</strong>
                 </div>
@@ -3703,24 +4445,26 @@ async function renderEventsList() {
 }
 
 window.confirmPixManual = async (id) => {
-    try {
-        const username = (window.currentUser && window.currentUser.username) ? window.currentUser.username : 'admin';
-        const res = await fetch(`/api/events/${id}/confirm-payment-manual`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ requesterUsername: username })
-        });
-        const data = await res.json();
-        if (res.ok) {
-            showToast('Pagamento do sinal confirmado e contrato liberado para assinatura!', 'success');
-            await navigateTo(currentView);
-        } else {
-            showToast('Erro ao confirmar pagamento: ' + (data.error || 'Erro desconhecido'), 'danger');
+    return window.withButtonLock(null, async () => {
+        try {
+            const username = (window.currentUser && window.currentUser.username) ? window.currentUser.username : 'admin';
+            const res = await fetch(`/api/events/${id}/confirm-payment-manual`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ requesterUsername: username })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast('Pagamento do sinal confirmado e contrato liberado para assinatura!', 'success');
+                await navigateTo(currentView);
+            } else {
+                showToast('Erro ao confirmar pagamento: ' + (data.error || 'Erro desconhecido'), 'danger');
+            }
+        } catch (e) {
+            console.error("Erro na confirmação manual do PIX:", e);
+            showToast('Erro de conexão ao confirmar pagamento.', 'danger');
         }
-    } catch (e) {
-        console.error("Erro na confirmação manual do PIX:", e);
-        showToast('Erro de conexão ao confirmar pagamento.', 'danger');
-    }
+    }, 'Confirmando...', `confirmPix_${id}`);
 };
 
 window.deleteEventConfirm = async (id) => {
@@ -4040,22 +4784,34 @@ async function renderScheduler() {
                 const dateParts = evt.date.split('-');
                 const dateFormatted = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}` : evt.date;
 
-                // Scale status
-                const staffCount = (allScales[evt.id] || []).length;
+                // Scale status + mini progress bar
+                const evtScales = allScales[evt.id] || [];
+                const staffCount = evtScales.length;
+                const recF = Math.max(1, Math.ceil((parseInt(evt.guests) || 30) / 45));
+                const recG = Math.max(1, Math.ceil((parseInt(evt.guests) || 30) / 50));
+                const totalRecommended = recF + recG;
+                const pct = Math.min(100, Math.round((staffCount / Math.max(1, totalRecommended)) * 100));
+                const barColor = pct >= 100 ? 'var(--primary-green-glow)' : (staffCount > 0 ? 'var(--secondary-yellow)' : 'var(--accent-red-glow)');
+
                 let statusHtml = '';
                 if (evt.status === 'completed') {
-                    statusHtml = `<span style="color: var(--primary-green-glow);"><i data-lucide="check-circle" style="width:11px; height:11px; vertical-align:middle;"></i> Concluído (${staffCount})</span>`;
+                    statusHtml = `<span style="color: var(--primary-green-glow);"><i data-lucide="check-circle" style="width:11px; height:11px; vertical-align:middle;"></i> Concluído (${staffCount}/${totalRecommended})</span>`;
+                } else if (staffCount >= totalRecommended) {
+                    statusHtml = `<span style="color: var(--primary-green-glow);"><i data-lucide="check-circle" style="width:11px; height:11px; vertical-align:middle;"></i> Completo (${staffCount}/${totalRecommended})</span>`;
                 } else if (staffCount > 0) {
-                    statusHtml = `<span style="color: var(--secondary-yellow);"><i data-lucide="users" style="width:11px; height:11px; vertical-align:middle;"></i> Escalado (${staffCount})</span>`;
+                    statusHtml = `<span style="color: var(--secondary-yellow);"><i data-lucide="users" style="width:11px; height:11px; vertical-align:middle;"></i> Parcial (${staffCount}/${totalRecommended})</span>`;
                 } else {
-                    statusHtml = `<span style="color: var(--accent-red-glow);"><i data-lucide="alert-triangle" style="width:11px; height:11px; vertical-align:middle;"></i> Pendente</span>`;
+                    statusHtml = `<span style="color: var(--accent-red-glow);"><i data-lucide="alert-triangle" style="width:11px; height:11px; vertical-align:middle;"></i> Pendente (0/${totalRecommended})</span>`;
                 }
 
                 card.innerHTML = `
                     <span class="weekly-card-weekday ${weekdayClass}">${weekday}</span>
-                    <span class="weekly-card-date">${dateFormatted} • ${shortWeekday}</span>
+                    <span class="weekly-card-date">${dateFormatted} • ${shortWeekday} • ${evt.time}</span>
                     <span class="weekly-card-client" title="${evt.clientName}">${evt.clientName}</span>
                     <div class="weekly-card-status">${statusHtml}</div>
+                    <div style="width:100%; height:4px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden; margin-top:6px;">
+                        <div style="width:${pct}%; height:100%; background:${barColor}; border-radius:999px; transition:width 0.3s ease;"></div>
+                    </div>
                 `;
 
                 // Handle card click
@@ -4119,9 +4875,14 @@ async function updateSchedulerBody() {
     const scales = await StorageManager.getEventScale(evt.id);
     const employees = await StorageManager.getEmployees();
 
-    // 1. Calculate suggested numbers
+    // 1. Calculate suggested numbers & fulfillment progress
     const recForneiros = Math.max(1, Math.ceil(evt.guests / 45));
     const recGarcons = Math.max(1, Math.ceil(evt.guests / 50));
+    const totalRec = recForneiros + recGarcons;
+    const filledForneirosCount = scales.filter(s => s.role === 'forneiro').length;
+    const filledGarconsCount = scales.filter(s => s.role === 'garcom').length;
+    const fulfillmentPct = Math.min(100, Math.round((scales.length / Math.max(1, totalRec)) * 100));
+    const fulfillmentColor = fulfillmentPct >= 100 ? 'var(--primary-green-glow)' : (scales.length > 0 ? 'var(--secondary-yellow)' : 'var(--accent-red-glow)');
 
     // Render details box in style
     detailBox.innerHTML = `
@@ -4155,6 +4916,16 @@ async function updateSchedulerBody() {
                 <p style="font-size:13px; font-weight:600; color:var(--secondary-yellow); margin-top:4px;">
                     ${recForneiros} Forneiro(s) & ${recGarcons} Garçom(ns)
                 </p>
+            </div>
+        </div>
+
+        <div style="margin-top: 16px; padding: 10px 12px; background: rgba(0,0,0,0.22); border: 1px solid var(--border-glass); border-radius: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 6px;">
+                <span style="color: var(--text-pure); font-weight: 700;">Progresso da Escala (${scales.length}/${totalRec})</span>
+                <span style="font-size: 11px; color: var(--text-secondary);">🔥 ${filledForneirosCount}/${recForneiros} · 🍽️ ${filledGarconsCount}/${recGarcons}</span>
+            </div>
+            <div style="width: 100%; height: 7px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden;">
+                <div style="width: ${fulfillmentPct}%; height: 100%; background: ${fulfillmentColor}; border-radius: 999px; transition: width 0.3s ease;"></div>
             </div>
         </div>
 
@@ -4658,26 +5429,28 @@ window.selectPickerCandidate = (empId, rate) => {
 
 window.submitStaffPicker = async (event) => {
     event.preventDefault();
-    const eventId = document.getElementById('picker-event-id').value;
-    const employeeId = document.getElementById('picker-employee-select').value;
-    const role = document.getElementById('picker-role-assigned').value;
-    const rate = document.getElementById('picker-custom-rate').value;
-    const goesWithCargo = document.getElementById('picker-goes-with-cargo').checked ? 1 : 0;
-    const baseArrivalTime = goesWithCargo ? document.getElementById('picker-base-arrival-time').value : '';
+    return window.withButtonLock(event, async () => {
+        const eventId = document.getElementById('picker-event-id').value;
+        const employeeId = document.getElementById('picker-employee-select').value;
+        const role = document.getElementById('picker-role-assigned').value;
+        const rate = document.getElementById('picker-custom-rate').value;
+        const goesWithCargo = document.getElementById('picker-goes-with-cargo').checked ? 1 : 0;
+        const baseArrivalTime = goesWithCargo ? document.getElementById('picker-base-arrival-time').value : '';
 
-    if (!employeeId) {
-        showToast('Por favor, selecione um profissional do banco.', 'danger');
-        return;
-    }
+        if (!employeeId) {
+            showToast('Por favor, selecione um profissional do banco.', 'danger');
+            return;
+        }
 
-    const res = await StorageManager.assignStaffToEvent(eventId, employeeId, role, rate, goesWithCargo, baseArrivalTime);
-    if (res.success) {
-        showToast('Profissional escalado na vaga com sucesso!', 'success');
-        closeAllModals();
-        await updateSchedulerBody();
-    } else {
-        showToast(res.message, 'danger');
-    }
+        const res = await StorageManager.assignStaffToEvent(eventId, employeeId, role, rate, goesWithCargo, baseArrivalTime);
+        if (res.success) {
+            showToast('Profissional escalado na vaga com sucesso!', 'success');
+            closeAllModals();
+            await updateSchedulerBody();
+        } else {
+            showToast(res.message, 'danger');
+        }
+    }, 'Escalando...', 'submitStaffPicker');
 };
 
 window.openAssignModal = async (eventId, employeeId, defaultRole, defaultRate) => {
@@ -4736,22 +5509,24 @@ window.editScaleAssignmentModal = (eventId, employeeId, currentRole, currentRate
 
 window.submitScaleAssignment = async (event) => {
     event.preventDefault();
-    const eventId = document.getElementById('assign-event-id').value;
-    const employeeId = document.getElementById('assign-employee-id').value;
-    const role = document.getElementById('assign-role').value;
-    const rate = document.getElementById('assign-rate').value;
-    const goesWithCargo = document.getElementById('assign-goes-with-cargo').checked ? 1 : 0;
-    const baseArrivalTime = goesWithCargo ? document.getElementById('assign-base-arrival-time').value : '';
+    return window.withButtonLock(event, async () => {
+        const eventId = document.getElementById('assign-event-id').value;
+        const employeeId = document.getElementById('assign-employee-id').value;
+        const role = document.getElementById('assign-role').value;
+        const rate = document.getElementById('assign-rate').value;
+        const goesWithCargo = document.getElementById('assign-goes-with-cargo').checked ? 1 : 0;
+        const baseArrivalTime = goesWithCargo ? document.getElementById('assign-base-arrival-time').value : '';
 
-    const res = await StorageManager.assignStaffToEvent(eventId, employeeId, role, rate, goesWithCargo, baseArrivalTime);
+        const res = await StorageManager.assignStaffToEvent(eventId, employeeId, role, rate, goesWithCargo, baseArrivalTime);
 
-    if (res.success) {
-        showToast('Escala de colaborador salva com sucesso!', 'success');
-        closeAllModals();
-        await updateSchedulerBody();
-    } else {
-        showToast(res.message, 'danger');
-    }
+        if (res.success) {
+            showToast('Escala de colaborador salva com sucesso!', 'success');
+            closeAllModals();
+            await updateSchedulerBody();
+        } else {
+            showToast(res.message, 'danger');
+        }
+    }, 'Salvando...', 'submitScaleAssignment');
 };
 
 window.removeEmployeeFromScale = async (eventId, employeeId) => {
@@ -5189,6 +5964,7 @@ window.quickFillRemainingAmount = async () => {
 
 window.submitNewPaymentEntry = async (e) => {
     e.preventDefault();
+    return window.withButtonLock(e, async () => {
     const eventId = document.getElementById('pay-history-event-id').value;
     const date = document.getElementById('pay-entry-date').value;
     const amount = parseFloat(document.getElementById('pay-entry-amount').value) || 0;
@@ -5235,6 +6011,7 @@ window.submitNewPaymentEntry = async (e) => {
     } else {
         showToast('Erro ao registrar entrada.', 'danger');
     }
+    }, 'Registrando...', 'submitNewPaymentEntry');
 };
 
 window.deletePaymentEntry = async (eventId, entryId) => {
@@ -5504,6 +6281,7 @@ async function renderSettingsVehicles() {
 // Add a new company vehicle from Settings form
 window.addCompanyVehicle = async (event) => {
     event.preventDefault();
+    return window.withButtonLock(event, async () => {
     const name = document.getElementById('vehicle-name-input').value.trim();
     const plate = document.getElementById('vehicle-plate-input').value.trim().toUpperCase();
     const type = document.getElementById('vehicle-type-input').value;
@@ -5545,6 +6323,7 @@ window.addCompanyVehicle = async (event) => {
     } catch (e) {
         showToast('Erro de conexão ao salvar veículo.', 'danger');
     }
+    }, 'Adicionando...', 'addCompanyVehicle');
 };
 
 // Delete a vehicle from Settings
@@ -5806,6 +6585,7 @@ window.togglePixSettingsFields = (isChecked) => {
 
 window.updatePixSettings = async (event) => {
     event.preventDefault();
+    return window.withButtonLock(event, async () => {
     const enabled = document.getElementById('settings-pix-enabled').checked;
     const provider = document.getElementById('settings-pix-provider').value;
     const key = document.getElementById('settings-pix-key').value.trim();
@@ -5836,12 +6616,13 @@ window.updatePixSettings = async (event) => {
     } catch (e) {
         showToast('Erro de rede ao salvar configurações PIX.', 'danger');
     }
+    }, 'Salvando...', 'updatePixSettings');
 };
 
 // Update company settings from Settings view
 window.updateCompanySettings = async (event) => {
     event.preventDefault();
-
+    return window.withButtonLock(event, async () => {
     const name = document.getElementById('company-name-input').value.trim();
     const cnpj = document.getElementById('company-cnpj-input').value.trim();
     const address = document.getElementById('company-address-input').value.trim();
@@ -5875,10 +6656,12 @@ window.updateCompanySettings = async (event) => {
     } catch (e) {
         showToast('Erro de rede ao salvar configurações.', 'danger');
     }
+    }, 'Salvando...', 'updateCompanySettings');
 };
 
 window.updateCapacitySettings = async (event) => {
     event.preventDefault();
+    return window.withButtonLock(event, async () => {
     const limit = document.getElementById('settings-ovens-limit').value;
     if (!limit) {
         showToast('O limite de fornos é obrigatório!', 'danger');
@@ -5903,6 +6686,7 @@ window.updateCapacitySettings = async (event) => {
     } catch (e) {
         showToast('Erro de rede ao salvar configurações.', 'danger');
     }
+    }, 'Salvando...', 'updateCapacitySettings');
 };
 
 window.updateLockSettings = async (event) => {
@@ -6713,6 +7497,7 @@ window.printContractDirectly = async (evtId) => {
 };
 
 window.submitContractSignature = async () => {
+    return window.withButtonLock('#modal-contract-sign .btn-primary', async () => {
     const signName = document.getElementById('sign-client-name').value.trim();
     const signCPF = document.getElementById('sign-client-cpf').value.trim();
 
@@ -6754,6 +7539,7 @@ window.submitContractSignature = async () => {
     } catch (err) {
         showToast('Erro ao conectar ao servidor.', 'danger');
     }
+    }, 'Assinando...', 'submitContractSignature');
 };
 
 window.updateCredentials = async (event) => {
@@ -6792,7 +7578,7 @@ window.updateCredentials = async (event) => {
 // Database-Driven Login and Logout
 window.handleLogin = async (event) => {
     event.preventDefault();
-
+    return window.withButtonLock(event, async () => {
     // Captcha Validation Check (Google reCAPTCHA v2)
     const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const recaptchaToken = typeof grecaptcha !== 'undefined' ? grecaptcha.getResponse() : '';
@@ -6846,6 +7632,7 @@ window.handleLogin = async (event) => {
             }, 10);
         }
     }
+    }, 'Entrando...', 'handleLogin');
 };
 
 window.handleLogout = () => {
@@ -7287,6 +8074,7 @@ window.handleUserRoleChange = (role) => {
 
 window.saveUserForm = async (event) => {
     event.preventDefault();
+    return window.withButtonLock(event, async () => {
     const id = document.getElementById('user-editing-id').value;
     const username = document.getElementById('user-username').value.trim();
     const password = document.getElementById('user-password').value;
@@ -7343,6 +8131,7 @@ window.saveUserForm = async (event) => {
     } else {
         showToast('Erro ao gravar dados do usuário. Tente outro nome de usuário.', 'danger');
     }
+    }, 'Salvando...', 'saveUserForm');
 };
 
 window.deleteUserConfirm = async (id, name) => {
@@ -7853,6 +8642,7 @@ window.removeTicketImage = () => {
 
 window.submitSupportTicket = async (event) => {
     event.preventDefault();
+    return window.withButtonLock(event, async () => {
     if (!window.currentUser) {
         showToast('Você precisa estar logado para abrir um chamado!', 'danger');
         return;
@@ -7884,6 +8674,7 @@ window.submitSupportTicket = async (event) => {
     } else {
         showToast('Erro ao enviar chamado de suporte.', 'danger');
     }
+    }, 'Enviando...', 'submitSupportTicket');
 };
 
 window.validatePasswordStrengthIndicator = () => {
@@ -7914,6 +8705,7 @@ window.validatePasswordStrengthIndicator = () => {
 window.submitChangePassword = async (event) => {
     event.preventDefault();
     if (!window.currentUser) return;
+    return window.withButtonLock(event, async () => {
 
     const currentPassword = document.getElementById('pwd-current').value;
     const newPassword = document.getElementById('pwd-new').value;
@@ -7957,6 +8749,7 @@ window.submitChangePassword = async (event) => {
     } else {
         showToast(res.message || 'Erro ao alterar a senha.', 'danger');
     }
+    }, 'Alterando...', 'submitChangePassword');
 };
 
 async function renderTicketsList() {
@@ -8223,6 +9016,7 @@ async function loadChatMessages(ticketId, shouldScroll = true) {
 window.sendChatMessage = async (event) => {
     event.preventDefault();
     if (!window.currentUser || !window.activeChatTicketId) return;
+    return window.withButtonLock(event, async () => {
 
     const input = document.getElementById('chat-input-message');
     const message = input.value.trim();
@@ -8238,6 +9032,7 @@ window.sendChatMessage = async (event) => {
     } else {
         showToast('Erro ao enviar mensagem.', 'danger');
     }
+    }, null, 'sendChatMessage');
 };
 
 // --- 📊 SYSTEM AUDIT LOG SYSTEM FRONTEND ENGINE ---
@@ -9086,6 +9881,7 @@ window.removeProfilePicture = () => {
 window.submitUserProfile = async (event) => {
     if (event) event.preventDefault();
     if (!window.currentUser) return;
+    return window.withButtonLock(event || '#modal-user-profile .btn-primary', async () => {
 
     const username = document.getElementById('profile-username').value.trim();
     if (!username) {
@@ -9145,6 +9941,7 @@ window.submitUserProfile = async (event) => {
     } else {
         showToast(res.error || 'Erro ao atualizar perfil.', 'danger');
     }
+    }, 'Salvando...', 'submitUserProfile');
 };
 
 // --- 📄 CONTRACTS PAGINATION HANDLER ---

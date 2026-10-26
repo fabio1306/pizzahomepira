@@ -12,7 +12,7 @@ const PixService = require('./pixService');
 
 const app = express();
 const PORT = process.env.PORT || 3009;
-const SYSTEM_VERSION = '1.0.31';
+const SYSTEM_VERSION = '1.0.32';
 const JWT_SECRET = process.env.JWT_SECRET || 'pizza_home_default_jwt_secret_key_2026';
 
 // Password Hashing and Verification Utilities
@@ -3390,49 +3390,119 @@ app.get('/api/audit', async (req, res) => {
     }
 });
 
-// GET geocode coordinates for an address with DB cache & proxy
+// GET geocode coordinates for an address with DB cache & hybrid high-precision proxy (ArcGIS + Nominatim)
 app.get('/api/geocode', async (req, res) => {
     try {
         const query = req.query.q;
+        const forceRefresh = req.query.refresh === '1';
         if (!query) {
             return res.status(400).json({ error: 'Parâmetro q é obrigatório.' });
         }
-        
-        const cacheKey = query.trim().toLowerCase();
-        
-        // 1. Check cache first
-        const [cached] = await dbPool.query('SELECT lat, lon FROM geocode_cache WHERE query_key = ?', [cacheKey]);
-        if (cached.length > 0) {
-            return res.json({ lat: parseFloat(cached[0].lat), lon: parseFloat(cached[0].lon), source: 'cache' });
+
+        const normalizedQuery = query.trim().toLowerCase().replace(/\s+/g, ' ');
+        const cacheKey = `v2:${normalizedQuery}`.slice(0, 250);
+
+        // 1. Check cache first (unless refresh requested)
+        if (!forceRefresh) {
+            const [cached] = await dbPool.query('SELECT lat, lon FROM geocode_cache WHERE query_key = ?', [cacheKey]);
+            if (cached.length > 0) {
+                return res.json({ lat: parseFloat(cached[0].lat), lon: parseFloat(cached[0].lon), source: 'cache', precision: 'cached' });
+            }
         }
-        
-        // 2. Fetch from Nominatim (restricted to Brazil and SP state viewbox if specified)
+
+        // 2. Primary High-Precision Geocoder: ArcGIS World Geocoding Service (exact house-number interpolation for Brazil/SP)
+        try {
+            const arcgisUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&SingleLine=${encodeURIComponent(query)}&countryCode=BRA&searchExtent=-53.1,-25.3,-44.1,-19.8&outFields=Addr_type,Match_addr,StName,AddNum&maxLocations=3`;
+            const arcRes = await fetch(arcgisUrl, {
+                headers: { 'User-Agent': 'PizzaHomeLogisticsApp/2.0 (admin@pizzahome.com.br)' }
+            });
+            if (arcRes.ok) {
+                const arcData = await arcRes.json();
+                if (arcData && Array.isArray(arcData.candidates) && arcData.candidates.length > 0) {
+                    const best = arcData.candidates.find(c =>
+                        c.score >= 82 &&
+                        ['PointAddress', 'Subaddress', 'StreetAddress', 'StreetInt', 'StreetName', 'POI', 'PostalExt', 'Postal'].includes(c.attributes?.Addr_type)
+                    ) || (arcData.candidates[0].score >= 85 ? arcData.candidates[0] : null);
+
+                    if (best && best.location && best.location.y && best.location.x) {
+                        const lat = parseFloat(best.location.y);
+                        const lon = parseFloat(best.location.x);
+                        const addrType = best.attributes?.Addr_type || 'Address';
+
+                        await dbPool.query(
+                            'INSERT INTO geocode_cache (query_key, lat, lon) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE lat = VALUES(lat), lon = VALUES(lon)',
+                            [cacheKey, lat, lon]
+                        );
+
+                        return res.json({
+                            lat,
+                            lon,
+                            source: 'arcgis',
+                            precision: ['PointAddress', 'Subaddress', 'StreetAddress'].includes(addrType) ? 'exact' : 'street',
+                            matchedAddress: best.address
+                        });
+                    }
+                }
+            }
+        } catch (arcErr) {
+            console.warn('ArcGIS geocode warning (falling back to Nominatim):', arcErr.message);
+        }
+
+        // 3. Fallback: Nominatim (restricted to Brazil and SP state viewbox)
         const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&viewbox=-53.1,-25.3,-44.1,-19.8&bounded=1&q=${encodeURIComponent(query)}`;
-        
+
         const response = await fetch(url, {
             headers: {
-                'User-Agent': 'PizzaHomeLogisticsApp/1.0 (admin@pizzahome.com.br)'
+                'User-Agent': 'PizzaHomeLogisticsApp/2.0 (admin@pizzahome.com.br)'
             }
         });
-        
+
         if (!response.ok) {
             throw new Error(`Nominatim retornou status ${response.status}`);
         }
-        
+
         const data = await response.json();
         if (data && data.length > 0) {
             const lat = parseFloat(data[0].lat);
             const lon = parseFloat(data[0].lon);
-            
-            // 3. Save in database cache
-            await dbPool.query('INSERT IGNORE INTO geocode_cache (query_key, lat, lon) VALUES (?, ?, ?)', [cacheKey, lat, lon]);
-            
-            return res.json({ lat, lon, source: 'network' });
+
+            await dbPool.query(
+                'INSERT INTO geocode_cache (query_key, lat, lon) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE lat = VALUES(lat), lon = VALUES(lon)',
+                [cacheKey, lat, lon]
+            );
+
+            return res.json({
+                lat,
+                lon,
+                source: 'nominatim',
+                precision: data[0].addresstype === 'building' || data[0].addresstype === 'house' ? 'exact' : 'approximate',
+                matchedAddress: data[0].display_name
+            });
         }
-        
-        return res.status(404).json({ error: 'Endereço não localizado pelo Nominatim.' });
+
+        return res.status(404).json({ error: 'Endereço não localizado.' });
     } catch (err) {
         console.error('Erro no geocode proxy:', err);
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// POST manual coordinate override for an address (when user drags a pin on the map)
+app.post('/api/geocode/override', async (req, res) => {
+    try {
+        const { q, lat, lon } = req.body;
+        if (!q || typeof lat !== 'number' || typeof lon !== 'number') {
+            return res.status(400).json({ error: 'Parâmetros q, lat e lon são obrigatórios.' });
+        }
+        const normalizedQuery = q.trim().toLowerCase().replace(/\s+/g, ' ');
+        const cacheKey = `v2:${normalizedQuery}`.slice(0, 250);
+        await dbPool.query(
+            'INSERT INTO geocode_cache (query_key, lat, lon) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE lat = VALUES(lat), lon = VALUES(lon)',
+            [cacheKey, lat, lon]
+        );
+        res.json({ success: true, lat, lon });
+    } catch (err) {
+        console.error('Erro ao salvar override de geocode:', err);
         res.status(500).json({ error: err.message });
     }
 });
