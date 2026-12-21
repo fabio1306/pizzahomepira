@@ -2,14 +2,41 @@
 
 const API_BASE = ''; // Same origin
 
+// Token JWT do sistema (salvo no login, no mesmo lugar que o usuário: local ou de sessão)
+window.getSystemToken = function () {
+    return localStorage.getItem('pizza_home_user_token') || sessionStorage.getItem('pizza_home_user_token');
+};
+window.setSystemToken = function (token, remember) {
+    if (remember) {
+        localStorage.setItem('pizza_home_user_token', token);
+        sessionStorage.removeItem('pizza_home_user_token');
+    } else {
+        sessionStorage.setItem('pizza_home_user_token', token);
+        localStorage.removeItem('pizza_home_user_token');
+    }
+};
+window.clearSystemSession = function () {
+    ['pizza_home_active_user', 'pizza_home_user_token'].forEach(k => {
+        localStorage.removeItem(k);
+        sessionStorage.removeItem(k);
+    });
+};
+
 // Intercept window.fetch to automatically inject X-Audit-User and Authorization headers
 const originalFetch = window.fetch;
+let sessionExpiredHandled = false;
 window.fetch = function (url, options = {}) {
-    if (typeof url === 'string' && (url.startsWith('/api') || url.includes('/api/'))) {
+    const isApi = typeof url === 'string' && (url.startsWith('/api') || url.includes('/api/'));
+    let sentToken = false;
+    if (isApi) {
         options.headers = options.headers || {};
-        let token = localStorage.getItem('pizza_home_admin_token') || sessionStorage.getItem('pizza_home_admin_token') || localStorage.getItem('pizza_home_user_token');
+        const isAdminApi = url.includes('/api/admin/');
+        const token = isAdminApi
+            ? (localStorage.getItem('pizza_home_admin_token') || sessionStorage.getItem('pizza_home_admin_token'))
+            : window.getSystemToken();
         if (token && !options.headers['Authorization'] && !options.headers['authorization']) {
             options.headers['Authorization'] = `Bearer ${token}`;
+            sentToken = !isAdminApi;
         }
         let userStr = localStorage.getItem('pizza_home_active_user') || sessionStorage.getItem('pizza_home_active_user');
         if (userStr) {
@@ -21,7 +48,23 @@ window.fetch = function (url, options = {}) {
             } catch (e) {}
         }
     }
-    return originalFetch(url, options);
+    const request = originalFetch(url, options);
+    if (!isApi) return request;
+    return request.then(res => {
+        // Renovação automática do token enviada pelo servidor
+        const refreshed = res.headers.get('X-Refresh-Token');
+        if (refreshed) {
+            window.setSystemToken(refreshed, !!localStorage.getItem('pizza_home_user_token'));
+        }
+        // Sessão expirada/inválida: volta para a tela de login (uma única vez)
+        if (res.status === 401 && sentToken && !sessionExpiredHandled) {
+            sessionExpiredHandled = true;
+            window.clearSystemSession();
+            localStorage.setItem('pizza_home_logout_reason', 'expired');
+            setTimeout(() => location.reload(), 50);
+        }
+        return res;
+    });
 };
 
 class StorageManager {

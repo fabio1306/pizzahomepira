@@ -705,7 +705,7 @@
             
             // Fetch company settings first
             try {
-                const settingsRes = await fetch('/api/settings');
+                const settingsRes = await fetch('/api/public/company-info');
                 if (settingsRes.ok) {
                     const settings = await settingsRes.json();
                     if (settings.company_name) companyConfigs.company_name = settings.company_name;
@@ -729,10 +729,9 @@
             }
 
             try {
-                const eventsRes = await fetch('/api/events');
+                const eventsRes = await fetch(`/api/public/contract/${encodeURIComponent(eventId)}`);
                 if (eventsRes.ok) {
-                    const events = await eventsRes.json();
-                    eventData = events.find(e => e.id === eventId);
+                    eventData = await eventsRes.json();
                 }
             } catch (e) {
                 console.error(e);

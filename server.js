@@ -13,7 +13,26 @@ const PixService = require('./pixService');
 const app = express();
 const PORT = process.env.PORT || 3009;
 const SYSTEM_VERSION = '1.0.32';
-const JWT_SECRET = process.env.JWT_SECRET || 'pizza_home_default_jwt_secret_key_2026';
+// Segredo JWT: usa a variável de ambiente; se não existir, gera um aleatório e guarda em uploads/.jwt_secret
+// (pasta persistida pelo volume Docker). Antes havia um valor fixo no código, o que permitia forjar tokens.
+const JWT_SECRET = (() => {
+    if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+    const secretFile = path.join(__dirname, 'uploads', '.jwt_secret');
+    try {
+        if (fs.existsSync(secretFile)) {
+            const saved = fs.readFileSync(secretFile, 'utf8').trim();
+            if (saved.length >= 32) return saved;
+        }
+        fs.mkdirSync(path.dirname(secretFile), { recursive: true });
+        const generated = require('crypto').randomBytes(48).toString('hex');
+        fs.writeFileSync(secretFile, generated, { mode: 0o600 });
+        console.warn('⚠️  JWT_SECRET não definido — segredo aleatório gerado em uploads/.jwt_secret');
+        return generated;
+    } catch (e) {
+        console.warn('⚠️  Não foi possível persistir o segredo JWT; usando um temporário (logins expiram ao reiniciar).', e.message);
+        return require('crypto').randomBytes(48).toString('hex');
+    }
+})();
 
 // Password Hashing and Verification Utilities
 function hashPassword(plainPassword) {
@@ -37,6 +56,58 @@ function verifyPassword(inputPassword, storedPassword) {
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
+// ===================== AUTENTICAÇÃO DA API =====================
+// Toda rota /api exige login (token JWT do sistema), exceto as públicas abaixo.
+// /api/admin/* usa sua própria verificação (requireAdminAuth).
+const SYSTEM_TOKEN_TTL = '12h';
+const PUBLIC_API_ROUTES = [
+    /^\/api\/auth\/login\/?$/,
+    /^\/api\/admin\//,
+    /^\/api\/public\//,
+    /^\/api\/health\/?$/,
+    /^\/api\/version\/?$/,
+    // Página de contrato do cliente (link enviado ao cliente)
+    /^\/api\/events\/[^/]+\/(sign|pix-status|upload-receipt)\/?$/
+];
+
+function signSystemToken(user) {
+    return jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, { expiresIn: SYSTEM_TOKEN_TTL });
+}
+
+function requireApiAuth(req, res, next) {
+    if (!req.path.startsWith('/api/')) return next();
+    if (PUBLIC_API_ROUTES.some(rx => rx.test(req.path))) return next();
+
+    const header = req.headers['authorization'] || '';
+    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    if (!token) return res.status(401).json({ success: false, error: 'Login necessário.', code: 'AUTH_REQUIRED' });
+
+    let decoded;
+    try {
+        decoded = jwt.verify(token, JWT_SECRET);
+    } catch (e) {
+        return res.status(401).json({ success: false, error: 'Sessão expirada. Faça login novamente.', code: 'AUTH_EXPIRED' });
+    }
+    // Tokens do painel do site (/admin) não dão acesso ao sistema de gestão
+    if (decoded.type === 'admin') {
+        return res.status(401).json({ success: false, error: 'Login do sistema necessário.', code: 'AUTH_REQUIRED' });
+    }
+
+    req.user = { id: decoded.id, username: decoded.username, role: decoded.role };
+    // A identidade vem SEMPRE do token — nunca do que o navegador diz
+    req.headers['x-audit-user'] = decoded.username;
+    if (req.body && typeof req.body === 'object' && 'requesterUsername' in req.body) {
+        req.body.requesterUsername = decoded.username;
+    }
+
+    // Renovação automática: se faltar menos de 3h para expirar, devolve um token novo
+    if (decoded.exp && decoded.exp * 1000 - Date.now() < 3 * 3600 * 1000) {
+        res.setHeader('X-Refresh-Token', signSystemToken(decoded));
+    }
+    next();
+}
+app.use(requireApiAuth);
+
 
 // Clean URL Redirect Middleware
 app.use((req, res, next) => {
@@ -68,6 +139,10 @@ app.get('/colaborador', (req, res) => {
 
 app.get('/contrato', (req, res) => {
     res.sendFile(path.join(__dirname, 'contrato.html'));
+});
+
+app.get('/privacidade', (req, res) => {
+    res.sendFile(path.join(__dirname, 'privacidade.html'));
 });
 
 app.get('/home', (req, res) => {
@@ -234,6 +309,33 @@ function hasPagePermission(role, pageName, data) {
 }
 
 // Public API: Get website data and gallery (exclui usuários e permissões de roles da resposta pública)
+// Página de contrato do cliente: só os dados DESTE evento e da empresa (antes baixava todos os eventos)
+app.get('/api/public/contract/:id', async (req, res) => {
+    try {
+        const [rows] = await dbPool.query(`
+            SELECT id, clientName, clientPhone, DATE_FORMAT(date, "%Y-%m-%d") as date, time, duration, guests, price, paidAmount, location, status,
+                   contractSigned, contractSignature, contractSignatureName, contractSignatureCPF,
+                   contractAdults, contractChildren, contractPaymentMethod, contractDuration, courtesy, discount
+            FROM events WHERE id = ?`, [req.params.id]);
+        if (rows.length === 0) return res.status(404).json({ error: 'Contrato não encontrado.' });
+        res.json(rows[0]);
+    } catch (err) {
+        console.error('Erro em /api/public/contract:', err);
+        res.status(500).json({ error: 'Erro ao carregar contrato.' });
+    }
+});
+
+app.get('/api/public/company-info', async (req, res) => {
+    try {
+        const [rows] = await dbPool.query("SELECT cfg_key, cfg_value FROM configs WHERE cfg_key IN ('company_name', 'company_cnpj', 'company_address', 'company_logo')");
+        const info = {};
+        rows.forEach(r => { info[r.cfg_key] = r.cfg_value; });
+        res.json(info);
+    } catch (err) {
+        res.status(500).json({ error: 'Erro ao carregar dados da empresa.' });
+    }
+});
+
 app.get('/api/public/site-data', (req, res) => {
     const data = readSiteData();
     const { users, rolePermissions, popups, ...publicData } = data;
@@ -294,17 +396,6 @@ const requireAdminAuth = (req, res, next) => {
         };
         return next();
     } catch (err) {
-        // Fallback check for legacy admin tokens to ensure smooth transition
-        if (token.startsWith("pizza_home_admin_")) {
-            const parts = token.split('_');
-            if (parts.length >= 6 && parts[2] === "admin") {
-                req.adminUser = {
-                    username: parts[3],
-                    role: parts[4]
-                };
-                return next();
-            }
-        }
         res.status(401).json({ success: false, error: "Sessão inválida ou expirada." });
     }
 };
@@ -713,8 +804,29 @@ app.delete('/api/admin/gallery/:idOrFilename', requireAdminAuth, (req, res) => {
     }
 });
 
-// Serve static web app assets
-app.use(express.static(path.join(__dirname)));
+// Arquivos estáticos: SOMENTE pastas públicas.
+// (Antes a raiz inteira era pública, expondo server.js, site_data.json com senhas, docker-compose.yml etc.)
+const STATIC_OPTS = { dotfiles: 'ignore', index: false };
+['css', 'js', 'img', 'assets'].forEach(dir => {
+    app.use('/' + dir, express.static(path.join(__dirname, dir), STATIC_OPTS));
+});
+// Uploads: nunca deixar o navegador executar HTML/SVG enviado por usuário
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
+    ...STATIC_OPTS,
+    setHeaders: (res, filePath) => {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        if (!/.(png|jpe?g|gif|webp|pdf)$/i.test(filePath)) {
+            res.setHeader('Content-Disposition', 'attachment');
+        }
+    }
+}));
+['manifest.json', 'sw.js', 'favicon.ico', 'robots.txt', 'sitemap.xml'].forEach(file => {
+    app.get('/' + file, (req, res) => {
+        const abs = path.join(__dirname, file);
+        if (!fs.existsSync(abs)) return res.status(404).end();
+        res.sendFile(abs);
+    });
+});
 
 // MySQL DB Connection Configuration (HeidiSQL Local Host or Environment Variables)
 const dbConfig = {
@@ -1181,6 +1293,9 @@ async function initDatabase() {
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         `);
+        for (const col of ['precision_level VARCHAR(20) DEFAULT NULL', 'source VARCHAR(20) DEFAULT NULL']) {
+            try { await dbPool.query('ALTER TABLE geocode_cache ADD COLUMN IF NOT EXISTS ' + col); } catch (e) { try { await dbPool.query('ALTER TABLE geocode_cache ADD COLUMN ' + col); } catch (e2) { /* coluna já existe */ } }
+        }
 
         // 10. Create table `audit_logs` to log system audit records
         await dbPool.query(`
@@ -2955,14 +3070,11 @@ app.post('/api/auth/login', async (req, res) => {
             user.password = hashed;
         }
 
-        const token = jwt.sign(
-            { id: user.id, username: user.username, role: user.role },
-            JWT_SECRET,
-            { expiresIn: '4h' }
-        );
+        const token = signSystemToken(user);
         
         await logAudit(username, 'LOGIN', 'user', user.id, null, { username: user.username, role: user.role }, `Usuário "${username}" realizou login no sistema.`);
-        res.json({ success: true, token, user });
+        const { password: _omitPassword, ...safeUser } = user;
+        res.json({ success: true, token, user: safeUser });
     } catch (err) {
         console.error('Error in POST /api/auth/login:', err);
         res.status(500).json({ success: false, error: err.message });
@@ -3390,120 +3502,261 @@ app.get('/api/audit', async (req, res) => {
     }
 });
 
-// GET geocode coordinates for an address with DB cache & hybrid high-precision proxy (ArcGIS + Nominatim)
+// ===================== GEOCODIFICAÇÃO (rotas / logística) =====================
+// Precisão: 'exact' (número da casa) > 'street' (rua certa, sem número) > 'approximate' (CEP/bairro/cidade)
+const GEO_PRECISION_RANK = { exact: 3, street: 2, approximate: 1 };
+const GEO_BIAS_LOCATION = '-47.6493,-22.7253'; // Piracicaba (lon,lat) — usado só para desempate, não restringe
+
+function geoNormalizeText(str) {
+    return String(str || '')
+        .normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .toLowerCase().replace(/[^a-z0-9 ]/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+}
+
+function geoCityMatches(expectedCity, ...candidates) {
+    const exp = geoNormalizeText(expectedCity);
+    if (!exp) return true;
+    return candidates.some(c => {
+        const n = geoNormalizeText(c);
+        return n && (n === exp || n.includes(exp) || exp.includes(n));
+    });
+}
+
+// Confere se o nome da rua retornado corresponde ao pedido (evita "Rua Manoel Ferreira" virar "Rua Manoel Rodrigues Ferreira")
+const GEO_STREET_STOPWORDS = new Set(['rua', 'r', 'avenida', 'av', 'alameda', 'travessa', 'rodovia', 'estrada', 'praca', 'largo', 'via', 'de', 'da', 'do', 'das', 'dos', 'e']);
+function geoStreetMatches(expectedStreet, matchedText) {
+    const tokens = geoNormalizeText(expectedStreet).split(' ').filter(t => t.length > 1 && !GEO_STREET_STOPWORDS.has(t));
+    if (tokens.length === 0) return true;
+    const matchedTokens = geoNormalizeText(matchedText).split(' ').filter(t => t.length > 1 && !GEO_STREET_STOPWORDS.has(t));
+    // Sequência dos tokens da rua pedida precisa aparecer contígua no endereço encontrado
+    for (let i = 0; i + tokens.length <= matchedTokens.length; i++) {
+        if (tokens.every((t, k) => matchedTokens[i + k] === t)) return true;
+    }
+    return false;
+}
+
+function geoCacheKey(prefix, text) {
+    return `${prefix}:${String(text || '').trim().toLowerCase().replace(/\s+/g, ' ')}`.slice(0, 250);
+}
+
+async function geoCacheGet(key) {
+    if (!dbPool) return null;
+    let rows;
+    try { [rows] = await dbPool.query('SELECT lat, lon, precision_level, source FROM geocode_cache WHERE query_key = ?', [key]); }
+    catch (e) { console.warn('geocode cache indisponível:', e.message); return null; }
+    if (!rows || rows.length === 0) return null;
+    return {
+        lat: parseFloat(rows[0].lat),
+        lon: parseFloat(rows[0].lon),
+        precision: rows[0].precision_level || 'approximate',
+        source: rows[0].source || 'cache'
+    };
+}
+
+async function geoCacheSet(key, lat, lon, precision, source) {
+    if (!dbPool) return;
+    await dbPool.query(
+        `INSERT INTO geocode_cache (query_key, lat, lon, precision_level, source) VALUES (?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE lat = VALUES(lat), lon = VALUES(lon), precision_level = VALUES(precision_level), source = VALUES(source), created_at = CURRENT_TIMESTAMP`,
+        [key, lat, lon, precision, source]
+    );
+}
+
+async function geoFetchJson(url, timeoutMs = 8000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const r = await fetch(url, {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'PizzaHomeLogistics/3.0', 'Accept-Language': 'pt-BR' }
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return await r.json();
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+// ArcGIS: escolhe o melhor candidato que esteja NA CIDADE esperada, priorizando o tipo mais preciso
+async function geocodeArcGIS(query, expectedCity, expectedStreet) {
+    const url = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json` +
+        `&SingleLine=${encodeURIComponent(query)}&countryCode=BRA&location=${GEO_BIAS_LOCATION}` +
+        `&outFields=Addr_type,City,Subregion,Region,Neighborhood,AddNum&maxLocations=6`;
+    const data = await geoFetchJson(url);
+    const candidates = Array.isArray(data && data.candidates) ? data.candidates : [];
+
+    const typePrecision = (t) => {
+        if (['PointAddress', 'Subaddress', 'StreetAddress'].includes(t)) return 'exact';
+        if (['StreetAddressExt', 'StreetInt', 'StreetBetween', 'StreetName', 'StreetMidBlock'].includes(t)) return 'street';
+        return 'approximate';
+    };
+
+    const scored = candidates
+        .filter(c => c && c.location && Number.isFinite(c.location.x) && Number.isFinite(c.location.y) && c.score >= 80)
+        .filter(c => geoCityMatches(expectedCity, c.attributes?.City, c.attributes?.Subregion, c.address))
+        .map(c => {
+            let precision = typePrecision(c.attributes?.Addr_type);
+            if (precision !== 'approximate' && expectedStreet && !geoStreetMatches(expectedStreet, c.address)) precision = 'approximate';
+            return { c, precision };
+        })
+        .sort((a, b) => (GEO_PRECISION_RANK[b.precision] - GEO_PRECISION_RANK[a.precision]) || (b.c.score - a.c.score));
+
+    if (scored.length === 0) return null;
+    const best = scored[0];
+    return {
+        lat: best.c.location.y,
+        lon: best.c.location.x,
+        precision: best.precision,
+        source: 'arcgis',
+        matchedAddress: best.c.address
+    };
+}
+
+// Nominatim (OSM): busca estruturada quando há rua/cidade, livre caso contrário
+async function geocodeNominatim(query, parts) {
+    let url;
+    if (parts.street && parts.city) {
+        const streetParam = parts.number ? `${parts.number} ${parts.street}` : parts.street;
+        url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=3&countrycodes=br` +
+            `&street=${encodeURIComponent(streetParam)}&city=${encodeURIComponent(parts.city)}` +
+            (parts.state ? `&state=${encodeURIComponent(parts.state)}` : '');
+    } else {
+        url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=3&countrycodes=br&q=${encodeURIComponent(query)}`;
+    }
+    const data = await geoFetchJson(url);
+    if (!Array.isArray(data) || data.length === 0) return null;
+
+    const match = data.find(d => {
+        const a = d.address || {};
+        return geoCityMatches(parts.city, a.city, a.town, a.village, a.municipality, d.display_name);
+    });
+    if (!match) return null;
+
+    const addrType = match.addresstype || match.type || '';
+    let precision = 'approximate';
+    if (['house', 'building', 'house_number'].includes(addrType) || (match.address && match.address.house_number)) precision = 'exact';
+    else if (['road', 'street', 'residential', 'pedestrian', 'tertiary', 'secondary', 'primary', 'unclassified', 'living_street'].includes(addrType)) precision = 'street';
+    if (precision !== 'approximate' && parts.street && !geoStreetMatches(parts.street, (match.address && match.address.road) || match.display_name)) precision = 'approximate';
+
+    return {
+        lat: parseFloat(match.lat),
+        lon: parseFloat(match.lon),
+        precision,
+        source: 'nominatim',
+        matchedAddress: match.display_name
+    };
+}
+
+// GET /api/geocode?q=...&city=...&state=...&street=...&number=...&raw=...
+// - raw: endereço original do evento (usado para achar pino ajustado manualmente)
+// - city/street/number: ajudam a validar o resultado e evitar cair em outra cidade
 app.get('/api/geocode', async (req, res) => {
     try {
-        const query = req.query.q;
+        const query = String(req.query.q || '').trim();
+        if (!query) return res.status(400).json({ error: 'Parâmetro q é obrigatório.' });
         const forceRefresh = req.query.refresh === '1';
-        if (!query) {
-            return res.status(400).json({ error: 'Parâmetro q é obrigatório.' });
+        const parts = {
+            street: String(req.query.street || '').trim(),
+            number: String(req.query.number || '').trim(),
+            city: String(req.query.city || '').trim(),
+            state: String(req.query.state || '').trim()
+        };
+        const raw = String(req.query.raw || '').trim();
+
+        // 1. Pino ajustado manualmente (compartilhado entre todos os usuários/dispositivos)
+        if (raw && !forceRefresh) {
+            const override = await geoCacheGet(geoCacheKey('override', raw));
+            if (override) return res.json({ ...override, precision: 'custom', source: 'override' });
         }
 
-        const normalizedQuery = query.trim().toLowerCase().replace(/\s+/g, ' ');
-        const cacheKey = `v2:${normalizedQuery}`.slice(0, 250);
-
-        // 1. Check cache first (unless refresh requested)
+        const cacheKey = geoCacheKey(`v3|${geoNormalizeText(parts.city)}`, query);
         if (!forceRefresh) {
-            const [cached] = await dbPool.query('SELECT lat, lon FROM geocode_cache WHERE query_key = ?', [cacheKey]);
-            if (cached.length > 0) {
-                return res.json({ lat: parseFloat(cached[0].lat), lon: parseFloat(cached[0].lon), source: 'cache', precision: 'cached' });
-            }
+            const cached = await geoCacheGet(cacheKey);
+            if (cached) return res.json({ ...cached, cached: true });
         }
 
-        // 2. Primary High-Precision Geocoder: ArcGIS World Geocoding Service (exact house-number interpolation for Brazil/SP)
+        // 2. ArcGIS e Nominatim — fica com o resultado mais preciso
+        let best = null;
         try {
-            const arcgisUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&SingleLine=${encodeURIComponent(query)}&countryCode=BRA&searchExtent=-53.1,-25.3,-44.1,-19.8&outFields=Addr_type,Match_addr,StName,AddNum&maxLocations=3`;
-            const arcRes = await fetch(arcgisUrl, {
-                headers: { 'User-Agent': 'PizzaHomeLogisticsApp/2.0 (admin@pizzahome.com.br)' }
-            });
-            if (arcRes.ok) {
-                const arcData = await arcRes.json();
-                if (arcData && Array.isArray(arcData.candidates) && arcData.candidates.length > 0) {
-                    const best = arcData.candidates.find(c =>
-                        c.score >= 82 &&
-                        ['PointAddress', 'Subaddress', 'StreetAddress', 'StreetInt', 'StreetName', 'POI', 'PostalExt', 'Postal'].includes(c.attributes?.Addr_type)
-                    ) || (arcData.candidates[0].score >= 85 ? arcData.candidates[0] : null);
-
-                    if (best && best.location && best.location.y && best.location.x) {
-                        const lat = parseFloat(best.location.y);
-                        const lon = parseFloat(best.location.x);
-                        const addrType = best.attributes?.Addr_type || 'Address';
-
-                        await dbPool.query(
-                            'INSERT INTO geocode_cache (query_key, lat, lon) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE lat = VALUES(lat), lon = VALUES(lon)',
-                            [cacheKey, lat, lon]
-                        );
-
-                        return res.json({
-                            lat,
-                            lon,
-                            source: 'arcgis',
-                            precision: ['PointAddress', 'Subaddress', 'StreetAddress'].includes(addrType) ? 'exact' : 'street',
-                            matchedAddress: best.address
-                        });
-                    }
-                }
+            best = await geocodeArcGIS(query, parts.city, parts.street);
+        } catch (e) {
+            console.warn('ArcGIS geocode falhou:', e.message);
+        }
+        if (!best || best.precision !== 'exact') {
+            try {
+                const osm = await geocodeNominatim(query, parts);
+                if (osm && (!best || GEO_PRECISION_RANK[osm.precision] > GEO_PRECISION_RANK[best.precision])) best = osm;
+            } catch (e) {
+                console.warn('Nominatim geocode falhou:', e.message);
             }
-        } catch (arcErr) {
-            console.warn('ArcGIS geocode warning (falling back to Nominatim):', arcErr.message);
         }
 
-        // 3. Fallback: Nominatim (restricted to Brazil and SP state viewbox)
-        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&viewbox=-53.1,-25.3,-44.1,-19.8&bounded=1&q=${encodeURIComponent(query)}`;
+        if (!best) return res.status(404).json({ error: 'Endereço não localizado.' });
 
-        const response = await fetch(url, {
-            headers: {
-                'User-Agent': 'PizzaHomeLogisticsApp/2.0 (admin@pizzahome.com.br)'
-            }
-        });
-
-        if (!response.ok) {
-            throw new Error(`Nominatim retornou status ${response.status}`);
-        }
-
-        const data = await response.json();
-        if (data && data.length > 0) {
-            const lat = parseFloat(data[0].lat);
-            const lon = parseFloat(data[0].lon);
-
-            await dbPool.query(
-                'INSERT INTO geocode_cache (query_key, lat, lon) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE lat = VALUES(lat), lon = VALUES(lon)',
-                [cacheKey, lat, lon]
-            );
-
-            return res.json({
-                lat,
-                lon,
-                source: 'nominatim',
-                precision: data[0].addresstype === 'building' || data[0].addresstype === 'house' ? 'exact' : 'approximate',
-                matchedAddress: data[0].display_name
-            });
-        }
-
-        return res.status(404).json({ error: 'Endereço não localizado.' });
+        geoCacheSet(cacheKey, best.lat, best.lon, best.precision, best.source).catch(e => console.warn('Falha ao gravar cache de geocode:', e.message));
+        res.json(best);
     } catch (err) {
         console.error('Erro no geocode proxy:', err);
         res.status(500).json({ error: err.message });
     }
 });
 
-// POST manual coordinate override for an address (when user drags a pin on the map)
+// POST pino ajustado manualmente (arrastado no mapa). Envie { raw, lat, lon } — ou { raw, reset: true } para remover.
 app.post('/api/geocode/override', async (req, res) => {
     try {
-        const { q, lat, lon } = req.body;
-        if (!q || typeof lat !== 'number' || typeof lon !== 'number') {
-            return res.status(400).json({ error: 'Parâmetros q, lat e lon são obrigatórios.' });
+        const raw = String((req.body && (req.body.raw || req.body.q)) || '').trim();
+        if (!raw) return res.status(400).json({ error: 'Parâmetro raw é obrigatório.' });
+        const key = geoCacheKey('override', raw);
+
+        if (req.body.reset) {
+            await dbPool.query('DELETE FROM geocode_cache WHERE query_key = ?', [key]);
+            return res.json({ success: true, reset: true });
         }
-        const normalizedQuery = q.trim().toLowerCase().replace(/\s+/g, ' ');
-        const cacheKey = `v2:${normalizedQuery}`.slice(0, 250);
-        await dbPool.query(
-            'INSERT INTO geocode_cache (query_key, lat, lon) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE lat = VALUES(lat), lon = VALUES(lon)',
-            [cacheKey, lat, lon]
-        );
+
+        const lat = Number(req.body.lat);
+        const lon = Number(req.body.lon);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+            return res.status(400).json({ error: 'lat e lon inválidos.' });
+        }
+        await geoCacheSet(key, lat, lon, 'custom', 'override');
         res.json({ success: true, lat, lon });
     } catch (err) {
         console.error('Erro ao salvar override de geocode:', err);
         res.status(500).json({ error: err.message });
+    }
+});
+
+// GET /api/route?points=lat,lon;lat,lon;... — proxy OSRM com cache em memória (evita bloqueio do servidor público)
+const routeCache = new Map();
+app.get('/api/route', async (req, res) => {
+    try {
+        const pts = String(req.query.points || '').split(';')
+            .map(p => p.split(',').map(Number))
+            .filter(p => p.length === 2 && p.every(Number.isFinite));
+        if (pts.length < 2 || pts.length > 25) return res.status(400).json({ error: 'Informe entre 2 e 25 pontos.' });
+
+        const key = pts.map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join(';');
+        const hit = routeCache.get(key);
+        if (hit && Date.now() - hit.t < 6 * 60 * 60 * 1000) return res.json(hit.data);
+
+        const coords = pts.map(p => `${p[1]},${p[0]}`).join(';');
+        const data = await geoFetchJson(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`, 12000);
+        if (!data || !Array.isArray(data.routes) || !data.routes[0]) return res.status(502).json({ error: 'Rota não encontrada.' });
+
+        const r = data.routes[0];
+        const payload = {
+            distance: r.distance,
+            duration: r.duration,
+            legs: (r.legs || []).map(l => ({ distance: l.distance, duration: l.duration })),
+            geometry: r.geometry
+        };
+        if (routeCache.size > 500) routeCache.delete(routeCache.keys().next().value);
+        routeCache.set(key, { t: Date.now(), data: payload });
+        res.json(payload);
+    } catch (err) {
+        console.warn('Erro no proxy de rota:', err.message);
+        res.status(502).json({ error: 'Serviço de rotas indisponível.' });
     }
 });
 

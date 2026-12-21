@@ -230,6 +230,11 @@ function checkAuthentication() {
             }
         }
     }
+    // Sem token de acesso (ex.: login feito antes da atualização de segurança) → precisa logar de novo
+    if (userStr && !window.getSystemToken()) {
+        window.clearSystemSession();
+        userStr = null;
+    }
     const overlay = document.getElementById('login-overlay');
     const displayUser = document.getElementById('sidebar-display-username');
 
@@ -2346,7 +2351,7 @@ async function openLogisticsModal(dateStr, dayEvents) {
                 showLogisticsLoader(`Geocodificando endereço ${i + 1} de ${dayEvents.length}: ${evt.clientName || 'Cliente'}...`);
                 const geoResult = await geocodeForLogistics(evt.location, i, evt.id);
                 const coords = geoResult.coords || geoResult;
-                const precision = geoResult.precision || 'exact';
+                const precision = geoResult.precision || 'approximate';
                 const parsed = parseLocation(evt.location);
                 const city = (parsed.city || '').toLowerCase().trim();
                 const isLocal = !city || city.includes('piracicaba') || city === '';
@@ -2532,8 +2537,12 @@ function renderLogisticsEventsList() {
         if (evtCoordObj) {
             if (evtCoordObj.precision === 'custom') {
                 precisionBadge = `<span style="font-size:9px; color:#38bdf8; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); border-radius:4px; padding:1px 5px;" title="Posição ajustada manualmente no mapa">📌 Ajustado</span>`;
+            } else if (evtCoordObj.precision === 'street') {
+                precisionBadge = `<span style="font-size:9px; color:#a3e635; background:rgba(163,230,53,0.12); border:1px solid rgba(163,230,53,0.3); border-radius:4px; padding:1px 5px;" title="Rua encontrada, mas sem o número exato — confira o pino no mapa">🛣️ Rua</span>`;
             } else if (evtCoordObj.precision === 'approximate') {
-                precisionBadge = `<span style="font-size:9px; color:#f59e0b; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); border-radius:4px; padding:1px 5px;" title="Endereço aproximado — clique para ver no mapa e arraste o pino se necessário">⚠️ Aprox.</span>`;
+                precisionBadge = `<span style="font-size:9px; color:#f59e0b; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); border-radius:4px; padding:1px 5px;" title="Só foi possível localizar o bairro/CEP/cidade — arraste o pino até o local correto">⚠️ Aprox.</span>`;
+            } else if (evtCoordObj.precision === 'unknown') {
+                precisionBadge = `<span style="font-size:9px; color:#f87171; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); border-radius:4px; padding:1px 5px;" title="Endereço não localizado — o pino foi colocado na base. Arraste-o até o local do evento">❌ Não localizado</span>`;
             }
         }
 
@@ -3142,13 +3151,18 @@ window.resetLogisticsEventPin = async (eventId) => {
     if (state.customCoords) {
         delete state.customCoords[eventId];
     }
-    localStorage.removeItem(`geocode_custom_${(evtObj.location || '').trim()}`);
+    const rawLoc = (evtObj.location || '').trim();
+    localStorage.removeItem(`geocode_custom_${rawLoc}`);
+    localStorage.removeItem(`geocode_cache_v3_${rawLoc.toLowerCase()}`);
+    try {
+        await fetch('/api/geocode/override', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ raw: rawLoc, reset: true }) });
+    } catch (e) { }
 
     showLogisticsLoader('Recalculando localização original do endereço...');
     try {
         const geoRes = await geocodeForLogistics(evtObj.location, 0, eventId, true);
         evtObj.coords = geoRes.coords || geoRes;
-        evtObj.precision = geoRes.precision || 'exact';
+        evtObj.precision = geoRes.precision || 'approximate';
         renderLogisticsEventsList();
         await drawLogisticsRoutes(state._eventsWithCoords);
         showToast('Pino restaurado para o endereço original!', 'info');
@@ -3292,147 +3306,121 @@ function normalizeAddressPartsForGeocode(parsed) {
     };
 }
 
-// High-precision geocoder for logistics & calendar maps (ArcGIS + Nominatim + Custom Pin Overrides)
+// High-precision geocoder for logistics & calendar maps (backend ArcGIS + OSM com validação de cidade + pinos ajustados)
+// SEMPRE retorna um array [lat, lon] com a propriedade extra .precision:
+//   'custom' (pino arrastado) | 'exact' (número da casa) | 'street' (rua) | 'approximate' (CEP/bairro/cidade) | 'unknown' (não localizado)
+const GEO_CLIENT_RANK = { custom: 5, exact: 3, street: 2, approximate: 1, unknown: 0 };
+const GEO_LOCAL_CACHE_PREFIX = 'geocode_cache_v3_';
+
+function makeGeoResult(coords, precision) {
+    const arr = [Number(coords[0]), Number(coords[1])];
+    arr.precision = precision || 'approximate';
+    arr.coords = arr; // compatibilidade com chamadores que usam res.coords
+    return arr;
+}
+
+// Distância real em km entre dois pontos [lat, lon]
+function haversineKm(a, b) {
+    const R = 6371;
+    const toRad = (d) => d * Math.PI / 180;
+    const dLat = toRad(b[0] - a[0]);
+    const dLon = toRad(b[1] - a[1]);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+}
+
 async function geocodeForLogistics(address, index, eventId = null, forceRefresh = false) {
-    const defaultCenter = LOGISTICS_BASE_COORDS;
     const rawAddr = (address || '').trim();
 
-    // 1. Check if this event has a manually dragged pin override
+    // 1. Pino ajustado manualmente (estado salvo da logística do dia ou deste navegador)
     if (!forceRefresh) {
-        if (eventId && window._logisticsState && window._logisticsState.customCoords && window._logisticsState.customCoords[eventId]) {
-            const custom = window._logisticsState.customCoords[eventId];
-            if (Array.isArray(custom) && custom.length === 2) {
-                return { coords: custom, precision: 'custom' };
-            }
-        }
-        const savedCustomAddr = localStorage.getItem(`geocode_custom_${rawAddr}`);
-        if (savedCustomAddr) {
-            try {
-                const parsedCustom = JSON.parse(savedCustomAddr);
-                if (Array.isArray(parsedCustom) && parsedCustom.length === 2) {
-                    return { coords: parsedCustom, precision: 'custom' };
-                }
-            } catch (e) { }
-        }
+        const custom = eventId && window._logisticsState && window._logisticsState.customCoords && window._logisticsState.customCoords[eventId];
+        if (Array.isArray(custom) && custom.length === 2) return makeGeoResult(custom, 'custom');
+        try {
+            const savedCustom = JSON.parse(localStorage.getItem(`geocode_custom_${rawAddr}`) || 'null');
+            if (Array.isArray(savedCustom) && savedCustom.length === 2) return makeGeoResult(savedCustom, 'custom');
+        } catch (e) { }
     }
 
-    // 2. Check v2 local cache
-    const cacheKey = `geocode_cache_v2_${rawAddr.toLowerCase()}`;
+    // 2. Cache local (só guarda resultados no nível de rua ou melhor)
+    const cacheKey = `${GEO_LOCAL_CACHE_PREFIX}${rawAddr.toLowerCase()}`;
     if (!forceRefresh) {
-        const cached = localStorage.getItem(cacheKey);
-        if (cached) {
-            try {
-                const parsedCache = JSON.parse(cached);
-                if (parsedCache && Array.isArray(parsedCache.coords)) {
-                    return parsedCache;
-                }
-            } catch (e) { }
-        }
+        try {
+            const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+            if (cached && Array.isArray(cached.coords)) return makeGeoResult(cached.coords, cached.precision);
+        } catch (e) { }
     }
+
+    if (!rawAddr) return makeGeoResult(LOGISTICS_BASE_COORDS, 'unknown');
 
     const parsed = parseLocation(rawAddr);
     const norm = normalizeAddressPartsForGeocode(parsed);
 
-    const queryGeocodeService = async (q, stagePrecision) => {
+    let overrideChecked = false;
+    const queryBackend = async (q) => {
+        const params = new URLSearchParams({ q, city: norm.city, state: norm.state, street: norm.street, number: norm.number });
+        if (!overrideChecked) { params.set('raw', rawAddr); overrideChecked = true; }
+        if (forceRefresh) params.set('refresh', '1');
         try {
-            const refreshParam = forceRefresh ? '&refresh=1' : '';
-            const r = await fetch(`/api/geocode?q=${encodeURIComponent(q)}${refreshParam}`);
-            if (r.ok) {
-                const data = await r.json();
-                if (data && data.lat && data.lon) {
-                    return {
-                        coords: [data.lat, data.lon],
-                        precision: data.precision === 'exact' ? 'exact' : stagePrecision
-                    };
-                }
-            }
+            const r = await fetch(`/api/geocode?${params.toString()}`);
+            if (!r.ok) return null;
+            const data = await r.json();
+            const lat = Number(data && data.lat), lon = Number(data && data.lon);
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+            return makeGeoResult([lat, lon], data.precision || 'approximate');
         } catch (e) {
-            console.warn("Proxy de geocodificação do backend falhou, tentando fallback direto:", e);
+            console.warn('Falha ao geocodificar:', q, e);
+            return null;
         }
-
-        try {
-            const arcUrl = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&SingleLine=${encodeURIComponent(q)}&countryCode=BRA&searchExtent=-53.1,-25.3,-44.1,-19.8&outFields=Addr_type&maxLocations=1`;
-            const r = await fetch(arcUrl);
-            if (r.ok) {
-                const d = await r.json();
-                if (d && d.candidates && d.candidates.length > 0 && d.candidates[0].score >= 82) {
-                    const c = d.candidates[0];
-                    return {
-                        coords: [parseFloat(c.location.y), parseFloat(c.location.x)],
-                        precision: ['PointAddress', 'StreetAddress', 'Subaddress'].includes(c.attributes?.Addr_type) ? 'exact' : stagePrecision
-                    };
-                }
-            }
-        } catch (e) { }
-
-        try {
-            const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&viewbox=-53.1,-25.3,-44.1,-19.8&bounded=1&q=${encodeURIComponent(q)}`);
-            const d = await r.json();
-            if (d && d.length > 0) {
-                return {
-                    coords: [parseFloat(d[0].lat), parseFloat(d[0].lon)],
-                    precision: stagePrecision
-                };
-            }
-        } catch (e) { }
-        return null;
     };
 
-    // Slight stagger for uncached requests
-    if (index > 0) {
-        await new Promise(resolve => setTimeout(resolve, Math.min(index * 80, 400)));
-    }
+    // Pequeno espaçamento entre requisições para não estourar limites dos serviços gratuitos
+    if (index > 0) await new Promise(resolve => setTimeout(resolve, Math.min(index * 80, 400)));
 
-    let result = null;
-
-    // Stage 1: Street + Number + Neighborhood + City + State + CEP + Brasil (Maximum specificity)
+    // Estágios do mais específico ao mais genérico. Para no primeiro resultado que atinja a precisão esperada;
+    // caso contrário guarda o melhor encontrado e continua tentando.
+    const streetWithNum = norm.number ? `${norm.street}, ${norm.number}` : norm.street;
+    const stages = [];
     if (norm.street) {
-        const streetWithNum = norm.number ? `${norm.street}, ${norm.number}` : norm.street;
-        const terms = [streetWithNum, norm.neighborhood, norm.city, norm.state, norm.cep, 'Brasil'].filter(Boolean);
-        result = await queryGeocodeService(terms.join(', '), norm.number ? 'exact' : 'street');
+        const expected = norm.number ? 'exact' : 'street';
+        stages.push({ q: [streetWithNum, norm.neighborhood, norm.city, norm.state, 'Brasil'].filter(Boolean).join(', '), expected });
+        stages.push({ q: [streetWithNum, norm.city, norm.state, 'Brasil'].filter(Boolean).join(', '), expected });
+        if (norm.cep) stages.push({ q: [streetWithNum, norm.cep, norm.city, norm.state].filter(Boolean).join(', '), expected });
+        if (norm.number) stages.push({ q: [norm.street, norm.neighborhood, norm.city, norm.state, 'Brasil'].filter(Boolean).join(', '), expected: 'street' });
+    }
+    if (norm.cep) stages.push({ q: `${norm.cep}, ${norm.city}, ${norm.state}, Brasil`, expected: 'approximate' });
+    if (norm.neighborhood) stages.push({ q: `${norm.neighborhood}, ${norm.city}, ${norm.state}, Brasil`, expected: 'approximate' });
+    if (!norm.street && !norm.cep && !norm.neighborhood) stages.push({ q: rawAddr, expected: 'approximate' });
+    stages.push({ q: `${norm.city}, ${norm.state}, Brasil`, expected: 'approximate' });
+
+    let best = null;
+    const tried = new Set();
+    for (const stage of stages) {
+        const key = stage.q.toLowerCase();
+        if (tried.has(key)) continue;
+        tried.add(key);
+        const res = await queryBackend(stage.q);
+        if (!res) continue;
+        // Em empate de precisão "aproximada", CEP/bairro é mais confiável que uma rua com nome parecido
+        const replaceOnTie = best && best.precision === 'approximate' && best._fromStreetStage && stage.expected === 'approximate';
+        if (!best || GEO_CLIENT_RANK[res.precision] > GEO_CLIENT_RANK[best.precision] || (replaceOnTie && res.precision === 'approximate')) {
+            best = res;
+            best._fromStreetStage = stage.expected !== 'approximate';
+        }
+        if (res.precision === 'custom' || GEO_CLIENT_RANK[res.precision] >= GEO_CLIENT_RANK[stage.expected]) break;
+        // Se já temos ao menos a rua, não vale descer para CEP/bairro/cidade
+        if (best && GEO_CLIENT_RANK[best.precision] >= GEO_CLIENT_RANK.street && stage.expected === 'approximate') break;
     }
 
-    // Stage 2: Street + Number + City + State + Brasil (KEEPING the house number while dropping neighborhood!)
-    if (!result && norm.street && norm.number && norm.city) {
-        result = await queryGeocodeService(`${norm.street}, ${norm.number}, ${norm.city}, ${norm.state}, Brasil`, 'exact');
+    if (!best) {
+        // Não localizado: posiciona na base e sinaliza para o usuário ajustar o pino manualmente
+        return makeGeoResult(LOGISTICS_BASE_COORDS, 'unknown');
     }
 
-    // Stage 3: Street + City + State + Brasil (Street-level fallback only if number wasn't matched)
-    if (!result && norm.street && norm.city) {
-        result = await queryGeocodeService(`${norm.street}, ${norm.city}, ${norm.state}, Brasil`, 'street');
+    if (best.precision !== 'custom' && GEO_CLIENT_RANK[best.precision] >= GEO_CLIENT_RANK.street) {
+        try { localStorage.setItem(cacheKey, JSON.stringify({ coords: [best[0], best[1]], precision: best.precision })); } catch (e) { }
     }
-
-    // Stage 4: CEP + City + State + Brasil
-    if (!result && norm.cep) {
-        result = await queryGeocodeService(`${norm.cep}, ${norm.city}, ${norm.state}, Brasil`, 'approximate');
-    }
-
-    // Stage 5: Neighborhood + City + State + Brasil
-    if (!result && norm.neighborhood && norm.city) {
-        result = await queryGeocodeService(`${norm.neighborhood}, ${norm.city}, ${norm.state}, Brasil`, 'approximate');
-    }
-
-    // Stage 6: City + State + Brasil
-    if (!result && norm.city) {
-        result = await queryGeocodeService(`${norm.city}, ${norm.state}, Brasil`, 'approximate');
-    }
-
-    if (!result) {
-        let hash = 0;
-        const str = rawAddr || `evt_${index}`;
-        for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
-        const lat = defaultCenter[0] + (((Math.abs(hash) % 100) / 1000) - 0.05) * 0.15;
-        const lng = defaultCenter[1] + ((((Math.abs(hash) >> 4) % 100) / 1000) - 0.05) * 0.15;
-        result = { coords: [lat, lng], precision: 'approximate' };
-    } else {
-        try {
-            localStorage.setItem(cacheKey, JSON.stringify(result));
-        } catch (e) { }
-    }
-
-    // Support callers expecting either [lat, lon] or { coords, precision }
-    result.coords.precision = result.precision;
-    return result.coords;
+    return best;
 }
 
 // Auto-distribute logistics using Geographic Sector Clustering + Nearest-Neighbor / Time Window ordering
@@ -3471,12 +3459,13 @@ window.autoDistributeLogistics = async (btnOrEvent = null) => {
 
                 // Shift: Almoço (before 16:00) vs Jantar (16:00 onwards)
                 const timeStr = evt.time || '00:00';
-                const shift = timeStr < '16:00' ? 'lunch' : 'dinner';
+                const [shH, shM] = timeStr.split(':').map(Number);
+                const shift = ((shH || 0) * 60 + (shM || 0)) < 16 * 60 ? 'lunch' : 'dinner';
 
                 eventsWithCoords.push({
                     ...evt,
                     coords: [coords[0], coords[1]],
-                    precision: coords.precision || 'exact',
+                    precision: coords.precision || 'approximate',
                     isLocal,
                     angle,
                     shift,
@@ -3491,7 +3480,6 @@ window.autoDistributeLogistics = async (btnOrEvent = null) => {
                 return (h || 0) * 60 + (m || 0);
             };
 
-            const distSq = (a, b) => Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2);
 
             // Sort by polar angle first so nearby neighborhoods stay together in the same vehicle trip
             const localLunch = eventsWithCoords.filter(e => e.isLocal && e.shift === 'lunch').sort((a, b) => a.angle - b.angle);
@@ -3525,21 +3513,29 @@ window.autoDistributeLogistics = async (btnOrEvent = null) => {
                         chunk.push(events[evtIdx]);
                     }
 
-                    // Order stops inside this trip: if times differ by > 45 min, respect time priority; otherwise Nearest-Neighbor from base
+                    // Ordena as paradas: primeiro por janela de horário (eventos com até 45 min de diferença
+                    // formam a mesma janela); dentro de cada janela usa vizinho mais próximo em km reais.
                     const orderedIds = [];
-                    const remaining = [...chunk];
+                    const byTime = [...chunk].sort((a, b) => timeToMinutes(a.time) - timeToMinutes(b.time));
+                    const windows = [];
+                    byTime.forEach(evt => {
+                        const last = windows[windows.length - 1];
+                        if (last && timeToMinutes(evt.time) - timeToMinutes(last[0].time) <= 45) last.push(evt);
+                        else windows.push([evt]);
+                    });
                     let currentPos = base;
-
-                    while (remaining.length > 0) {
-                        remaining.sort((a, b) => {
-                            const tDiff = timeToMinutes(a.time) - timeToMinutes(b.time);
-                            if (Math.abs(tDiff) > 45) return tDiff;
-                            return distSq(currentPos, a.coords) - distSq(currentPos, b.coords);
-                        });
-                        const nextEvt = remaining.shift();
-                        orderedIds.push(nextEvt.id);
-                        currentPos = nextEvt.coords;
-                    }
+                    windows.forEach(win => {
+                        const remaining = [...win];
+                        while (remaining.length > 0) {
+                            let bestIdx = 0;
+                            for (let r = 1; r < remaining.length; r++) {
+                                if (haversineKm(currentPos, remaining[r].coords) < haversineKm(currentPos, remaining[bestIdx].coords)) bestIdx = r;
+                            }
+                            const nextEvt = remaining.splice(bestIdx, 1)[0];
+                            orderedIds.push(nextEvt.id);
+                            currentPos = nextEvt.coords;
+                        }
+                    });
 
                     newAssignments[vehicle.id].trips.push({
                         eventIds: orderedIds,
@@ -3604,7 +3600,7 @@ function createInteractiveLogisticsMarker(evtWithCoords, icon, popupHtml) {
             fetch('/api/geocode/override', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ q: rawAddr, lat: newCoords[0], lon: newCoords[1] })
+                body: JSON.stringify({ raw: rawAddr, lat: newCoords[0], lon: newCoords[1] })
             }).catch(() => { });
         } catch (err) { }
 
@@ -3812,26 +3808,24 @@ async function drawLogisticsRoutes(eventsWithCoords) {
                 let legDurationsSeconds = [];
                 let totalDistanceMeters = 0;
 
-                // Query OSRM to get real driving route coordinates and per-leg travel times
+                // Rota real pelas ruas (proxy OSRM com cache no servidor). As durações do OSRM não consideram
+                // trânsito nem veículo carregado, então aplicamos um fator de correção.
+                const ROUTE_TRAFFIC_FACTOR = 1.25;
                 try {
-                    const coordsString = rawPoints.map(p => `${p[1]},${p[0]}`).join(';');
-                    const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${coordsString}?overview=full&geometries=geojson`;
-                    const osrmRes = await fetch(osrmUrl);
-                    if (osrmRes.ok) {
-                        const osrmData = await osrmRes.json();
-                        if (osrmData.routes && osrmData.routes[0]) {
-                            const routeObj = osrmData.routes[0];
-                            if (routeObj.geometry) {
-                                drawPoints = routeObj.geometry.coordinates.map(c => [c[1], c[0]]);
-                            }
-                            if (Array.isArray(routeObj.legs)) {
-                                legDurationsSeconds = routeObj.legs.map(l => l.duration || 0);
-                            }
-                            totalDistanceMeters = routeObj.distance || 0;
+                    const pointsParam = rawPoints.map(p => `${p[0].toFixed(6)},${p[1].toFixed(6)}`).join(';');
+                    const routeRes = await fetch(`/api/route?points=${encodeURIComponent(pointsParam)}`);
+                    if (routeRes.ok) {
+                        const routeObj = await routeRes.json();
+                        if (routeObj.geometry && Array.isArray(routeObj.geometry.coordinates)) {
+                            drawPoints = routeObj.geometry.coordinates.map(c => [c[1], c[0]]);
                         }
+                        if (Array.isArray(routeObj.legs)) {
+                            legDurationsSeconds = routeObj.legs.map(l => (l.duration || 0) * ROUTE_TRAFFIC_FACTOR);
+                        }
+                        totalDistanceMeters = routeObj.distance || 0;
                     }
                 } catch (err) {
-                    console.warn("Could not fetch road route from OSRM, using straight lines:", err);
+                    console.warn("Não foi possível calcular a rota pelas ruas, usando estimativa em linha reta:", err);
                 }
 
                 // Fallback leg estimation if OSRM was unreachable
@@ -3842,7 +3836,7 @@ async function drawLogisticsRoutes(eventsWithCoords) {
                         const pB = rawPoints[pIdx + 1];
                         const dLat = pB[0] - pA[0];
                         const dLon = pB[1] - pA[1];
-                        const distKm = Math.sqrt(Math.pow(dLat * 111, 2) + Math.pow(dLon * 111 * Math.cos(-22.7253 * Math.PI / 180), 2)) * 1.3;
+                        const distKm = haversineKm(pA, pB) * 1.3; // fator de sinuosidade das ruas
                         totalDistanceMeters += distKm * 1000;
                         legDurationsSeconds.push((distKm / 38) * 3600);
                     }
@@ -4295,7 +4289,7 @@ async function renderEventsList() {
                 <div style="margin-top:6px; margin-bottom: 4px; background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.3); padding: 10px; border-radius: var(--border-radius-sm); display: flex; flex-direction: column; gap: 8px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#eab308; font-weight:600;">
                         <span style="display:flex; align-items:center; gap:4px;"><i data-lucide="file-text" style="width:14px; color:#eab308;"></i> Comprovante PIX Enviado</span>
-                        <a href="${evt.pixReceiptPath}" target="_blank" class="btn btn-secondary btn-sm" style="height:24px; padding:0 8px; font-size:11px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; display:inline-flex; align-items:center; gap:4px;"><i data-lucide="eye" style="width:12px;"></i> Ver</a>
+                        <a href="#" onclick="openProtectedFile('${evt.pixReceiptPath}'); return false;" class="btn btn-secondary btn-sm" style="height:24px; padding:0 8px; font-size:11px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; display:inline-flex; align-items:center; gap:4px;"><i data-lucide="eye" style="width:12px;"></i> Ver</a>
                     </div>
                     <button class="btn btn-primary btn-sm" style="background:#eab308; color:#000; border:none; font-weight:600; font-size:12px; height:28px; width:100%; display:inline-flex; align-items:center; justify-content:center; gap:4px; cursor:pointer;" onclick="confirmPixManual('${evt.id}')">
                         <i data-lucide="check" style="width:14px;"></i> Confirmar e Liberar Contrato
@@ -4313,7 +4307,7 @@ async function renderEventsList() {
             let viewReceiptHtml = '';
             if (evt.pixReceiptPath) {
                 viewReceiptHtml = `
-                    <a href="${evt.pixReceiptPath}" target="_blank" class="btn btn-secondary btn-sm" style="height:20px; padding:0 6px; font-size:10px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; display:inline-flex; align-items:center; gap:4px; margin-left:8px;" title="Ver Comprovante Anexado">
+                    <a href="#" onclick="openProtectedFile('${evt.pixReceiptPath}'); return false;" class="btn btn-secondary btn-sm" style="height:20px; padding:0 6px; font-size:10px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; display:inline-flex; align-items:center; gap:4px; margin-left:8px;" title="Ver Comprovante Anexado">
                         <i data-lucide="eye" style="width:10px; height:10px;"></i> Ver
                     </a>
                 `;
@@ -6870,7 +6864,7 @@ async function renderContracts() {
             let receiptBtn = '';
             if (evt.pixReceiptPath) {
                 receiptBtn = `
-                    <a class="btn btn-secondary btn-sm" href="${evt.pixReceiptPath}" target="_blank" title="Visualizar Comprovante" style="padding: 6px 10px; font-size:12px; height:32px; display:inline-flex; align-items:center; gap:4px; border-color: rgba(234, 179, 8, 0.3); color: #eab308; background: rgba(234, 179, 8, 0.05);">
+                    <a class="btn btn-secondary btn-sm" href="#" onclick="openProtectedFile('${evt.pixReceiptPath}'); return false;" title="Visualizar Comprovante" style="padding: 6px 10px; font-size:12px; height:32px; display:inline-flex; align-items:center; gap:4px; border-color: rgba(234, 179, 8, 0.3); color: #eab308; background: rgba(234, 179, 8, 0.05);">
                         <i data-lucide="eye" style="width:14px; height:14px;"></i> Comprovante
                     </a>
                 `;
@@ -6890,7 +6884,7 @@ async function renderContracts() {
             // Always show receipt link if it was uploaded
             if (evt.pixReceiptPath) {
                 pixActionHtml += `
-                    <a class="btn btn-secondary btn-sm" href="${evt.pixReceiptPath}" target="_blank" title="Visualizar Comprovante" style="padding: 6px 10px; font-size:12px; height:32px; display:inline-flex; align-items:center; gap:4px; border-color: rgba(234, 179, 8, 0.3); color: #eab308; background: rgba(234, 179, 8, 0.05);">
+                    <a class="btn btn-secondary btn-sm" href="#" onclick="openProtectedFile('${evt.pixReceiptPath}'); return false;" title="Visualizar Comprovante" style="padding: 6px 10px; font-size:12px; height:32px; display:inline-flex; align-items:center; gap:4px; border-color: rgba(234, 179, 8, 0.3); color: #eab308; background: rgba(234, 179, 8, 0.05);">
                         <i data-lucide="eye" style="width:14px; height:14px;"></i> Comprovante
                     </a>
                 `;
@@ -7575,6 +7569,21 @@ window.updateCredentials = async (event) => {
     }
 };
 
+// Abre arquivos protegidos por login (ex.: comprovantes) em nova aba, enviando o token de acesso
+window.openProtectedFile = async (url) => {
+    const win = window.open('', '_blank'); // abre já no clique para não ser bloqueado como pop-up
+    try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blobUrl = URL.createObjectURL(await res.blob());
+        if (win) win.location.href = blobUrl; else window.location.href = blobUrl;
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    } catch (e) {
+        if (win) win.close();
+        showToast('Não foi possível abrir o arquivo.', 'danger');
+    }
+};
+
 // Database-Driven Login and Logout
 window.handleLogin = async (event) => {
     event.preventDefault();
@@ -7603,6 +7612,7 @@ window.handleLogin = async (event) => {
     const res = await StorageManager.loginUser(uInput, pInput, recaptchaToken);
 
     if (res.success) {
+        if (res.token) window.setSystemToken(res.token, rememberMe);
         if (rememberMe) {
             localStorage.setItem('pizza_home_active_user', JSON.stringify(res.user));
             localStorage.setItem('pizza_home_remembered_username', uInput);
@@ -7655,8 +7665,7 @@ window.handleLogout = () => {
 };
 
 window.executeLogoutAction = () => {
-    localStorage.removeItem('pizza_home_active_user');
-    sessionStorage.removeItem('pizza_home_active_user');
+    window.clearSystemSession();
     location.reload();
 };
 
@@ -7754,6 +7763,11 @@ function initInactivityTimer() {
         localStorage.removeItem('pizza_home_logout_reason');
         setTimeout(() => {
             showToast('Sessão expirada por inatividade. Faça login novamente! 🔒', 'danger');
+        }, 800);
+    } else if (logoutReason === 'expired') {
+        localStorage.removeItem('pizza_home_logout_reason');
+        setTimeout(() => {
+            showToast('Sua sessão expirou. Faça login novamente! 🔒', 'danger');
         }, 800);
     }
 

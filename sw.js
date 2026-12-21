@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pizza-home-colab-v1';
+const CACHE_NAME = 'pizza-home-colab-v2';
 const ASSETS = [
   '/colaborador',
   '/img/logo.png',
@@ -43,27 +43,25 @@ self.addEventListener('fetch', event => {
   
   if (req.method !== 'GET') return;
 
-  // Stale-While-Revalidate Strategy for API requests (GET only)
+  // APIs: só a agenda do colaborador usa cache (para funcionar offline), e sempre tentando a rede primeiro.
+  // As demais APIs (sistema de gestão) nunca passam pelo cache: dados sempre atuais e protegidos por login.
   if (req.url.includes('/api/')) {
+      if (!req.url.includes('/api/public/agenda/')) return;
       event.respondWith(
-          caches.match(req).then(cachedResponse => {
-              const fetchPromise = fetch(req).then(networkResponse => {
-                  if (networkResponse && networkResponse.status === 200) {
-                      caches.open(CACHE_NAME).then(cache => {
-                          cache.put(req, networkResponse.clone());
-                      });
-                  }
-                  return networkResponse;
-              }).catch(err => {
-                  console.warn('[Service Worker] API Fetch failed (offline):', err);
-              });
-              
-              // Return cached response immediately if available, while fetching in background
-              return cachedResponse || fetchPromise;
-          })
+          fetch(req).then(networkResponse => {
+              if (networkResponse && networkResponse.status === 200) {
+                  const copy = networkResponse.clone();
+                  caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
+              }
+              return networkResponse;
+          }).catch(() => caches.match(req))
       );
       return;
   }
+
+  // Páginas e arquivos fora do app do colaborador não passam pelo service worker
+  const url = new URL(req.url);
+  if (url.origin === self.location.origin && req.mode === 'navigate' && !url.pathname.startsWith('/colaborador')) return;
 
   // Network-First with Cache fallback for static assets
   event.respondWith(

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /sistema
+Disallow: /admin
+Disallow: /colaborador
+Disallow: /contrato
+Disallow: /api/
+Disallow: /uploads/
