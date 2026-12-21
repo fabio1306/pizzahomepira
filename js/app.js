@@ -2063,11 +2063,7 @@ async function openCalendarMap(dateStr, dayEvents) {
     }).setView(defaultCenter, 13);
 
     // Load Dark Matter Map Tiles for beautiful premium dark UI aesthetics
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: 'abcd',
-        maxZoom: 20
-    }).addTo(window.leafletMap);
+    addDarkBaseTiles(window.leafletMap);
 
     const markers = [];
 
@@ -3182,6 +3178,22 @@ window.updateLogisticsDriverAssignment = (vehicleId) => {
 };
 
 // Initialize the Leaflet map for the logistics modal
+// Fundo do mapa: OpenStreetMap (gratuito, sem chave) com filtro escuro para combinar com o tema.
+// (A CARTO passou a exigir chave de API e mostrava a marca d'água "API KEY REQUIRED".)
+function addDarkBaseTiles(map) {
+    if (!document.getElementById('map-dark-tiles-style')) {
+        const style = document.createElement('style');
+        style.id = 'map-dark-tiles-style';
+        style.textContent = '.map-tiles-dark { filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%) saturate(0.6); }';
+        document.head.appendChild(style);
+    }
+    return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+        maxZoom: 19,
+        className: 'map-tiles-dark'
+    }).addTo(map);
+}
+
 function initLogisticsMap() {
     // Remove old map instance
     if (window._logisticsMap) {
@@ -3199,11 +3211,7 @@ function initLogisticsMap() {
         scrollWheelZoom: true
     }).setView(defaultCenter, 12);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: 'abcd',
-        maxZoom: 20
-    }).addTo(window._logisticsMap);
+    addDarkBaseTiles(window._logisticsMap);
 
     // Add base marker (company location — Vila Sônia)
     const baseIcon = L.divIcon({

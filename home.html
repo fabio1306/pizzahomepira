@@ -1,11 +1,11 @@
-<!doctype html>
-<html lang="pt-BR" data-type="place" data-radius="soft" data-buttons="solid" data-motion>
+<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pizza Home - Buffet de Rodízio de Pizza em Domicílio</title>
-    <meta name="description" content="O legítimo rodízio de pizza italiana na sua casa ou evento. Forno profissional de alta temperatura, pizzaiolo qualificado, garçons e ingredientes nobres em Piracicaba e região.">
-    <meta name="theme-color" content="#8b1e1e">
+    <meta name="description" content="O legítimo rodízio de pizza italiana na sua casa ou evento. Forno profissional, pizzaiolo e garçons em Piracicaba, São Carlos e região.">
+    <meta name="theme-color" content="#8b0000">
     <link rel="icon" type="image/png" href="img/logo.png">
     <link rel="apple-touch-icon" href="img/logo.png">
 
@@ -14,7 +14,7 @@
     <meta property="og:locale" content="pt_BR">
     <meta property="og:site_name" content="Pizza Home">
     <meta property="og:title" content="Pizza Home — Rodízio de Pizza Italiana em Domicílio">
-    <meta property="og:description" content="Forno profissional, pizzaiolo e garçons no seu evento. Piracicaba, São Carlos e região (até 200 km).">
+    <meta property="og:description" content="Forno profissional, pizzaiolo e garçons no seu evento. Piracicaba, São Carlos e região.">
     <meta property="og:image" content="/img/gallery1.jpg">
     <meta name="twitter:card" content="summary_large_image">
 
@@ -34,2014 +34,2797 @@
         "sameAs": ["https://www.instagram.com/pizzahome_piracicaba/"]
     }
     </script>
-
-    <!-- Meta Tags para o Design System (taste-skill 2.5) -->
-    <meta name="site-kind" content="other">
-    <meta name="page-type" content="place">
-    <meta name="page-kind" content="place">
-
-    <!-- Fontes Selecionadas pelo start.mjs (Lora serif artesanal + Nunito Sans corpo de texto) -->
+    
+    <!-- Google Fonts: Outfit (headings) & Plus Jakarta Sans (body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..600;1,400..600&family=Nunito+Sans:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- Ícones FontAwesome -->
+    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- Design System taste-skill 2.5 -->
-    <link rel="stylesheet" href="assets/system.css">
-    <link rel="stylesheet" href="assets/ui/cards.css">
-    <link rel="stylesheet" href="assets/motion/motion.css">
-    <link rel="stylesheet" href="assets/layout/layout.css">
-
+    
     <style>
         :root {
-            /* Paleta e Tipografia Refinadas (Gastronomia Artesanal Italiana) */
-            --p-bg: #faf8f5;
-            --p-surface: #f2ece2;
-            --p-surface-card: #ffffff;
-            --p-ink: #1c1815;
-            --p-muted: #6b635b;
-            --p-accent: #8b1e1e;
-            --p-accent-ink: #faf8f5;
-            --p-action: #8b1e1e;
-            --p-action-ink: #ffffff;
-            --p-gold: #c27a29;
-            --p-border: rgba(28, 24, 21, 0.09);
-            --p-border-focus: rgba(139, 30, 30, 0.35);
+            --bg-clean: #ffffff;
+            --bg-card: #ffffff;
+            --bg-gray: #f8fafc;
+            
+            --primary-red: #8b0000; /* Dark Red Brand */
+            --primary-red-glow: #dc2626; /* Bright Red */
+            --primary-red-soft: rgba(220, 38, 38, 0.05);
+            
+            --secondary-yellow: #d97706; /* Warm Gold */
+            --secondary-yellow-glow: #f59e0b;
+            --secondary-yellow-soft: rgba(245, 158, 11, 0.06);
+            
+            --accent-red: #b91c1c;
+            
+            --text-primary: #0f172a; /* Charcoal / Slate 900 */
+            --text-secondary: #334155; /* Slate 700 */
+            --text-muted: #64748b;
+            --text-pure: #ffffff;
+            
+            --border-light: rgba(0, 0, 0, 0.06);
+            --border-hover: rgba(0, 0, 0, 0.12);
+            
+            --font-heading: 'Outfit', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+            
+            --border-radius-sm: 8px;
+            --border-radius-md: 16px;
+            --border-radius-lg: 24px;
+            --border-radius-xl: 40px;
+            
+            --shadow-subtle: 0 4px 20px 0 rgba(0, 0, 0, 0.02);
+            --shadow-premium: 0 10px 30px 0 rgba(139, 0, 0, 0.04);
+            --shadow-hover: 0 16px 40px 0 rgba(139, 0, 0, 0.08);
+        }
 
-            --p-inv-bg: #1c1815;
-            --p-inv-surface: #27221d;
-            --p-inv-ink: #faf8f5;
-            --p-inv-muted: #a49c92;
-            --p-inv-accent: #e28787;
-            --p-inv-action: #ffffff;
-            --p-inv-action-ink: #1c1815;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-            --font-display: "Lora", Georgia, serif;
-            --font-text: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            --display-weight: 500;
-            --display-tracking: -0.015em;
-
-            --container: 1240px;
-            --radius-card: 14px;
-            --radius-btn: 8px;
-            --shadow-soft: 0 4px 20px -2px rgba(28, 24, 21, 0.05);
-            --shadow-lift: 0 12px 32px -4px rgba(28, 24, 21, 0.10);
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+            width: 100%;
+            touch-action: manipulation;
         }
 
         body {
-            background-color: var(--p-bg);
-            color: var(--p-ink);
-            font-family: var(--font-text);
-            font-size: 16px;
-            line-height: 1.6;
-            margin: 0;
-            padding: 0;
+            background-color: var(--bg-clean);
+            color: var(--text-primary);
+            font-family: var(--font-body);
             overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
+            width: 100%;
+            position: relative;
+            line-height: 1.6;
+            touch-action: manipulation;
         }
 
-        /* ---------------- TOPO ANÚNCIO DINÂMICO ---------------- */
+        /* Ambient Glow Backgrounds for Light Theme */
+        .ambient-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            filter: blur(150px);
+            opacity: 0.35;
+        }
+        .glow-1 {
+            top: -100px;
+            right: -100px;
+            background: radial-gradient(circle, rgba(220, 38, 38, 0.08) 0%, transparent 70%);
+        }
+        .glow-2 {
+            top: 45%;
+            left: -200px;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.06) 0%, transparent 70%);
+        }
+        .glow-3 {
+            bottom: 500px;
+            right: -200px;
+            background: radial-gradient(circle, rgba(220, 38, 38, 0.06) 0%, transparent 70%);
+        }
+
+        .ambient-glow-wrapper {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* 📞 TOP HEADER ANNOUNCEMENT */
         .top-bar {
-            background-color: var(--p-inv-bg);
-            color: var(--p-inv-ink);
+            background: linear-gradient(90deg, var(--primary-red) 0%, #580000 100%);
+            color: var(--text-pure);
+            font-size: 13px;
             padding: 10px 24px;
-            font-size: 14px;
-            font-weight: 500;
+            text-align: center;
+            font-weight: 600;
             display: flex;
+            justify-content: center;
             align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            gap: 12px;
             position: relative;
             z-index: 100;
         }
-        .top-bar-content {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin: 0 auto;
-            max-width: var(--container);
-            width: 100%;
-            justify-content: space-between;
-        }
-        .top-bar span {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            letter-spacing: 0.01em;
-        }
+
         .top-bar a {
-            color: #f7d070;
+            color: var(--secondary-yellow-glow);
             text-decoration: none;
-            font-weight: 600;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            transition: opacity 0.2s;
+            transition: color 0.2s;
         }
+
         .top-bar a:hover {
-            opacity: 0.85;
+            color: var(--text-pure);
             text-decoration: underline;
         }
 
-        /* ---------------- NAVEGAÇÃO SUPERIOR ---------------- */
-        .site-header {
-            position: sticky;
-            top: 0;
-            background: rgba(250, 248, 245, 0.95);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--p-border);
-            z-index: 99;
-            transition: all 0.2s ease;
-        }
-        .nav-wrap {
-            max-width: var(--container);
-            margin: 0 auto;
-            padding: 14px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .brand-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-            color: var(--p-ink);
-        }
-        .brand-logo-img {
-            height: 44px;
-            width: auto;
-            object-fit: contain;
-        }
-        .brand-title {
-            font-family: var(--font-display);
-            font-size: 24px;
-            font-weight: 600;
-            letter-spacing: -0.02em;
-            display: flex;
-            align-items: center;
-        }
-        .brand-title span {
-            color: var(--p-accent);
-        }
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 28px;
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-        .nav-links a {
-            text-decoration: none;
-            color: var(--p-ink);
-            font-size: 15px;
-            font-weight: 600;
-            transition: color 0.2s ease;
-            position: relative;
-        }
-        .nav-links a:hover {
-            color: var(--p-accent);
-        }
-        .nav-cta-btn {
-            background-color: var(--p-accent);
-            color: #ffffff !important;
-            padding: 10px 20px;
-            border-radius: var(--radius-btn);
-            font-weight: 600;
-            font-size: 14px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.2s ease;
-            box-shadow: 0 3px 10px rgba(139, 30, 30, 0.2);
-        }
-        .nav-cta-btn:hover {
-            background-color: #721616;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(139, 30, 30, 0.28);
-        }
-        .nav-mobile-toggle {
-            display: none;
-            background: none;
-            border: none;
-            font-size: 22px;
-            color: var(--p-ink);
-            cursor: pointer;
+        @media (max-width: 768px) {
+            .top-bar {
+                font-size: 11px;
+                flex-direction: column;
+                gap: 4px;
+            }
         }
 
-        /* ---------------- HERO PLACE ---------------- */
-        .hero-place {
-            position: relative;
-            padding: 48px 24px 72px;
-            max-width: var(--container);
-            margin: 0 auto;
+        /* 🍕 NAVBAR */
+        nav.navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 8%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.02);
+            transition: all 0.3s ease;
         }
-        .hero-grid {
-            display: grid;
-            grid-template-columns: 1.15fr 0.85fr;
-            gap: 48px;
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .navbar-brand img {
+            height: 54px;
+            object-fit: contain;
+            transition: transform 0.2s;
+        }
+
+        .navbar-brand img:hover {
+            transform: scale(1.03);
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
             align-items: center;
         }
-        .hero-tagline {
+
+        .navbar-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14.5px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .navbar-links a:hover {
+            color: var(--primary-red-glow);
+        }
+
+        .btn-cta-nav {
+            background: linear-gradient(135deg, var(--primary-red) 0%, #580000 100%);
+            border: 1px solid var(--primary-red-glow);
+            color: var(--text-pure) !important;
+            padding: 10px 20px;
+            border-radius: var(--border-radius-md);
+            font-size: 13.5px !important;
+            font-weight: 700 !important;
+            box-shadow: 0 4px 12px rgba(139, 0, 0, 0.12);
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background-color: var(--p-surface);
-            border: 1px solid var(--p-border);
-            padding: 6px 14px;
-            border-radius: 50px;
+            transition: all 0.2s;
+        }
+
+        .btn-cta-nav:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(139, 0, 0, 0.25);
+        }
+
+        @media (max-width: 900px) {
+            nav.navbar {
+                padding: 12px 5%;
+            }
+            .navbar-links {
+                display: none;
+            }
+        }
+
+        /* 🚀 HERO SECTION (WITH RUSTIC PIZZA WOOD FIRE OVEN BACKDROP) */
+        .hero {
+            position: relative;
+            padding: 80px 8%;
+            background-image: linear-gradient(rgba(20, 15, 12, 0.72), rgba(20, 15, 12, 0.85)), url('img/web/pizza6.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 80vh;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .hero-content {
+            text-align: left;
+        }
+
+        .hero-tag {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-pure);
             font-size: 13px;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--p-accent);
-            margin-bottom: 20px;
-        }
-        .hero-headline {
-            font-family: var(--font-display);
-            font-size: clamp(36px, 4.5vw, 56px);
-            font-weight: 600;
-            line-height: 1.12;
-            letter-spacing: -0.025em;
-            color: var(--p-ink);
-            margin-bottom: 20px;
-        }
-        .hero-headline em {
-            font-style: italic;
-            color: var(--p-accent);
-        }
-        .hero-subtitle {
-            font-size: 18px;
-            line-height: 1.6;
-            color: var(--p-muted);
-            max-width: 540px;
-            margin-bottom: 32px;
-        }
-        .hero-btn-row {
-            display: flex;
+            padding: 6px 16px;
+            border-radius: 30px;
+            display: inline-flex;
             align-items: center;
-            gap: 16px;
+            gap: 8px;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .hero-title {
+            font-family: var(--font-heading);
+            font-weight: 900;
+            font-size: 56px;
+            line-height: 1.15;
+            color: var(--text-pure);
+            margin-bottom: 24px;
+            letter-spacing: -1.5px;
+        }
+
+        .hero-title span.highlight {
+            color: var(--secondary-yellow-glow);
+        }
+
+        .hero-desc {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.7;
+            margin-bottom: 40px;
+            max-width: 580px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 20px;
             flex-wrap: wrap;
         }
-        .btn-main-action {
-            background-color: var(--p-accent);
-            color: #ffffff;
-            font-size: 16px;
-            font-weight: 700;
-            padding: 14px 28px;
-            border-radius: var(--radius-btn);
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-red) 0%, #580000 100%);
+            border: 1px solid var(--primary-red-glow);
+            color: var(--text-pure);
+            padding: 16px 36px;
+            border-radius: var(--border-radius-md);
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(139, 0, 0, 0.35);
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 14px rgba(139, 30, 30, 0.25);
+            transition: all 0.3s ease;
         }
-        .btn-main-action:hover {
-            background-color: #6e1515;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 22px rgba(139, 30, 30, 0.32);
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(139, 0, 0, 0.5);
+            border-color: var(--text-pure);
         }
-        .btn-sub-action {
-            background-color: transparent;
-            color: var(--p-ink);
-            border: 1px solid var(--p-border);
-            font-size: 16px;
-            font-weight: 600;
-            padding: 13px 24px;
-            border-radius: var(--radius-btn);
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: var(--text-pure);
+            padding: 16px 32px;
+            border-radius: var(--border-radius-md);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            transition: all 0.2s ease;
-        }
-        .btn-sub-action:hover {
-            background-color: var(--p-surface);
-            border-color: rgba(28, 24, 21, 0.2);
+            transition: all 0.2s;
         }
 
-        .hero-media-wrap {
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--text-pure);
+        }
+
+        .hero-graphic {
             position: relative;
-        }
-        .hero-frame-main {
-            border-radius: var(--radius-card);
-            overflow: hidden;
-            box-shadow: var(--shadow-lift);
-            border: 1px solid var(--p-border);
-            aspect-ratio: 4/3;
-            background-color: var(--p-surface);
-        }
-        .hero-frame-main img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-        }
-        .hero-frame-main:hover img {
-            transform: scale(1.03);
-        }
-        .hero-float-badge {
-            position: absolute;
-            bottom: -18px;
-            left: -18px;
-            background: #ffffff;
-            border: 1px solid var(--p-border);
-            padding: 14px 20px;
-            border-radius: 12px;
-            box-shadow: var(--shadow-lift);
             display: flex;
+            justify-content: center;
             align-items: center;
-            gap: 12px;
         }
-        .hero-float-icon {
-            width: 40px;
-            height: 40px;
-            background: #fdf2f2;
-            color: var(--p-accent);
+
+        .hero-pizza-image {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            filter: drop-shadow(0 15px 35px rgba(0,0,0,0.6));
+            animation: float-slow 6s ease-in-out infinite;
+            z-index: 2;
+        }
+
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @media (max-width: 1024px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding-top: 40px;
+                text-align: center;
+                gap: 40px;
+                background-attachment: scroll;
+            }
+            .hero-content {
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .hero-title {
+                font-size: 38px;
+            }
+            .hero-actions {
+                justify-content: center;
+            }
+            .hero-pizza-image {
+                max-width: 320px;
+            }
+        }
+
+        /* 📊 STATS / HIGHLIGHTS BAR */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            padding: 30px 40px;
+            border-radius: var(--border-radius-lg);
+            margin: -30px 8% 80px 8%;
+            position: relative;
+            z-index: 10;
+            box-shadow: var(--shadow-premium);
+        }
+
+        .stat-item {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            border-right: 1px solid var(--border-light);
+        }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+        .stat-num {
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 32px;
+            color: var(--primary-red-glow);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+                margin: 20px 5% 60px 5%;
+                padding: 24px;
+            }
+            .stat-item {
+                border-right: none;
+            }
+            .stat-item:nth-child(even) {
+                border-left: 1px solid var(--border-light);
+            }
+        }
+
+        /* 📋 SECTION HEADERS */
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 60px auto;
+            padding: 0 20px;
+        }
+
+        .section-tag {
+            color: var(--primary-red-glow);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 36px;
+            color: var(--primary-red);
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+
+        .section-subtitle {
+            font-size: 15.5px;
+            color: var(--text-secondary);
+        }
+
+        /* 📋 COMO FUNCIONA SECTION */
+        .how-works {
+            padding: 80px 8%;
+            background-color: var(--bg-clean);
+        }
+
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            margin-bottom: 60px;
+        }
+
+        .step-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            padding: 40px 30px;
+            border-radius: var(--border-radius-lg);
+            text-align: center;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .step-card:hover {
+            border-color: var(--primary-red-glow);
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .step-num {
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            font-family: var(--font-heading);
+            font-weight: 900;
+            font-size: 44px;
+            color: rgba(139, 0, 0, 0.04);
+            line-height: 1;
+        }
+
+        .step-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--primary-red-soft);
+            border: 1px solid rgba(220, 38, 38, 0.15);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 18px;
-        }
-        .hero-float-text strong {
-            display: block;
-            font-size: 14px;
-            color: var(--p-ink);
-        }
-        .hero-float-text span {
-            font-size: 12px;
-            color: var(--p-muted);
+            margin: 0 auto 24px auto;
+            color: var(--primary-red-glow);
+            font-size: 26px;
         }
 
-        /* ---------------- STATS / PROOF BAR ---------------- */
-        .proof-bar {
-            background-color: var(--p-surface);
-            border-top: 1px solid var(--p-border);
-            border-bottom: 1px solid var(--p-border);
-            padding: 36px 24px;
-        }
-        .proof-container {
-            max-width: var(--container);
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 24px;
-        }
-        .proof-item {
-            text-align: left;
-            border-left: 2px solid rgba(139, 30, 30, 0.2);
-            padding-left: 18px;
-        }
-        .proof-num {
-            font-family: var(--font-display);
-            font-size: 30px;
-            font-weight: 600;
-            color: var(--p-accent);
-            line-height: 1.1;
-            margin-bottom: 4px;
-        }
-        .proof-desc {
-            font-size: 14px;
-            color: var(--p-muted);
-            font-weight: 500;
+        .step-card:nth-child(2) .step-icon {
+            background: var(--secondary-yellow-soft);
+            border-color: rgba(245, 158, 11, 0.15);
+            color: var(--secondary-yellow);
         }
 
-        /* ---------------- SEÇÕES GENÉRICAS ---------------- */
-        .section-block {
-            padding: 96px 24px;
-            max-width: var(--container);
-            margin: 0 auto;
-        }
-        .section-header {
-            max-width: 680px;
-            margin-bottom: 56px;
-        }
-        .section-label {
-            font-size: 13px;
+        .step-card-title {
+            font-family: var(--font-heading);
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--p-accent);
-            margin-bottom: 10px;
-            display: block;
+            font-size: 20px;
+            color: var(--primary-red);
+            margin-bottom: 12px;
         }
-        .section-title {
-            font-family: var(--font-display);
-            font-size: clamp(28px, 3.2vw, 42px);
-            font-weight: 600;
-            line-height: 1.2;
-            letter-spacing: -0.02em;
-            color: var(--p-ink);
-            margin-bottom: 14px;
-        }
-        .section-subtitle {
-            font-size: 17px;
-            color: var(--p-muted);
+
+        .step-card-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
             line-height: 1.6;
         }
 
-        /* ---------------- COMO FUNCIONA ---------------- */
-        .steps-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 24px;
+        @media (max-width: 900px) {
+            .steps-container {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
         }
-        .step-box {
-            background: var(--p-surface-card);
-            border: 1px solid var(--p-border);
-            border-radius: var(--radius-card);
-            padding: 32px 24px;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+        /* 👥 EQUIPE PROFISSIONAL SECTION (WITH REAL TEAM PHOTO gallery4.png IN THE BACKGROUND) */
+        .team-profile-section {
             position: relative;
-        }
-        .step-box:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-lift);
-            border-color: rgba(139, 30, 30, 0.25);
-        }
-        .step-index {
-            font-family: var(--font-display);
-            font-size: 32px;
-            font-weight: 600;
-            color: var(--p-accent);
-            opacity: 0.85;
-            margin-bottom: 16px;
-            line-height: 1;
-        }
-        .step-heading {
-            font-family: var(--font-display);
-            font-size: 19px;
-            font-weight: 600;
-            margin-bottom: 10px;
-            color: var(--p-ink);
-        }
-        .step-copy {
-            font-size: 15px;
-            color: var(--p-muted);
-            line-height: 1.55;
-        }
-
-        /* ---------------- FORNO & ESTRUTURA PROFISSIONAL ---------------- */
-        .oven-showcase {
-            background-color: var(--p-inv-bg);
-            color: var(--p-inv-ink);
-            border-radius: 20px;
-            padding: 64px 48px;
-            margin: 40px auto;
-            max-width: var(--container);
-        }
-        .oven-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 48px;
-            align-items: center;
-        }
-        .oven-title {
-            font-family: var(--font-display);
-            font-size: clamp(28px, 3vw, 40px);
-            font-weight: 600;
-            line-height: 1.2;
-            margin-bottom: 18px;
-            color: #ffffff;
-        }
-        .oven-text {
-            color: var(--p-inv-muted);
-            font-size: 17px;
-            line-height: 1.65;
-            margin-bottom: 28px;
-        }
-        .oven-features {
-            list-style: none;
-            padding: 0;
-            margin: 0 0 32px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-        .oven-features li {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            font-size: 15px;
-            color: #e5dfd7;
-        }
-        .oven-features i {
-            color: #e07171;
-            margin-top: 4px;
-            font-size: 16px;
-        }
-        .oven-photo {
-            border-radius: var(--radius-card);
-            overflow: hidden;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            aspect-ratio: 4/3;
-        }
-        .oven-photo img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        /* ---------------- INGREDIENTES NOBRES ---------------- */
-        .ingredients-band {
-            padding: 48px 24px;
-            background: var(--p-surface);
-            border-top: 1px solid var(--p-border);
-            border-bottom: 1px solid var(--p-border);
+            padding: 140px 8%;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.88)), url('img/web/gallery4.jpg');
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
             text-align: center;
+            border-top: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
         }
-        .ingredients-band-inner {
-            max-width: var(--container);
+
+        .team-profile-content {
+            max-width: 800px;
             margin: 0 auto;
+            position: relative;
+            z-index: 2;
         }
-        .ingredients-lead {
-            font-family: var(--font-display);
-            font-size: 18px;
-            color: var(--p-ink);
-            margin-bottom: 24px;
-            font-weight: 600;
+
+        .team-profile-title {
+            font-family: var(--font-heading);
+            font-weight: 900;
+            font-size: 40px;
+            color: var(--primary-red);
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
         }
-        .ingredients-list {
+
+        .team-profile-desc {
+            font-size: 16px;
+            color: var(--text-primary);
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .team-badge-row {
             display: flex;
             justify-content: center;
-            align-items: center;
-            gap: 36px;
+            gap: 20px;
             flex-wrap: wrap;
         }
-        .ingredient-pill {
-            background: #ffffff;
-            border: 1px solid var(--p-border);
+
+        .team-badge-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
             padding: 10px 20px;
-            border-radius: 50px;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--p-ink);
-            display: inline-flex;
+            border-radius: 30px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            display: flex;
             align-items: center;
-            gap: 10px;
-            box-shadow: var(--shadow-soft);
-        }
-        .ingredient-pill i {
-            color: var(--p-accent);
+            gap: 8px;
         }
 
-        /* ---------------- CARDÁPIO DE SABORES ---------------- */
-        .menu-split {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 48px;
-            margin-bottom: 48px;
+        .team-badge-item i {
+            color: var(--primary-red-glow);
         }
-        .menu-group {
-            background: var(--p-surface-card);
-            border: 1px solid var(--p-border);
-            border-radius: var(--radius-card);
-            padding: 36px 32px;
-            box-shadow: var(--shadow-soft);
+
+        @media (max-width: 768px) {
+            .team-profile-section {
+                padding: 80px 5%;
+                background-attachment: scroll;
+            }
+            .team-profile-title {
+                font-size: 28px;
+            }
+            .team-profile-desc {
+                font-size: 14.5px;
+            }
         }
-        .menu-group-header {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            border-bottom: 2px solid var(--p-border);
-            padding-bottom: 16px;
-            margin-bottom: 24px;
+
+        /* 🍕 QUALITY ITEMS INGREDIENTS BAR */
+        .ingredients-showcase {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-light);
+            padding: 40px 8%;
         }
-        .menu-group-header h3 {
-            font-family: var(--font-display);
-            font-size: 22px;
-            font-weight: 600;
-            color: var(--p-ink);
-            margin: 0;
-        }
-        .menu-group-header span {
+
+        .ingredients-title {
+            text-align: center;
             font-size: 13px;
             font-weight: 700;
-            color: var(--p-accent);
+            color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-        .menu-items-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-        .menu-item-row {
-            display: flex;
-            flex-direction: column;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--p-border);
-        }
-        .menu-item-row:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-        .menu-item-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--p-ink);
-            margin-bottom: 4px;
-        }
-        .menu-item-desc {
-            font-size: 14px;
-            color: var(--p-muted);
-            line-height: 1.45;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
         }
 
-        /* Fotos do Cardápio */
-        .pizzas-photo-grid {
+        .ingredients-logos {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .ingredient-logo {
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 17px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-gray);
+            padding: 10px 20px;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-light);
+            transition: all 0.2s;
+        }
+
+        .ingredient-logo:hover {
+            color: var(--primary-red-glow);
+            border-color: var(--border-hover);
+            background: var(--bg-clean);
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .ingredient-logo i {
+            color: var(--secondary-yellow);
+        }
+
+        /* 🍕 PIZZAS SECTION (CORRECTED MATCHING REAL PIZZA IMAGES, ONLY NUTELLA) */
+        .pizza-section {
+            padding: 80px 8% 100px 8%;
+            background: linear-gradient(180deg, var(--bg-clean) 0%, var(--bg-gray) 100%);
+        }
+
+        .pizza-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-            margin-top: 36px;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
         }
-        .pizza-photo-card {
-            border-radius: var(--radius-card);
+
+        .pizza-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--border-radius-md);
             overflow: hidden;
-            border: 1px solid var(--p-border);
-            background: #ffffff;
-            box-shadow: var(--shadow-soft);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: var(--shadow-subtle);
+            display: flex;
+            flex-direction: column;
         }
-        .pizza-photo-card:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-lift);
+
+        .pizza-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--border-hover);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.06), 0 0 15px rgba(139,0,0,0.03);
         }
-        .pizza-photo-wrap {
+
+        .pizza-img-wrapper {
+            position: relative;
+            width: 100%;
             aspect-ratio: 4/3;
             overflow: hidden;
-            background: var(--p-surface);
+            background: #eee;
         }
-        .pizza-photo-wrap img {
+
+        .pizza-img-wrapper img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            display: block;
-            transition: transform 0.5s ease;
-        }
-        .pizza-photo-card:hover .pizza-photo-wrap img {
-            transform: scale(1.04);
-        }
-        .pizza-photo-caption {
-            padding: 14px 16px;
-        }
-        .pizza-photo-caption strong {
-            display: block;
-            font-size: 15px;
-            color: var(--p-ink);
-            font-weight: 700;
-        }
-        .pizza-photo-caption small {
-            display: block;
-            font-size: 13px;
-            color: var(--p-muted);
-            margin-top: 2px;
+            transition: transform 0.6s ease;
         }
 
-        /* ---------------- TIPOS DE EVENTOS ---------------- */
+        .pizza-card:hover .pizza-img-wrapper img {
+            transform: scale(1.08);
+        }
+
+        .pizza-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--border-light);
+            color: var(--primary-red);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            backdrop-filter: blur(8px);
+        }
+
+        .pizza-info {
+            padding: 24px;
+            text-align: left;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .pizza-card-title {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--primary-red);
+        }
+
+        .pizza-card-desc {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* 📅 EVENTS ATENDEMOS SECTION */
+        .events-section {
+            padding: 80px 8%;
+            background-color: var(--bg-clean);
+        }
+
         .events-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 28px;
+            gap: 30px;
         }
-        .event-card {
-            background: #ffffff;
-            border-radius: var(--radius-card);
+
+        .event-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--border-radius-lg);
             overflow: hidden;
-            border: 1px solid var(--p-border);
-            box-shadow: var(--shadow-soft);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            display: flex;
-            flex-direction: column;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-subtle);
         }
-        .event-card:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-lift);
+
+        .event-box:hover {
+            transform: translateY(-8px);
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-hover);
         }
-        .event-card-img {
-            aspect-ratio: 16/10;
+
+        .event-img {
+            width: 100%;
+            height: 220px;
             overflow: hidden;
+            position: relative;
+            background-color: #eee;
         }
-        .event-card-img img {
+
+        .event-img img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            display: block;
             transition: transform 0.5s ease;
         }
-        .event-card:hover .event-card-img img {
-            transform: scale(1.03);
-        }
-        .event-card-body {
-            padding: 24px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-        .event-card-title {
-            font-family: var(--font-display);
-            font-size: 20px;
-            font-weight: 600;
-            margin-bottom: 8px;
-            color: var(--p-ink);
-        }
-        .event-card-text {
-            font-size: 15px;
-            color: var(--p-muted);
-            line-height: 1.55;
-            margin-bottom: 18px;
-            flex: 1;
-        }
-        .event-card-link {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--p-accent);
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .event-card-link:hover {
-            text-decoration: underline;
+
+        .event-box:hover .event-img img {
+            transform: scale(1.06);
         }
 
-        /* ---------------- GALERIA REAL DE EVENTOS ---------------- */
-        .gallery-wrap {
-            position: relative;
+        .event-info {
+            padding: 24px;
+            text-align: left;
         }
+
+        .event-box-title {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 19px;
+            color: var(--primary-red);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .event-box-title i {
+            color: var(--secondary-yellow);
+            font-size: 16px;
+        }
+
+        .event-box-desc {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 900px) {
+            .events-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+
+        /* 🎸 PARCERIA SHOWCASE (DARK PREMIUM CARD) */
+        .partnership-section {
+            padding: 80px 8%;
+            background-color: var(--bg-clean);
+        }
+
+        .partnership-card {
+            background: linear-gradient(135deg, #140b08 0%, #300a0a 100%);
+            border: 1px solid rgba(220, 38, 38, 0.15);
+            border-radius: var(--border-radius-lg);
+            padding: 60px 6%;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 50px;
+            align-items: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle glowing background orb in card */
+        .partnership-card::after {
+            content: '';
+            position: absolute;
+            top: -150px;
+            right: -150px;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(220, 38, 38, 0.12) 0%, transparent 70%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .partnership-content {
+            text-align: left;
+            z-index: 2;
+        }
+
+        .partner-tag {
+            color: var(--secondary-yellow-glow) !important;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 6px 14px;
+            border-radius: 30px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .partner-title {
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 36px;
+            color: var(--text-pure) !important;
+            margin-bottom: 20px;
+            line-height: 1.25;
+            letter-spacing: -0.5px;
+        }
+
+        .partner-desc {
+            font-size: 14.5px;
+            color: rgba(255, 255, 255, 0.8) !important;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .partner-music-note {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 13.5px;
+            color: var(--text-pure);
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 16px 20px;
+            border-radius: var(--border-radius-md);
+        }
+
+        .partner-music-note i {
+            color: var(--secondary-yellow-glow);
+            font-size: 22px;
+            animation: pulse-gold 2s infinite;
+        }
+
+        @keyframes pulse-gold {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.8; }
+        }
+
+        .partnership-graphic {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .partner-image-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            aspect-ratio: 3/4;
+            border-radius: var(--border-radius-md);
+            overflow: hidden;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+        }
+
+        .partner-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @media (max-width: 1024px) {
+            .partnership-card {
+                grid-template-columns: 1fr;
+                padding: 40px 24px;
+                text-align: center;
+                gap: 40px;
+            }
+            .partnership-content {
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .partner-title {
+                font-size: 28px;
+            }
+            .partner-image-wrapper {
+                max-width: 260px;
+            }
+        }
+
+        /* 📸 REAL PHOTO GALLERY (CAROUSEL DESIGN) */
+        .real-gallery-section {
+            padding: 80px 8%;
+            text-align: center;
+            background-color: var(--bg-clean);
+        }
+
+        .gallery-container {
+            position: relative;
+            max-width: 1200px;
+            margin: 40px auto 0 auto;
+            display: flex;
+            align-items: center;
+        }
+
         .gallery-track {
             display: flex;
             gap: 20px;
             overflow-x: auto;
             scroll-behavior: smooth;
-            padding-bottom: 16px;
-            scrollbar-width: thin;
+            padding: 10px 0;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            width: 100%;
+            scroll-snap-type: x mandatory;
         }
+        
+        .gallery-track::-webkit-scrollbar {
+            display: none;
+        }
+
         .gallery-item {
-            flex: 0 0 320px;
-            border-radius: var(--radius-card);
+            flex: 0 0 calc(25% - 15px);
+            scroll-snap-align: start;
+            position: relative;
+            border-radius: var(--border-radius-md);
             overflow: hidden;
-            aspect-ratio: 4/3;
-            border: 1px solid var(--p-border);
-            box-shadow: var(--shadow-soft);
-            background: var(--p-surface);
+            aspect-ratio: 3/4;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.03);
+            background-color: #eee;
+            transition: all 0.3s ease;
         }
+
         .gallery-item img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            display: block;
-            transition: transform 0.5s ease;
+            transition: all 0.5s ease;
         }
+
         .gallery-item:hover img {
-            transform: scale(1.03);
+            transform: scale(1.05);
         }
-        .gallery-nav-buttons {
+
+        .gallery-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 50%;
+            color: var(--primary-red);
+            font-size: 16px;
             display: flex;
-            gap: 12px;
-            justify-content: flex-end;
-            margin-top: 20px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.2s ease;
         }
-        .gallery-btn {
-            background: #ffffff;
-            border: 1px solid var(--p-border);
+
+        .gallery-nav-btn:hover {
+            background: var(--primary-red);
+            color: var(--text-pure);
+            border-color: var(--primary-red);
+            box-shadow: 0 6px 16px rgba(139, 0, 0, 0.15);
+        }
+
+        .gallery-nav-btn.prev { left: -22px; }
+        .gallery-nav-btn.next { right: -22px; }
+
+        @media (max-width: 1024px) {
+            .gallery-item { flex: 0 0 calc(33.333% - 14px); }
+        }
+
+        @media (max-width: 768px) {
+            .gallery-item { flex: 0 0 calc(50% - 10px); }
+            .gallery-nav-btn { display: none; }
+        }
+
+        @media (max-width: 480px) {
+            .gallery-item { flex: 0 0 85%; }
+        }
+
+        /* 💬 TESTIMONIALS SECTION */
+        .testimonials-section {
+            padding: 80px 8%;
+            background-color: var(--bg-gray);
+            border-top: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .testimonials-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .testimonial-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--border-radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-subtle);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .testimonial-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+
+        .user-avatar {
             width: 44px;
             height: 44px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 16px;
-            color: var(--p-ink);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: var(--shadow-soft);
-        }
-        .gallery-btn:hover {
-            background: var(--p-accent);
-            color: #ffffff;
-            border-color: var(--p-accent);
+            font-size: 18px;
         }
 
-        /* ---------------- DEPOIMENTOS REAIS ---------------- */
-        .testimonials-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-        }
-        .testimonial-card {
-            background: #ffffff;
-            border: 1px solid var(--p-border);
-            border-radius: var(--radius-card);
-            padding: 32px 28px;
-            box-shadow: var(--shadow-soft);
+        .user-info {
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            text-align: left;
         }
-        .testimonial-stars {
-            color: #d97706;
-            font-size: 14px;
-            margin-bottom: 16px;
-            display: flex;
-            gap: 4px;
-        }
-        .testimonial-quote {
-            font-size: 15px;
-            color: var(--p-ink);
-            line-height: 1.6;
-            margin-bottom: 24px;
-            font-style: italic;
-        }
-        .testimonial-author {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border-top: 1px solid var(--p-border);
-            padding-top: 16px;
-        }
-        .author-avatar {
-            width: 40px;
-            height: 40px;
-            background: var(--p-surface);
-            color: var(--p-accent);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+
+        .user-name {
+            font-family: var(--font-heading);
             font-weight: 700;
             font-size: 15px;
-        }
-        .author-info strong {
-            display: block;
-            font-size: 14px;
-            color: var(--p-ink);
-        }
-        .author-info span {
-            font-size: 12px;
-            color: var(--p-muted);
+            color: var(--text-primary);
         }
 
-        /* ---------------- FAQ ACCORDION ---------------- */
-        .faq-accordion {
-            max-width: 840px;
+        .user-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .google-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            color: var(--primary-red-glow);
+            font-size: 18px;
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 4px;
+            color: var(--secondary-yellow-glow);
+            font-size: 13px;
+        }
+
+        .testimonial-text {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            text-align: left;
+            font-style: italic;
+        }
+
+        @media (max-width: 900px) {
+            .testimonials-container {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+
+        /* ❓ FAQ / ACCORDION SECTION */
+        .faq-section {
+            padding: 80px 8%;
+            background-color: var(--bg-gray);
+        }
+
+        .faq-container {
+            max-width: 800px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 16px;
         }
+
         .faq-item {
-            background: #ffffff;
-            border: 1px solid var(--p-border);
-            border-radius: var(--radius-card);
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--border-radius-md);
             overflow: hidden;
-            transition: all 0.2s ease;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.01);
         }
-        .faq-item.active {
-            border-color: rgba(139, 30, 30, 0.3);
-            box-shadow: var(--shadow-soft);
+
+        .faq-item:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
         }
+
         .faq-trigger {
             width: 100%;
-            background: none;
+            padding: 20px 24px;
+            background: transparent;
             border: none;
-            padding: 22px 28px;
+            color: var(--primary-red);
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 16.5px;
             text-align: left;
-            font-size: 17px;
-            font-weight: 600;
-            color: var(--p-ink);
             cursor: pointer;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 16px;
-            font-family: inherit;
-        }
-        .faq-trigger i {
-            font-size: 14px;
-            color: var(--p-muted);
-            transition: transform 0.25s ease;
-        }
-        .faq-item.active .faq-trigger i {
-            transform: rotate(180deg);
-            color: var(--p-accent);
-        }
-        .faq-content {
-            display: none;
-            padding: 0 28px 24px;
-            color: var(--p-muted);
-            font-size: 15px;
-            line-height: 1.65;
-        }
-        .faq-item.active .faq-content {
-            display: block;
+            gap: 20px;
         }
 
-        /* ---------------- CTA CLOSING SECTION ---------------- */
-        .closing-cta {
-            background: var(--p-surface);
-            border-top: 1px solid var(--p-border);
-            border-bottom: 1px solid var(--p-border);
-            padding: 96px 24px;
-            text-align: center;
+        .faq-trigger i {
+            color: var(--secondary-yellow);
+            font-size: 14px;
+            transition: transform 0.3s ease;
         }
-        .closing-box {
-            max-width: 680px;
+
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s cubic-bezier(0, 1, 0, 1);
+            padding: 0 24px;
+        }
+
+        .faq-content p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+            padding-bottom: 20px;
+        }
+
+        .faq-item.active .faq-trigger i {
+            transform: rotate(180deg);
+        }
+
+        .faq-item.active .faq-content {
+            max-height: 500px;
+            transition: max-height 0.3s cubic-bezier(1, 0, 1, 0);
+        }
+
+        /* 💬 CTA SECTION */
+        .cta-section {
+            padding: 100px 8% 60px 8%;
+            text-align: center;
+            background-color: var(--bg-clean);
+        }
+
+        .cta-box {
+            background: radial-gradient(circle at top right, rgba(220, 38, 38, 0.03) 0%, transparent 60%), var(--bg-card);
+            border: 1px solid var(--border-light);
+            padding: 80px 40px;
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--shadow-premium);
+            position: relative;
+            max-width: 1000px;
             margin: 0 auto;
         }
-        .closing-title {
-            font-family: var(--font-display);
-            font-size: clamp(32px, 3.5vw, 46px);
-            font-weight: 600;
-            color: var(--p-ink);
-            margin-bottom: 18px;
-            line-height: 1.15;
+
+        .cta-title {
+            font-family: var(--font-heading);
+            font-weight: 900;
+            font-size: 44px;
+            color: var(--primary-red);
+            margin-bottom: 16px;
+            letter-spacing: -1px;
         }
-        .closing-desc {
-            font-size: 18px;
-            color: var(--p-muted);
-            margin-bottom: 36px;
-            line-height: 1.6;
+
+        .cta-desc {
+            color: var(--text-secondary);
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto 40px auto;
         }
-        .closing-contacts {
-            display: flex;
-            justify-content: center;
-            gap: 28px;
-            margin-top: 32px;
-            flex-wrap: wrap;
-        }
-        .phone-badge {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--p-ink);
+
+        .btn-cta-large {
+            background: linear-gradient(135deg, var(--primary-red) 0%, #580000 100%);
+            border: 1px solid var(--primary-red-glow);
+            color: var(--text-pure);
+            padding: 18px 48px;
+            border-radius: var(--border-radius-md);
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(139, 0, 0, 0.25);
             text-decoration: none;
             display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .btn-cta-large:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(139, 0, 0, 0.35);
+        }
+
+        .btn-cta-large::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: var(--border-radius-md);
+            border: 2px solid var(--primary-red-glow);
+            z-index: -1;
+            opacity: 0;
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.610, 0.355, 1) infinite;
+        }
+
+        .contact-numbers {
+            margin-top: 35px;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .phone-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14.5px;
+            font-weight: 600;
+            display: flex;
             align-items: center;
             gap: 8px;
             transition: color 0.2s;
         }
-        .phone-badge:hover {
-            color: var(--p-accent);
+
+        .phone-link:hover {
+            color: var(--primary-red-glow);
         }
 
-        /* ---------------- FOOTER LOCAL BUSINESS ---------------- */
-        .site-footer {
-            background-color: var(--p-inv-bg);
-            color: var(--p-inv-ink);
-            padding: 72px 24px 36px;
+        .phone-link i {
+            color: var(--primary-red);
+            font-size: 16px;
         }
-        .footer-wrap {
-            max-width: var(--container);
-            margin: 0 auto;
+
+        @media (max-width: 768px) {
+            .cta-box {
+                padding: 50px 20px;
+            }
+            .cta-title {
+                font-size: 30px;
+            }
+            .btn-cta-large {
+                width: 100%;
+                justify-content: center;
+            }
+            .contact-numbers {
+                flex-direction: column;
+                gap: 14px;
+                align-items: center;
+            }
         }
+
+        /* 📋 FOOTER */
+        footer {
+            background: var(--bg-clean);
+            border-top: 1px solid var(--border-light);
+            padding: 60px 8% 30px 8%;
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            box-shadow: 0 -2px 15px rgba(0,0,0,0.01);
+        }
+
         .footer-grid {
             display: grid;
-            grid-template-columns: 1.5fr 1fr 1fr;
-            gap: 48px;
-            margin-bottom: 56px;
+            grid-template-columns: 1.2fr 0.8fr 0.8fr 1.2fr;
+            gap: 40px;
+            margin-bottom: 50px;
         }
-        .footer-brand h4 {
-            font-family: var(--font-display);
-            font-size: 22px;
-            font-weight: 600;
-            margin-bottom: 14px;
-            color: #ffffff;
+
+        .footer-col {
+            text-align: left;
         }
-        .footer-brand p {
-            color: var(--p-inv-muted);
-            font-size: 15px;
-            line-height: 1.6;
-            max-width: 380px;
-            margin-bottom: 20px;
-        }
-        .footer-socials {
-            display: flex;
-            gap: 12px;
-        }
-        .footer-social-btn {
-            width: 40px;
-            height: 40px;
-            background: var(--p-inv-surface);
-            color: #ffffff;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            font-size: 16px;
-            transition: all 0.2s;
-        }
-        .footer-social-btn:hover {
-            background: var(--p-accent);
-            transform: translateY(-2px);
-        }
-        .footer-col h5 {
-            font-size: 14px;
+
+        .footer-title {
+            font-family: var(--font-heading);
             font-weight: 700;
+            font-size: 16px;
+            color: var(--primary-red);
+            margin-bottom: 24px;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #ffffff;
-            margin-bottom: 20px;
+            letter-spacing: 1px;
         }
-        .footer-col ul {
+
+        .footer-desc {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
             list-style: none;
-            padding: 0;
-            margin: 0;
             display: flex;
             flex-direction: column;
             gap: 12px;
         }
-        .footer-col a {
-            color: var(--p-inv-muted);
+
+        .footer-links a {
+            color: var(--text-secondary);
             text-decoration: none;
-            font-size: 15px;
             transition: color 0.2s;
         }
-        .footer-col a:hover {
-            color: #ffffff;
+
+        .footer-links a:hover {
+            color: var(--primary-red-glow);
         }
+
+        .social-icons-footer {
+            display: flex;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .social-btn {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-gray);
+            border: 1px solid var(--border-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .social-btn:hover {
+            background: var(--primary-red);
+            color: var(--text-pure);
+            border-color: var(--primary-red);
+            transform: translateY(-2px);
+        }
+
+        .footer-map-container {
+            width: 100%;
+            height: 180px;
+            border-radius: var(--border-radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        .footer-map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            filter: grayscale(0.2) contrast(1.0);
+        }
+
         .footer-bottom {
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            padding-top: 32px;
+            border-top: 1px solid var(--border-light);
+            padding-top: 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 13px;
-            color: var(--p-inv-muted);
             flex-wrap: wrap;
-            gap: 16px;
+            gap: 20px;
+            color: var(--text-muted);
         }
 
-        /* ---------------- COOKIE CONSENT BANNER ---------------- */
+        @media (max-width: 900px) {
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* 📱 MOBILE RESPONSIVENESS OVERRIDES */
+        .btn-cta-mobile-nav {
+            display: none;
+            background: linear-gradient(135deg, var(--primary-red) 0%, #580000 100%);
+            border: 1px solid var(--primary-red-glow);
+            color: var(--text-pure) !important;
+            padding: 8px 14px;
+            border-radius: var(--border-radius-md);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 10px rgba(139, 0, 0, 0.15);
+            transition: all 0.2s;
+        }
+
+        .btn-cta-mobile-nav:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(139, 0, 0, 0.25);
+        }
+
+        @media (max-width: 900px) {
+            .btn-cta-mobile-nav {
+                display: inline-flex;
+            }
+        }
+
+        @media (max-width: 768px) {
+            /* General Paddings */
+            .how-works, .pizza-section, .events-section, .partnership-section, .real-gallery-section, .testimonials-section, .faq-section, .cta-section {
+                padding: 50px 5% !important;
+            }
+
+            .section-header {
+                margin-bottom: 40px;
+            }
+
+            .section-title {
+                font-size: 28px !important;
+            }
+
+            /* Step Cards padding */
+            .step-card {
+                padding: 30px 20px;
+            }
+
+            /* FAQ accordion font adjustments */
+            .faq-trigger {
+                padding: 16px 20px;
+                font-size: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            /* Hero adjustments */
+            .hero {
+                padding: 40px 5% 60px 5% !important;
+                gap: 30px;
+            }
+            .hero-title {
+                font-size: 32px !important;
+            }
+            .hero-desc {
+                font-size: 14px !important;
+                margin-bottom: 24px;
+            }
+            .hero-actions {
+                flex-direction: column;
+                width: 100%;
+                gap: 12px;
+            }
+            .hero-actions .btn-primary, .hero-actions .btn-secondary {
+                width: 100%;
+                justify-content: center;
+                text-align: center;
+                padding: 14px 20px;
+            }
+
+            /* Stats Bar */
+            .stats-bar {
+                grid-template-columns: 1fr;
+                gap: 16px;
+                padding: 20px;
+                margin: -20px 5% 40px 5%;
+            }
+            .stat-item {
+                border-right: none !important;
+                border-left: none !important;
+                border-bottom: 1px solid var(--border-light);
+                padding-bottom: 12px;
+            }
+            .stat-item:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+
+            /* Partnership */
+            .partnership-card {
+                padding: 30px 16px;
+            }
+            .partner-title {
+                font-size: 24px !important;
+            }
+            .partner-image-wrapper {
+                max-width: 220px;
+            }
+
+            /* Testimonials */
+            .testimonial-card {
+                padding: 20px;
+            }
+        }
+
+        /* 📸 INSTAGRAM SECTION */
+        .instagram-section {
+            padding: 80px 8%;
+            text-align: center;
+            background-color: var(--bg-gray);
+            border-top: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .instagram-widget-container {
+            max-width: 1200px;
+            margin: 40px auto 0 auto;
+            min-height: 400px;
+        }
+
+        .instagram-action {
+            margin-top: 40px;
+        }
+
+        .btn-instagram {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            border: none;
+            color: var(--text-pure) !important;
+            padding: 16px 36px;
+            border-radius: var(--border-radius-md);
+            font-size: 15px;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(220, 39, 67, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .btn-instagram:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(220, 39, 67, 0.4);
+        }
+
+        /* 🍪 COOKIE CONSENT BANNER */
         .cookie-banner {
             position: fixed;
-            bottom: -150px;
-            left: 24px;
-            right: 24px;
-            max-width: 800px;
-            margin: 0 auto;
-            background: var(--p-inv-bg);
-            color: var(--p-inv-ink);
-            padding: 20px 24px;
-            border-radius: 14px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
-            border: 1px solid rgba(255,255,255,0.1);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            z-index: 999;
-            transition: bottom 0.4s ease;
-        }
-        .cookie-banner.show {
             bottom: 24px;
-        }
-        .cookie-text {
-            font-size: 13px;
-            line-height: 1.5;
-            color: var(--p-inv-muted);
-        }
-        .cookie-text strong {
-            color: #ffffff;
-        }
-        .cookie-actions {
+            left: 24px;
+            max-width: 420px;
+            background: rgba(20, 11, 8, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(220, 38, 38, 0.25);
+            border-radius: var(--border-radius-lg);
+            padding: 22px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+            z-index: 999999;
             display: flex;
-            gap: 10px;
-            flex-shrink: 0;
-        }
-        .btn-cookie-accept {
-            background: var(--p-accent);
-            color: #ffffff;
-            border: none;
-            padding: 8px 18px;
-            border-radius: 6px;
-            font-weight: 600;
-            font-size: 13px;
-            cursor: pointer;
-        }
-        .btn-cookie-reject {
-            background: transparent;
-            color: var(--p-inv-muted);
-            border: 1px solid rgba(255,255,255,0.2);
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-size: 13px;
-            cursor: pointer;
+            flex-direction: column;
+            gap: 16px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
         }
 
-        /* ---------------- POPUP PROMOCIONAL ---------------- */
+        .cookie-banner.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .cookie-text {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 13.5px;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .cookie-text strong {
+            color: var(--text-pure);
+        }
+
+        .cookie-text a {
+            color: var(--secondary-yellow-glow);
+            text-decoration: underline;
+            font-weight: 600;
+        }
+
+        .cookie-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .btn-cookie-accept {
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--primary-red-glow) 100%);
+            border: none;
+            color: var(--text-pure);
+            padding: 10px 24px;
+            border-radius: var(--border-radius-md);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
+        }
+
+        .btn-cookie-accept:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(220, 38, 38, 0.4);
+        }
+
+        .btn-cookie-reject {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 10px 18px;
+            border-radius: var(--border-radius-md);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-cookie-reject:hover {
+            color: var(--text-pure);
+            border-color: rgba(255, 255, 255, 0.45);
+        }
+
+        @media (max-width: 580px) {
+            .cookie-banner {
+                left: 16px;
+                right: 16px;
+                bottom: 16px;
+                max-width: calc(100% - 32px);
+                padding: 18px;
+            }
+        }
+
+        .btn-cookie-link {
+            background: none; border: none; color: rgba(255, 255, 255, 0.7);
+            text-decoration: underline; font-size: 13px; cursor: pointer; padding: 10px 4px; margin-right: auto;
+            font-family: var(--font-body);
+        }
+        .btn-cookie-link:hover { color: var(--text-pure); }
+        .cookie-modal-overlay {
+            position: fixed; inset: 0; z-index: 1000000;
+            background: rgba(10, 6, 4, 0.65);
+            display: none; align-items: center; justify-content: center; padding: 16px;
+        }
+        .cookie-modal-overlay.show { display: flex; }
+        .cookie-modal {
+            background: #ffffff; color: var(--text-primary); font-family: var(--font-body);
+            max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto;
+            border-radius: var(--border-radius-lg); padding: 28px; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+        }
+        .cookie-modal h3 { font-family: var(--font-heading); font-size: 22px; font-weight: 800; margin: 0 0 8px; color: var(--primary-red); }
+        .cookie-modal > p { color: var(--text-muted); font-size: 14px; line-height: 1.6; margin: 0 0 16px; }
+        .cookie-cat {
+            display: flex; justify-content: space-between; gap: 16px; align-items: flex-start;
+            padding: 16px 0; border-top: 1px solid var(--border-light);
+        }
+        .cookie-cat strong { display: block; font-size: 15px; margin-bottom: 4px; color: var(--text-primary); }
+        .cookie-cat span { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+        .cookie-switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+        .cookie-switch input { opacity: 0; width: 100%; height: 100%; position: absolute; margin: 0; cursor: pointer; z-index: 2; }
+        .cookie-switch .track { position: absolute; inset: 0; border-radius: 26px; background: #cbd5e1; transition: background 0.2s; }
+        .cookie-switch .track::after {
+            content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+            border-radius: 50%; background: #fff; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+        }
+        .cookie-switch input:checked + .track { background: var(--primary-red-glow); }
+        .cookie-switch input:checked + .track::after { transform: translateX(20px); }
+        .cookie-switch input:disabled + .track { opacity: 0.55; }
+        .cookie-modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+        .cookie-modal-actions .btn-cookie-reject { color: var(--text-secondary); border-color: var(--border-hover); }
+        .cookie-modal-actions .btn-cookie-reject:hover { color: var(--text-primary); border-color: var(--text-muted); }
+        .footer-legal-links a, .footer-legal-links button {
+            color: inherit; background: none; border: none; padding: 0; font: inherit; cursor: pointer;
+            text-decoration: underline; opacity: 0.85;
+        }
+        .footer-legal-links { display: inline-flex; gap: 14px; flex-wrap: wrap; }
+
+        /* 🚨 PROMOTIONAL MODAL POPUP */
         .promo-popup-overlay {
             position: fixed;
             top: 0;
             left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(4px);
-            display: none;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(10, 12, 16, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 9999999;
+            display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 1000;
             padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
         }
+
         .promo-popup-overlay.show {
-            display: flex;
+            opacity: 1;
+            pointer-events: all;
         }
+
         .promo-popup-card {
-            background: #ffffff;
-            border-radius: 16px;
-            max-width: 480px;
+            background: radial-gradient(circle at top right, rgba(220, 38, 38, 0.04) 0%, transparent 60%), var(--bg-card);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: var(--border-radius-lg);
+            max-width: 500px;
             width: 100%;
-            padding: 32px;
-            position: relative;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            padding: 35px 30px;
             text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: var(--text-primary);
         }
+
+        .promo-popup-overlay.show .promo-popup-card {
+            transform: scale(1);
+        }
+
         .promo-popup-close {
             position: absolute;
-            top: 14px;
-            right: 18px;
-            font-size: 26px;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            color: var(--text-muted);
             cursor: pointer;
-            color: var(--p-muted);
+            line-height: 1;
+            transition: color 0.2s;
         }
+
+        .promo-popup-close:hover {
+            color: var(--primary-red-glow);
+        }
+
         .promo-popup-img-wrapper {
-            margin-bottom: 20px;
-            border-radius: 10px;
+            width: 100%;
+            border-radius: var(--border-radius-md);
             overflow: hidden;
-            max-height: 240px;
+            background: transparent;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-light);
         }
+
         .promo-popup-img-wrapper img {
             width: 100%;
             height: auto;
             display: block;
         }
+
         .promo-popup-title {
-            font-family: var(--font-display);
+            font-family: var(--font-heading);
             font-size: 24px;
-            font-weight: 600;
+            font-weight: 800;
+            color: var(--primary-red);
             margin-bottom: 12px;
-            color: var(--p-ink);
+            letter-spacing: -0.5px;
         }
+
         .promo-popup-text {
-            font-size: 15px;
-            color: var(--p-muted);
+            font-size: 14px;
+            color: var(--text-secondary);
             line-height: 1.6;
             margin-bottom: 24px;
         }
+
         .promo-popup-btn {
-            background: var(--p-accent);
-            color: #ffffff;
-            padding: 12px 24px;
-            border-radius: 8px;
+            background: linear-gradient(135deg, var(--primary-red) 0%, #580000 100%);
+            border: 1px solid var(--primary-red-glow);
+            color: var(--text-pure);
+            padding: 14px 28px;
+            border-radius: var(--border-radius-md);
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
             text-decoration: none;
-            font-weight: 700;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(139, 0, 0, 0.2);
+            transition: all 0.2s;
         }
 
-        /* ---------------- ACESSIBILIDADE ---------------- */
+        .promo-popup-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 0, 0, 0.35);
+        }
+
+        /* ♿ ACCESSIBILITY FLOATING BUTTON & TOOLBAR */
         .access-float-btn {
             position: fixed;
             bottom: 24px;
             right: 24px;
             width: 50px;
             height: 50px;
-            background: #ffffff;
-            color: var(--p-accent);
-            border: 1px solid var(--p-border);
+            background: linear-gradient(135deg, var(--primary-red) 0%, #580000 100%);
+            border: 1px solid var(--primary-red-glow);
+            color: #ffffff;
             border-radius: 50%;
-            box-shadow: var(--shadow-lift);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 22px;
             cursor: pointer;
-            z-index: 95;
-            transition: all 0.2s ease;
+            z-index: 999999;
+            box-shadow: 0 4px 15px rgba(139, 0, 0, 0.35);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
+
         .access-float-btn:hover {
-            transform: scale(1.08);
-            background: var(--p-accent);
-            color: #ffffff;
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
         }
+
         .access-menu {
             position: fixed;
             bottom: 84px;
             right: 24px;
-            background: #ffffff;
-            border: 1px solid var(--p-border);
-            border-radius: 14px;
-            box-shadow: var(--shadow-lift);
+            width: 280px;
+            background: rgba(255, 255, 255, 0.98);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--border-radius-md);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
             padding: 20px;
-            width: 260px;
-            display: none;
-            z-index: 95;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .access-menu.active {
+            z-index: 999998;
             display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            color: var(--text-primary);
         }
+
+        .access-menu.show {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+
         .access-menu-header {
-            font-weight: 700;
+            font-family: var(--font-heading);
+            font-weight: 800;
             font-size: 15px;
-            color: var(--p-ink);
+            color: var(--primary-red);
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid var(--p-border);
-            padding-bottom: 8px;
         }
-        .access-btn-item {
-            background: var(--p-surface);
-            border: 1px solid var(--p-border);
-            padding: 8px 12px;
-            border-radius: 6px;
+
+        .access-menu-header i {
+            font-size: 16px;
+        }
+
+        .access-option-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .access-option-label {
             font-size: 13px;
             font-weight: 600;
-            cursor: pointer;
-            text-align: left;
+            color: var(--text-secondary);
             display: flex;
             align-items: center;
             gap: 8px;
-            color: var(--p-ink);
-        }
-        .access-btn-item:hover {
-            background: #ede6da;
         }
 
-        /* ---------------- RESPONSIVIDADE ---------------- */
-        @media (max-width: 1024px) {
-            .hero-grid {
-                grid-template-columns: 1fr;
-                gap: 40px;
-            }
-            .hero-frame-main {
-                max-width: 600px;
-                margin: 0 auto;
-            }
-            .proof-container {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 20px;
-            }
-            .steps-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .oven-grid {
-                grid-template-columns: 1fr;
-            }
-            .pizzas-photo-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .events-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .testimonials-grid {
-                grid-template-columns: 1fr;
-            }
-            .footer-grid {
-                grid-template-columns: 1fr;
-                gap: 36px;
-            }
+        .access-btn-group {
+            display: flex;
+            gap: 6px;
         }
 
-        @media (max-width: 768px) {
-            .nav-links {
-                display: none;
-            }
-            .nav-mobile-toggle {
-                display: block;
-            }
-            .top-bar {
-                text-align: center;
-            }
-            .top-bar a {
-                display: none;
-            }
-            .hero-place {
-                padding: 32px 16px 48px;
-            }
-            .proof-container {
-                grid-template-columns: 1fr;
-            }
-            .steps-grid {
-                grid-template-columns: 1fr;
-            }
-            .menu-split {
-                grid-template-columns: 1fr;
-            }
-            .pizzas-photo-grid {
-                grid-template-columns: 1fr;
-            }
-            .events-grid {
-                grid-template-columns: 1fr;
-            }
-            .cookie-banner {
-                flex-direction: column;
-                align-items: stretch;
-            }
+        .access-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: var(--border-radius-sm);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
         }
 
-        /* ---------------- MENU MOBILE ---------------- */
-        @media (max-width: 768px) {
-            .nav-wrap { gap: 10px; }
-            .nav-cta-btn { padding: 9px 14px; font-size: 13px; }
-            .nav-mobile-toggle {
-                width: 44px; height: 44px;
-                display: inline-flex !important; align-items: center; justify-content: center;
-                border-radius: 10px;
-            }
-            .site-header.nav-open .nav-links {
-                display: flex;
-                position: absolute;
-                top: 100%; left: 0; right: 0;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 0;
-                padding: 8px 20px 16px;
-                background: var(--p-bg);
-                border-bottom: 1px solid var(--p-border);
-                box-shadow: 0 16px 30px rgba(28, 24, 21, 0.12);
-            }
-            .site-header.nav-open .nav-links a {
-                padding: 14px 4px;
-                font-size: 16px;
-                border-bottom: 1px solid var(--p-border);
-            }
-            .site-header.nav-open .nav-links a:last-child { border-bottom: none; }
-        }
-        @media (max-width: 420px) {
-            .brand-title { font-size: 20px; }
-            .brand-logo-img { height: 36px; }
-            .nav-cta-btn .cta-label-long { display: none; }
+        .access-btn:hover {
+            background: var(--primary-red-soft);
+            border-color: var(--primary-red-glow);
+            color: var(--primary-red);
         }
 
-        /* ---------------- ACESSIBILIDADE ---------------- */
-        a:focus-visible, button:focus-visible, [tabindex]:focus-visible, input:focus-visible {
-            outline: 3px solid var(--p-accent);
-            outline-offset: 3px;
-            border-radius: 4px;
-        }
-        @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto !important; }
-            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        .access-btn-toggle {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: var(--text-primary);
+            padding: 6px 14px;
+            border-radius: var(--border-radius-sm);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            transition: all 0.2s;
         }
 
-        /* ---------------- COOKIES: LINKS E PREFERÊNCIAS ---------------- */
-        .cookie-text a { color: #ffffff; text-decoration: underline; }
-        .btn-cookie-link {
-            background: none; border: none; color: var(--p-inv-muted);
-            text-decoration: underline; font-size: 13px; cursor: pointer; padding: 8px 6px;
+        .access-btn-toggle:hover, .access-btn-toggle.active {
+            background: var(--primary-red);
+            color: #ffffff;
+            border-color: var(--primary-red);
         }
-        .btn-cookie-accept, .btn-cookie-reject, .btn-cookie-link { min-height: 40px; }
-        .cookie-modal-overlay {
-            position: fixed; inset: 0; z-index: 1001;
-            background: rgba(20, 16, 14, 0.6);
-            display: none; align-items: center; justify-content: center; padding: 16px;
+
+        .access-reset-btn {
+            background: transparent;
+            border: 1px dashed var(--text-muted);
+            color: var(--text-muted);
+            padding: 8px;
+            border-radius: var(--border-radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+            margin-top: 6px;
         }
-        .cookie-modal-overlay.show { display: flex; }
-        .cookie-modal {
-            background: var(--p-bg); color: var(--p-ink);
-            max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto;
-            border-radius: 16px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+
+        .access-reset-btn:hover {
+            border-color: var(--primary-red-glow);
+            color: var(--primary-red-glow);
+            background: var(--primary-red-soft);
         }
-        .cookie-modal h3 { font-family: var(--font-display); font-size: 22px; margin: 0 0 8px; }
-        .cookie-modal > p { color: var(--p-muted); font-size: 14px; line-height: 1.6; margin: 0 0 20px; }
-        .cookie-cat {
-            display: flex; justify-content: space-between; gap: 16px; align-items: flex-start;
-            padding: 16px 0; border-top: 1px solid var(--p-border);
+
+        /* 🌓 DARK MODE & ACCESSIBILITY TEXT SCALING */
+        .access-font-normal {
+            font-size: 100% !important;
         }
-        .cookie-cat strong { display: block; font-size: 15px; margin-bottom: 4px; }
-        .cookie-cat span { color: var(--p-muted); font-size: 13px; line-height: 1.5; }
-        .cookie-switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
-        .cookie-switch input { opacity: 0; width: 100%; height: 100%; position: absolute; margin: 0; cursor: pointer; z-index: 2; }
-        .cookie-switch .track {
-            position: absolute; inset: 0; border-radius: 26px; background: #cfc7bc; transition: background 0.2s;
+        .access-font-md {
+            font-size: 115% !important;
         }
-        .cookie-switch .track::after {
-            content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
-            border-radius: 50%; background: #fff; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+        .access-font-lg {
+            font-size: 130% !important;
         }
-        .cookie-switch input:checked + .track { background: var(--p-accent); }
-        .cookie-switch input:checked + .track::after { transform: translateX(20px); }
-        .cookie-switch input:disabled + .track { opacity: 0.6; }
-        .cookie-switch input:focus-visible + .track { outline: 3px solid var(--p-accent); outline-offset: 2px; }
-        .cookie-modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 20px; }
-        .cookie-modal-actions .btn-cookie-reject { color: var(--p-ink); border-color: var(--p-border); }
-        .footer-legal { display: flex; gap: 16px; flex-wrap: wrap; }
-        .footer-legal a, .footer-legal button {
-            color: inherit; opacity: 0.8; font-size: 13px; background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline;
+        
+        body.access-font-md p, body.access-font-md span, body.access-font-md a, body.access-font-md li, body.access-font-md h1, body.access-font-md h2, body.access-font-md h3, body.access-font-md h4 {
+            font-size: 1.15em !important;
+        }
+        body.access-font-lg p, body.access-font-lg span, body.access-font-lg a, body.access-font-lg li, body.access-font-lg h1, body.access-font-lg h2, body.access-font-lg h3, body.access-font-lg h4 {
+            font-size: 1.3em !important;
+        }
+
+        body.dark-theme {
+            --bg-clean: #0c0a09;
+            --bg-card: #171412;
+            --bg-gray: #12100e;
+            --text-primary: #f5f5f7;
+            --text-secondary: #d1d1d6;
+            --text-muted: #8e8e93;
+            --border-light: rgba(255, 255, 255, 0.08);
+            background-color: var(--bg-clean) !important;
+            color: var(--text-primary) !important;
+        }
+        body.dark-theme header,
+        body.dark-theme footer {
+            background-color: #171412 !important;
+        }
+        body.dark-theme nav.navbar {
+            background-color: rgba(23, 20, 18, 0.95) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+        body.dark-theme .navbar-brand img {
+            filter: drop-shadow(0px 0px 8px rgba(255,255,255,0.4)) !important;
+        }
+        body.dark-theme .card,
+        body.dark-theme .service-card,
+        body.dark-theme .testimonial-card,
+        body.dark-theme .benefit-card,
+        body.dark-theme .story-content {
+            background-color: #171412 !important;
+            border-color: rgba(255,255,255,0.06) !important;
+            color: #f5f5f7 !important;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5) !important;
+        }
+        body.dark-theme h1,
+        body.dark-theme h2,
+        body.dark-theme h3,
+        body.dark-theme h4,
+        body.dark-theme .user-name {
+            color: #ffffff !important;
+        }
+        body.dark-theme p,
+        body.dark-theme .user-meta,
+        body.dark-theme .testimonial-text {
+            color: #d1d1d6 !important;
+        }
+        body.dark-theme .hero-section {
+            background-image: linear-gradient(rgba(12, 10, 9, 0.8), rgba(12, 10, 9, 0.9)), url("img/hero-bg.jpg") !important;
+        }
+        body.dark-theme .promo-popup-card {
+            background-color: #1c1917 !important;
+            color: #ffffff !important;
+            border-color: rgba(255,255,255,0.1) !important;
+        }
+        body.dark-theme .promo-popup-text {
+            color: #d1d1d6 !important;
+        }
+        body.dark-theme .access-menu {
+            background: #1c1917 !important;
+            border-color: rgba(255,255,255,0.1) !important;
+            color: #ffffff !important;
+        }
+        body.dark-theme .access-menu-header {
+            color: #ff4d4d !important;
+            border-bottom-color: rgba(255,255,255,0.1) !important;
+        }
+        body.dark-theme .access-option-label {
+            color: #d1d1d6 !important;
+        }
+        body.dark-theme .access-btn,
+        body.dark-theme .access-btn-toggle {
+            background: #2e2a27 !important;
+            border-color: rgba(255,255,255,0.15) !important;
+            color: #ffffff !important;
+        }
+        body.dark-theme .access-btn:hover,
+        body.dark-theme .access-btn-toggle:hover,
+        body.dark-theme .access-btn-toggle.active {
+            background: #8b0000 !important;
+            color: #ffffff !important;
+            border-color: #8b0000 !important;
+        }
+
+        /* Reading Guide bar */
+        .reading-guide-line {
+            position: fixed;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background-color: var(--primary-red-glow);
+            box-shadow: 0 0 10px var(--primary-red-glow);
+            z-index: 99999999;
+            pointer-events: none;
+            display: none;
+        }
+
+        /* Contrast Mode styles */
+        body.access-contrast {
+            background-color: #000000 !important;
+            color: #ffff00 !important;
+        }
+
+        body.access-contrast * {
+            background-color: transparent !important;
+            color: #ffff00 !important;
+            border-color: #ffff00 !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+        }
+        
+        /* Keep accessibility toolbar and its children with solid black background in high contrast */
+        body.access-contrast #accessMenu,
+        body.access-contrast #accessMenu *,
+        body.access-contrast #accessBtn {
+            background-color: #000000 !important;
+        }
+        
+        body.access-contrast a, body.access-contrast button {
+            color: #00ffff !important;
+            text-decoration: underline !important;
+        }
+
+        body.access-contrast img, body.access-contrast iframe {
+            filter: grayscale(1) contrast(1.5) !important;
+        }
+
+        /* Large Font styles */
+        body.access-font-lg * {
+            font-size: 1.15em !important;
+        }
+
+        /* Dyslexic Font style */
+        body.access-dyslexic * {
+            font-family: Arial, sans-serif !important;
+            letter-spacing: 0.05em !important;
+            word-spacing: 0.08em !important;
         }
     </style>
 </head>
-<body id="top">
+<body>
 
-    <!-- BARRA DE ANÚNCIO (DINÂMICA VIA API site_data.json) -->
-    <div class="top-bar">
-        <div class="top-bar-content">
-            <span>🍕 Atendemos Piracicaba e região em um raio de até 200km!</span>
-            <a href="https://wa.me/5519996690579?text=Ol%C3%A1%2C%20gostaria%20de%20solicitar%20um%20or%C3%A7amento%20para%20o%20rod%C3%ADzio%20de%20pizza!" target="_blank" rel="noopener">
-                <i class="fa-brands fa-whatsapp"></i> Falar com Especialista
-            </a>
-        </div>
+    <!-- Ambient Glows Wrapper -->
+    <div class="ambient-glow-wrapper">
+        <div class="ambient-glow glow-1"></div>
+        <div class="ambient-glow glow-2"></div>
+        <div class="ambient-glow glow-3"></div>
     </div>
 
-    <!-- CABEÇALHO & NAVEGAÇÃO -->
-    <header class="site-header">
-        <div class="nav-wrap">
-            <a href="#top" class="brand-link">
-                <img src="img/logo.png" alt="Pizza Home Logo" class="brand-logo-img" onerror="this.style.display='none'">
-                <div class="brand-title">Pizza<span>Home</span></div>
-            </a>
-            
-            <nav class="nav-links" id="mainNav" aria-label="Navegação principal">
-                <a href="#como-funciona">Como Funciona</a>
-                <a href="#cardapio">Cardápio</a>
-                <a href="#estrutura">Nosso Forno</a>
-                <a href="#eventos">Eventos</a>
-                <a href="#galeria">Galeria</a>
-                <a href="#faq">Dúvidas</a>
-            </nav>
+    <!-- 📞 TOP ANNOUNCEMENT BAR -->
+    <div class="top-bar">
+        <span>🍕 Atendemos Piracicaba e região em um raio de até 200km!</span>
+        <a href="https://wa.me/5519996690579?text=Olá,%20gostaria%20de%20solicitar%20um%20orçamento%20para%20o%20rodízio%20de%20pizza!" target="_blank" rel="noopener">
+            <i class="fa-brands fa-whatsapp"></i> Falar com Atendente
+        </a>
+    </div>
 
-            <a href="https://wa.me/5519996690579?text=Ol%C3%A1%2C%20gostaria%20de%20solicitar%20um%20or%C3%A7amento%20para%20o%20rod%C3%ADzio%20de%20pizza!" target="_blank" rel="noopener" class="nav-cta-btn btn-cta-nav">
-                <i class="fa-brands fa-whatsapp"></i> <span>Solicitar <span class="cta-label-long">Orçamento</span></span>
-            </a>
+    <!-- 🍕 NAVBAR -->
+    <nav class="navbar">
+        <a href="#" class="navbar-brand">
+            <!-- Using actual Pizza Home branding logo -->
+            <img src="img/logo.png" alt="Pizza Home Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+            <span style="display: none; font-family: var(--font-heading); font-weight: 900; font-size: 22px; color: var(--primary-red);">Pizza<span style="color: var(--secondary-yellow);">Home</span></span>
+        </a>
+        
+        <ul class="navbar-links">
+            <li><a href="#como-funciona">Como Funciona</a></li>
+            <li><a href="#pizzas">Nossas Pizzas</a></li>
+            <li><a href="#eventos">Eventos</a></li>
+            <li><a href="#parceiros">Parcerias</a></li>
+            <li><a href="#faq">Dúvidas Frequentes</a></li>
+            <li>
+                <a href="https://wa.me/5519996690579?text=Olá,%20gostaria%20de%20falar%20com%20um%20atendente." target="_blank" rel="noopener" class="btn-cta-nav">
+                    <i class="fa-brands fa-whatsapp"></i> Orçamento
+                </a>
+            </li>
+        </ul>
 
-            <button type="button" class="nav-mobile-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainNav">
-                <i class="fa-solid fa-bars"></i>
-            </button>
+        <!-- Mobile-only CTA button -->
+        <a href="https://wa.me/5519996690579?text=Olá,%20gostaria%20de%20solicitar%20um%20orçamento%20para%20o%20rodízio%20de%20pizza!" target="_blank" rel="noopener" class="btn-cta-mobile-nav">
+            <i class="fa-brands fa-whatsapp"></i> Orçamento
+        </a>
+    </nav>
+
+    <!-- 🚀 HERO SECTION (WITH RUSTIC PIZZA WOOD FIRE OVEN BACKDROP) -->
+    <header class="hero">
+        <div class="hero-content">
+            <div class="hero-tag">
+                <i class="fa-solid fa-fire-burner"></i> Buffet de Pizza a Domicílio
+            </div>
+            <h1 class="hero-title">
+                O legítimo rodízio de <br>
+                <span class="highlight">pizza italiana na sua casa</span>
+            </h1>
+            <p class="hero-desc">
+                Levamos a pizzaria completa até você: forno profissional, pizzaiolo qualificado, garçons e ingredientes nobres. Tudo preparado na hora para tornar o seu evento inesquecível e sem qualquer preocupação.
+            </p>
+            <div class="hero-actions">
+                <a href="https://wa.me/5519996690579?text=Olá,%20gostaria%20de%20solicitar%20um%20orçamento%20para%20o%20rodízio%20de%20pizza!" target="_blank" rel="noopener" class="btn-primary">
+                    <i class="fa-solid fa-calendar-days"></i> Solicitar Orçamento
+                </a>
+                <a href="#como-funciona" class="btn-secondary">
+                    Como funciona <i class="fa-solid fa-arrow-down"></i>
+                </a>
+            </div>
+        </div>
+        <div class="hero-graphic">
+            <!-- This is the real pizza-italiana picture from the original site -->
+            <img src="img/pizza-italiana.png" alt="Pizza Italiana Premium" class="hero-pizza-image" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2280%22>🍕</text></svg>'">
         </div>
     </header>
 
-    <main>
-        <!-- HERO SECTION (PLACE RECIPE 3 DO TASTE-SKILL) -->
-        <section class="hero-place">
-            <div class="hero-grid">
-                <div class="hero-content-col">
-                    <div class="hero-tagline">
-                        <i class="fa-solid fa-fire"></i> Buffet de Pizza em Domicílio
-                    </div>
-                    <h1 class="hero-headline">
-                        O legítimo rodízio de pizza italiana <em>no seu evento</em>.
-                    </h1>
-                    <p class="hero-subtitle">
-                        Levamos a estrutura completa até você: forno profissional a gás de alta temperatura, pizzaiolos uniformizados e garçons. Pizzas crocantes preparadas e assadas na hora, à vontade.
-                    </p>
-                    <div class="hero-btn-row">
-                        <a href="https://wa.me/5519996690579?text=Ol%C3%A1%2C%20gostaria%20de%20solicitar%20um%20or%C3%A7amento%20para%20o%20rod%C3%ADzio%20de%20pizza!" target="_blank" rel="noopener" class="btn-main-action btn-primary">
-                            <i class="fa-brands fa-whatsapp"></i> Solicitar Orçamento Grátis
-                        </a>
-                        <a href="#cardapio" class="btn-sub-action">
-                            Ver Cardápio <i class="fa-solid fa-arrow-down"></i>
-                        </a>
-                    </div>
-                </div>
+    <!-- 📊 STATS / KEY FEATURES BAR -->
+    <section class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-num">200km</div>
+            <div class="stat-label">Área de Atendimento</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">30 Sabores</div>
+            <div class="stat-label">Doces e Salgados</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">100%</div>
+            <div class="stat-label">Estrutura Inclusa</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">Artesanal</div>
+            <div class="stat-label">Massa Italiana Crocante</div>
+        </div>
+    </section>
 
-                <div class="hero-media-wrap">
-                    <div class="hero-frame-main">
-                        <img src="img/gallery1.jpg" alt="Buffet Completo de Pizza Home em evento real" fetchpriority="high">
-                    </div>
-                    <div class="hero-float-badge">
-                        <div class="hero-float-icon">
-                            <i class="fa-solid fa-medal"></i>
-                        </div>
-                        <div class="hero-float-text">
-                            <strong>100% Artesanal</strong>
-                            <span>Ingredientes nobres e selecionados</span>
-                        </div>
-                    </div>
+    <!-- 📋 COMO FUNCIONA SECTION -->
+    <section class="how-works" id="como-funciona">
+        <div class="section-header">
+            <span class="section-tag">Praticidade Absoluta</span>
+            <h2 class="section-title">Como funciona o nosso serviço?</h2>
+            <p class="section-subtitle">Toda a organização e preparo ficam por nossa conta. Você só precisa aproveitar a festa.</p>
+        </div>
+        
+        <div class="steps-container">
+            <div class="step-card">
+                <div class="step-num">01</div>
+                <div class="step-icon">
+                    <i class="fa-solid fa-truck-ramp-box"></i>
                 </div>
-            </div>
-        </section>
-
-        <!-- PROOF / FATOS CONCRETOS (Sem clichês de IA) -->
-        <section class="proof-bar">
-            <div class="proof-container">
-                <div class="proof-item">
-                    <div class="proof-num">200 km</div>
-                    <div class="proof-desc">Raio de atendimento partindo de Piracicaba</div>
-                </div>
-                <div class="proof-item">
-                    <div class="proof-num">30 Sabores</div>
-                    <div class="proof-desc">Opções salgadas nobres e doces especiais</div>
-                </div>
-                <div class="proof-item">
-                    <div class="proof-num">4 Horas</div>
-                    <div class="proof-desc">De rodízio contínuo e sem limite de consumo</div>
-                </div>
-                <div class="proof-item">
-                    <div class="proof-num">Sem Fumaça</div>
-                    <div class="proof-desc">Forno a gás ideal para áreas internas e externas</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- COMO FUNCIONA -->
-        <section class="section-block" id="como-funciona">
-            <div class="section-header">
-                <span class="section-label">Organização Simples</span>
-                <h2 class="section-title">Como funciona o nosso serviço?</h2>
-                <p class="section-subtitle">Cuidamos de tudo para você aproveitar a festa com seus convidados sem qualquer preocupação.</p>
-            </div>
-
-            <div class="steps-grid">
-                <div class="step-box">
-                    <div class="step-index">01</div>
-                    <h3 class="step-heading">Escolha do Cardápio</h3>
-                    <p class="step-copy">Defina os sabores salgados e doces favoritos dos seus convidados entre nossas opções tradicionais e premium.</p>
-                </div>
-                <div class="step-box">
-                    <div class="step-index">02</div>
-                    <h3 class="step-heading">Chegada Antecipada</h3>
-                    <p class="step-copy">Nossa equipe chega com 2 horas de antecedência para montar o forno, bancada de trabalho e organizar toda a produção.</p>
-                </div>
-                <div class="step-box">
-                    <div class="step-index">03</div>
-                    <h3 class="step-heading">Rodízio Contínuo</h3>
-                    <p class="step-copy">Durante 3 a 4 horas, servimos pizzas quentinhas, fatiadas e crocantes, no tempo perfeito para todos os convidados.</p>
-                </div>
-                <div class="step-box">
-                    <div class="step-index">04</div>
-                    <h3 class="step-heading">Limpeza Total</h3>
-                    <p class="step-copy">Ao final do rodízio, recolhemos todo o nosso equipamento e deixamos o seu espaço perfeitamente limpo e organizado.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- ESTRUTURA DO FORNO PROFISSIONAL -->
-        <section class="oven-showcase" id="estrutura">
-            <div class="oven-grid">
-                <div>
-                    <h2 class="oven-title">Estrutura profissional levada até a sua casa</h2>
-                    <p class="oven-text">
-                        Não é necessário ter churrasqueira ou forno a lenha no local. Nós levamos o nosso próprio forno compacto a gás de alta performance, capaz de assar pizzas a mais de 350°C em poucos minutos.
-                    </p>
-                    <ul class="oven-features">
-                        <li><i class="fa-solid fa-check"></i> <strong>Zero fumaça e zero fuligem:</strong> Seguro para varandas gourmet, salões de festas e residências.</li>
-                        <li><i class="fa-solid fa-check"></i> <strong>Massa fina e crocante:</strong> Assamento uniforme com base de pedra refratária.</li>
-                        <li><i class="fa-solid fa-check"></i> <strong>Equipe completa e uniformizada:</strong> Pizzaiolo profissional e garçons para atendimento contínuo.</li>
-                    </ul>
-                    <a href="https://wa.me/5519996690579?text=Ol%C3%A1%2C%20gostaria%20de%20saber%20mais%20sobre%20a%20estrutura%20do%20buffet!" target="_blank" rel="noopener" class="btn-main-action">
-                        <i class="fa-brands fa-whatsapp"></i> Tirar Dúvidas da Estrutura
-                    </a>
-                </div>
-                <div class="oven-photo">
-                    <img src="img/gallery3.jpg" alt="Forno profissional e equipe Pizza Home" loading="lazy">
-                </div>
-            </div>
-        </section>
-
-        <!-- FAIXA DE INGREDIENTES NOBRES -->
-        <section class="ingredients-band">
-            <div class="ingredients-band-inner">
-                <div class="ingredients-lead">Trabalhamos exclusivamente com as melhores marcas do mercado</div>
-                <div class="ingredients-list">
-                    <span class="ingredient-pill"><i class="fa-solid fa-certificate"></i> Catupiry® Original</span>
-                    <span class="ingredient-pill"><i class="fa-solid fa-certificate"></i> Muçarela Italac</span>
-                    <span class="ingredient-pill"><i class="fa-solid fa-certificate"></i> Calabresa Perdigão</span>
-                    <span class="ingredient-pill"><i class="fa-solid fa-certificate"></i> Presunto Sadia</span>
-                    <span class="ingredient-pill"><i class="fa-solid fa-certificate"></i> Nutella® Original</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- CARDÁPIO DE PIZZAS -->
-        <section class="section-block" id="cardapio">
-            <div class="section-header">
-                <span class="section-label">Gastronomia Italiana</span>
-                <h2 class="section-title">Nossos Sabores Mais Pedidos</h2>
-                <p class="section-subtitle">Oferecemos mais de 30 opções de sabores preparados na hora com massa artesanal de fermentação lenta.</p>
-            </div>
-
-            <div class="menu-split">
-                <!-- Sabores Salgados -->
-                <div class="menu-group">
-                    <div class="menu-group-header">
-                        <h3>Pizzas Salgadas</h3>
-                        <span>Tradicionais & Especiais</span>
-                    </div>
-                    <ul class="menu-items-list">
-                        <li class="menu-item-row">
-                            <div class="menu-item-top">
-                                <span>Marguerita Clássica</span>
-                            </div>
-                            <div class="menu-item-desc">Molho de tomate artesanal, muçarela, fatias de tomate fresco, manjericão e azeite extravirgem.</div>
-                        </li>
-                        <li class="menu-item-row">
-                            <div class="menu-item-top">
-                                <span>Calabresa Especial</span>
-                            </div>
-                            <div class="menu-item-desc">Calabresa fatiada selecionada, rodelas finas de cebola, azeitonas pretas e orégano.</div>
-                        </li>
-                        <li class="menu-item-row">
-                            <div class="menu-item-top">
-                                <span>Frango com Catupiry®</span>
-                            </div>
-                            <div class="menu-item-desc">Peito de frango finamente desfiado e temperado, coberto com o autêntico requeijão Catupiry.</div>
-                        </li>
-                        <li class="menu-item-row">
-                            <div class="menu-item-top">
-                                <span>Quatro Queijos Nobres</span>
-                            </div>
-                            <div class="menu-item-desc">Combinação harmoniosa de muçarela, provolone curado, parmesão e gorgonzola.</div>
-                        </li>
-                        <li class="menu-item-row">
-                            <div class="menu-item-top">
-                                <span>Pepperoni Premium</span>
-                            </div>
-                            <div class="menu-item-desc">Muçarela, generosas rodelas crocantes de pepperoni e leve toque de azeite aromatizado.</div>
-                        </li>
-                        <li class="menu-item-row">
-                            <div class="menu-item-top">
-                                <span>Portuguesa Tradicional</span>
-                            </div>
-                            <div class="menu-item-desc">Presunto cozido, muçarela, ovos cozidos picados, cebola, ervilhas frescas e azeitonas.</div>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Sabores Doces -->
-                <div class="menu-group">
-                    <div class="menu-group-header">
-                        <h3>Pizzas Doces</h3>
-                        <span>Sobremesa Premium</span>
-                    </div>
-                    <ul class="menu-items-list">
-                        <li class="menu-item-row">
-                            <div class="menu-item-top">
-                                <span>Nutella® com Morangos Frescos</span>
-                            </div>
-                            <div class="menu-item-desc">Base crocante assada, coberta com autêntico creme de avelã Nutella e fatias de morangos selecionados.</div>
-                        </li>
-                        <li class="menu-item-row">
-                            <div class="menu-item-top">
-                                <span>Banana com Canela & Doce de Leite</span>
-                            </div>
-                            <div class="menu-item-desc">Fatias de banana levemente caramelizadas, açúcar cristal, canela aromática e fios de doce de leite.</div>
-                        </li>
-                        <li class="menu-item-row">
-                            <div class="menu-item-top">
-                                <span>Romeu e Julieta Nobre</span>
-                            </div>
-                            <div class="menu-item-desc">Queijo muçarela derretido combinado com goiabada cascão cremosa de alta qualidade.</div>
-                        </li>
-                        <li class="menu-item-row">
-                            <div class="menu-item-top">
-                                <span>Chocolate Branco com Frutas</span>
-                            </div>
-                            <div class="menu-item-desc">Chocolate nobre derretido no forno com raspas de chocolate e frutas da estação.</div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Grade de Fotos Reais das Pizzas -->
-            <div class="pizzas-photo-grid">
-                <div class="pizza-photo-card">
-                    <div class="pizza-photo-wrap">
-                        <img src="img/web/pizza7.jpg" alt="Abertura da massa artesanal" loading="lazy">
-                    </div>
-                    <div class="pizza-photo-caption">
-                        <strong>Massa Aberta na Hora</strong>
-                        <small>Fermentação natural de 48 horas</small>
-                    </div>
-                </div>
-                <div class="pizza-photo-card">
-                    <div class="pizza-photo-wrap">
-                        <img src="img/web/pizza1.jpg" alt="Pizza de Frango com Catupiry saindo do forno" loading="lazy">
-                    </div>
-                    <div class="pizza-photo-caption">
-                        <strong>Frango com Catupiry®</strong>
-                        <small>Recheio farto e cremoso</small>
-                    </div>
-                </div>
-                <div class="pizza-photo-card">
-                    <div class="pizza-photo-wrap">
-                        <img src="img/web/pizza2.jpg" alt="Pizza Marguerita fatiada" loading="lazy">
-                    </div>
-                    <div class="pizza-photo-caption">
-                        <strong>Marguerita Clássica</strong>
-                        <small>Manjericão fresco colhido no dia</small>
-                    </div>
-                </div>
-                <div class="pizza-photo-card">
-                    <div class="pizza-photo-wrap">
-                        <img src="img/web/pizza8.jpg" alt="Pizza Doce com Nutella" loading="lazy">
-                    </div>
-                    <div class="pizza-photo-caption">
-                        <strong>Nutella® Original</strong>
-                        <small>O sabor doce mais disputado</small>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- EVENTOS ATENDIDOS -->
-        <section class="section-block" id="eventos">
-            <div class="section-header">
-                <span class="section-label">Para Qualquer Ocasião</span>
-                <h2 class="section-title">Eventos que Atendemos</h2>
-                <p class="section-subtitle">Adaptamos a nossa praça de atendimento ao espaço e formato da sua comemoração.</p>
-            </div>
-
-            <div class="events-grid">
-                <div class="event-card">
-                    <div class="event-card-img">
-                        <img src="img/aniversarios.jpg" alt="Buffet em Aniversários" loading="lazy">
-                    </div>
-                    <div class="event-card-body">
-                        <h3 class="event-card-title">Aniversários & Família</h3>
-                        <p class="event-card-text">Comemorações intimistas em casa, condomínios ou chácaras, garantindo fartura e tranquilidade para o anfitrião.</p>
-                        <a href="https://wa.me/5519996690579?text=Ol%C3%A1%2C%20gostaria%20de%20or%C3%A7amento%20para%20anivers%C3%A1rio!" target="_blank" rel="noopener" class="event-card-link">
-                            Solicitar para Aniversário <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="event-card">
-                    <div class="event-card-img">
-                        <img src="img/casamentos.jpg" alt="Buffet de Pizza em Casamentos" loading="lazy">
-                    </div>
-                    <div class="event-card-body">
-                        <h3 class="event-card-title">Casamentos & Noivados</h3>
-                        <p class="event-card-text">Uma proposta descontraída e sofisticada para mini-weddings e recepções. Sucesso absoluto entre os convidados.</p>
-                        <a href="https://wa.me/5519996690579?text=Ol%C3%A1%2C%20gostaria%20de%20or%C3%A7amento%20para%20casamento!" target="_blank" rel="noopener" class="event-card-link">
-                            Solicitar para Casamento <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="event-card">
-                    <div class="event-card-img">
-                        <img src="img/eventos.jpg" alt="Eventos Corporativos" loading="lazy">
-                    </div>
-                    <div class="event-card-body">
-                        <h3 class="event-card-title">Corporativo & Empresas</h3>
-                        <p class="event-card-text">Confraternizações de fim de ano, lançamentos de produtos e eventos de equipe com agilidade e capacidade para dezenas de convidados.</p>
-                        <a href="https://wa.me/5519996690579?text=Ol%C3%A1%2C%20gostaria%20de%20or%C3%A7amento%20corporativo!" target="_blank" rel="noopener" class="event-card-link">
-                            Solicitar para Empresa <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- GALERIA REAL DE EVENTOS (DINÂMICA VIA API) -->
-        <section class="section-block" id="galeria">
-            <div class="section-header">
-                <span class="section-label">Registros Reais</span>
-                <h2 class="section-title">Galeria de Eventos Pizza Home</h2>
-                <p class="section-subtitle">Veja como fica a nossa montagem em diferentes locais e eventos atendidos na região.</p>
-            </div>
-
-            <div class="gallery-wrap">
-                <div class="gallery-track">
-                    <div class="gallery-item">
-                        <img src="img/gallery1.jpg" alt="Montagem do Buffet Pizza Home" loading="lazy">
-                    </div>
-                    <div class="gallery-item">
-                        <img src="img/gallery2.jpg" alt="Equipe com estrutura externa" loading="lazy">
-                    </div>
-                    <div class="gallery-item">
-                        <img src="img/gallery3.jpg" alt="Equipe completa de atendimento" loading="lazy">
-                    </div>
-                    <div class="gallery-item">
-                        <img src="img/gallery6.jpg" alt="Evento corporativo de alto padrão" loading="lazy">
-                    </div>
-                    <div class="gallery-item">
-                        <img src="img/gallery7.jpg" alt="Serviço contínuo de pizzas quentes" loading="lazy">
-                    </div>
-                </div>
-                <div class="gallery-nav-buttons">
-                    <button class="gallery-btn" onclick="scrollGallery('left')" aria-label="Foto anterior">
-                        <i class="fa-solid fa-chevron-left"></i>
-                    </button>
-                    <button class="gallery-btn" onclick="scrollGallery('right')" aria-label="Próxima foto">
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- DEPOIMENTOS REAIS -->
-        <section class="section-block">
-            <div class="section-header">
-                <span class="section-label">Opinião de Quem Contratou</span>
-                <h2 class="section-title">O que dizem os nossos clientes</h2>
-                <p class="section-subtitle">A satisfação dos anfitriões e convidados é o nosso maior compromisso.</p>
-            </div>
-
-            <div class="testimonials-grid">
-                <div class="testimonial-card">
-                    <div>
-                        <div class="testimonial-stars">
-                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                        </div>
-                        <p class="testimonial-quote">
-                            "Contratamos para o aniversário de 40 anos do meu marido. O forno deles não faz fumaça, as pizzas saem super rápidas e a massa é crocante de verdade. Todos elogiaram muito!"
-                        </p>
-                    </div>
-                    <div class="testimonial-author">
-                        <div class="author-avatar">M</div>
-                        <div class="author-info">
-                            <strong>Mariana S.</strong>
-                            <span>Piracicaba / SP</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="testimonial-card">
-                    <div>
-                        <div class="testimonial-stars">
-                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                        </div>
-                        <p class="testimonial-quote">
-                            "Sensacional! Fizeram a confraternização da nossa empresa para 90 pessoas com garçons muito atenciosos e pizzas quentinhas o tempo todo. Organização impecável."
-                        </p>
-                    </div>
-                    <div class="testimonial-author">
-                        <div class="author-avatar">C</div>
-                        <div class="author-info">
-                            <strong>Carlos Eduardo</strong>
-                            <span>Americana / SP</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="testimonial-card">
-                    <div>
-                        <div class="testimonial-stars">
-                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                        </div>
-                        <p class="testimonial-quote">
-                            "Nosso casamento no campo foi inesquecível com o rodízio. Sem filas, sem demora e com a pizza de Nutella fechando com chave de ouro. Equipe nota 10!"
-                        </p>
-                    </div>
-                    <div class="testimonial-author">
-                        <div class="author-avatar">F</div>
-                        <div class="author-info">
-                            <strong>Fernanda & Rodrigo</strong>
-                            <span>Campinas / SP</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- PERGUNTAS FREQUENTES (FAQ) -->
-        <section class="section-block" id="faq">
-            <div class="section-header">
-                <span class="section-label">Tire Suas Dúvidas</span>
-                <h2 class="section-title">Perguntas Frequentes</h2>
-                <p class="section-subtitle">Tudo o que você precisa saber antes de contratar o nosso buffet de pizza.</p>
-            </div>
-
-            <div class="faq-accordion">
-                <div class="faq-item active">
-                    <button class="faq-trigger" onclick="toggleFaq(this)">
-                        <span>Qual é o raio de atendimento e cidades atendidas?</span>
-                        <i class="fa-solid fa-chevron-down"></i>
-                    </button>
-                    <div class="faq-content">
-                        Atendemos em um raio de até 200 km a partir de Piracicaba. Nossas principais praças de atendimento incluem Piracicaba, São Carlos, Limeira, Iracemápolis, Americana, Santa Bárbara d'Oeste, Rio Claro, Campinas, Valinhos, Vinhedo, Jundiaí e região metropolitana.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-trigger" onclick="toggleFaq(this)">
-                        <span>O que está incluso na estrutura do buffet?</span>
-                        <i class="fa-solid fa-chevron-down"></i>
-                    </button>
-                    <div class="faq-content">
-                        Levamos toda a estrutura técnica necessária: forno a gás profissional de alta temperatura, bancada de apoio, pás e utensílios de corte, além do pizzaiolo qualificado e garçons uniformizados para servir continuamente seus convidados na mesa.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-trigger" onclick="toggleFaq(this)">
-                        <span>Qual é o tempo de duração do rodízio?</span>
-                        <i class="fa-solid fa-chevron-down"></i>
-                    </button>
-                    <div class="faq-content">
-                        Para eventos de 20 a 39 convidados, a duração do serviço ativo de rodízio é de 3 horas. Para eventos a partir de 40 pessoas, o rodízio é estendido para 4 horas completas. Nossa equipe chega com 2 horas de antecedência para montagem e preparo.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-trigger" onclick="toggleFaq(this)">
-                        <span>Há limite de consumo por pessoa durante a festa?</span>
-                        <i class="fa-solid fa-chevron-down"></i>
-                    </button>
-                    <div class="faq-content">
-                        Não há qualquer limite de consumo durante o período contratado. O rodízio é servido de maneira contínua e à vontade para todos os convidados, garantindo que todos comam à vontade até ficarem completamente satisfeitos.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-trigger" onclick="toggleFaq(this)">
-                        <span>O forno precisa de tomada ou faz fumaça?</span>
-                        <i class="fa-solid fa-chevron-down"></i>
-                    </button>
-                    <div class="faq-content">
-                        Nosso forno é alimentado a gás de forma totalmente segura e ecológica. Não utiliza lenha e não produz fuligem ou fumaça incômoda, podendo ser instalado tranquilamente em varandas gourmet, garagens, salões ou quintais.
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- FECHAMENTO / CTA FINAL -->
-        <section class="closing-cta">
-            <div class="closing-box">
-                <h2 class="closing-title">Garanta uma data especial para o seu evento</h2>
-                <p class="closing-desc">
-                    As datas de fins de semana costumam esgotar rapidamente. Fale conosco agora pelo WhatsApp e receba um orçamento personalizado em poucos minutos.
+                <h3 class="step-card-title">Montagem e Preparo</h3>
+                <p class="step-card-desc">
+                    Chegamos ao local do evento com <strong>2 a 3 horas de antecedência</strong>. Montamos nosso forno profissional a gás e organizamos os ingredientes premium para iniciar o preparo.
                 </p>
-                <a href="https://wa.me/5519996690579?text=Ol%C3%A1%2C%20gostaria%20de%20solicitar%20um%20or%C3%A7amento%20para%20o%20rod%C3%ADzio%20de%20pizza!" target="_blank" rel="noopener" class="btn-main-action btn-cta-large">
-                    <i class="fa-brands fa-whatsapp"></i> Fazer Orçamento no WhatsApp
-                </a>
-                <div class="closing-contacts">
-                    <a href="tel:+5519996690579" id="link-phone-pira" class="phone-badge">
-                        <i class="fa-solid fa-phone"></i> Piracicaba: (19) 9 9669-0579
-                    </a>
-                    <a href="tel:+5516997676613" id="link-phone-sc" class="phone-badge">
-                        <i class="fa-solid fa-phone"></i> São Carlos: (16) 9 9767-6613
-                    </a>
+            </div>
+            <div class="step-card">
+                <div class="step-num">02</div>
+                <div class="step-icon">
+                    <i class="fa-solid fa-fire-burner"></i>
+                </div>
+                <h3 class="step-card-title">Assado na Hora</h3>
+                <p class="step-card-desc">
+                    Nossas pizzas de massa artesanal superfina de fabricação própria são montadas e preparadas por nossa equipe no local do evento durante a antecedência, prontas para serem assadas na hora no forno de alta temperatura, garantindo a máxima crocância.
+                </p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">03</div>
+                <div class="step-icon">
+                    <i class="fa-solid fa-bell-concierge"></i>
+                </div>
+                <h3 class="step-card-title">Rodízio à Vontade</h3>
+                <p class="step-card-desc">
+                    Nossos garçons servem os convidados continuamente com fatias quentinhas. O rodízio dura <strong>3 horas</strong> (20 a 39 convidados) ou <strong>4 horas</strong> (a partir de 40 pessoas) sem limite de consumo.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 👥 EQUIPE PROFISSIONAL SECTION (WITH REAL TEAM PHOTO gallery4.png IN THE BACKGROUND) -->
+    <section class="team-profile-section">
+        <div class="team-profile-content">
+            <h2 class="team-profile-title">Equipe Profissional Pizza Home</h2>
+            <p class="team-profile-desc">
+                Para oferecer máxima qualidade e soluções de atendimento aos nossos clientes, a equipe da Pizza Home Piracicaba passa por treinamentos constantes com um profissional certificado pela <strong>Sucesso em Vendas</strong>, a maior consultoria de atendimento do Brasil. Levamos garçons, pizzaiolos e forneiros altamente capacitados para fazer da sua festa um verdadeiro sucesso.
+            </p>
+            <div class="team-badge-row">
+                <div class="team-badge-item"><i class="fa-solid fa-star"></i> Profissionais Treinados</div>
+                <div class="team-badge-item"><i class="fa-solid fa-certificate"></i> Consultoria Certificada</div>
+                <div class="team-badge-item"><i class="fa-solid fa-circle-check"></i> Atendimento Dedicado</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🍕 INGREDIENTS SHOWCASE BAR -->
+    <section class="ingredients-showcase">
+        <div class="ingredients-title">Utilizamos apenas ingredientes de excelente qualidade</div>
+        <div class="ingredients-logos">
+            <div class="ingredient-logo"><i class="fa-solid fa-award"></i> Catupiry Original</div>
+            <div class="ingredient-logo"><i class="fa-solid fa-award"></i> Muçarela Italac</div>
+            <div class="ingredient-logo"><i class="fa-solid fa-award"></i> Calabresa Perdigão</div>
+            <div class="ingredient-logo"><i class="fa-solid fa-award"></i> Presunto Sadia</div>
+            <div class="ingredient-logo"><i class="fa-solid fa-award"></i> Nutella Original</div>
+        </div>
+    </section>
+
+    <!-- 🍕 PIZZAS SECTION (CORRECTED MATCHING REAL PIZZA IMAGES, ONLY NUTELLA) -->
+    <section class="pizza-section" id="pizzas">
+        <div class="section-header">
+            <span class="section-tag">Nossos Sabores</span>
+            <h2 class="section-title">Cardápio Essencial e Premium</h2>
+            <p class="section-subtitle">Oferecemos dois pacotes de sabores para o seu evento. Conheça nossos diferenciais e opções mais pedidas (sendo o <strong>Cardápio Essencial</strong> o nosso grande campeão de saídas!).</p>
+        </div>
+        
+        <div class="pizza-grid">
+            <div class="pizza-card">
+                <div class="pizza-img-wrapper">
+                    <!-- Stretch dough picture (pizza7.jpg) -->
+                    <img src="img/web/pizza7.jpg" alt="Abrindo Massa Pizza Home" loading="lazy">
+                    <div class="pizza-badge">Artesanal</div>
+                </div>
+                <div class="pizza-info">
+                    <h3 class="pizza-card-title">Massa Fina Italiana</h3>
+                    <p class="pizza-card-desc">Nossa massa artesanal de fabricação própria garante uma crocância impecável e leveza.</p>
                 </div>
             </div>
-        </section>
-    </main>
+            
+            <div class="pizza-card">
+                <div class="pizza-img-wrapper">
+                    <!-- Margherita pizza (pizza1.jpg) -->
+                    <img src="img/web/pizza1.jpg" alt="Pizza Tradicional" loading="lazy">
+                    <div class="pizza-badge">Clássica</div>
+                </div>
+                <div class="pizza-info">
+                    <h3 class="pizza-card-title">Ingredientes Frescos</h3>
+                    <p class="pizza-card-desc">Molho de tomate artesanal e ingredientes selecionados das melhores marcas.</p>
+                </div>
+            </div>
+            
+            <div class="pizza-card">
+                <div class="pizza-img-wrapper">
+                    <!-- Gourmet rucula pizza (pizza3.jpg) -->
+                    <img src="img/web/pizza3.jpg" alt="Ingredientes Nobres" loading="lazy">
+                    <div class="pizza-badge">Especial</div>
+                </div>
+                <div class="pizza-info">
+                    <h3 class="pizza-card-title">Recheios Generosos</h3>
+                    <p class="pizza-card-desc">Equilíbrio perfeito de sabores com queijos nobres derretidos no forno a gás.</p>
+                </div>
+            </div>
+            
+            <div class="pizza-card">
+                <div class="pizza-img-wrapper">
+                    <!-- Calabresa pizza (pizza2.jpg) -->
+                    <img src="img/web/pizza2.jpg" alt="Pizza de Calabresa" loading="lazy">
+                    <div class="pizza-badge">Mais Pedida</div>
+                </div>
+                <div class="pizza-info">
+                    <h3 class="pizza-card-title">Calabresa Defumada</h3>
+                    <p class="pizza-card-desc">Calabresa selecionada de qualidade premium e molho de tomate artesanal sobre queijo derretido.</p>
+                </div>
+            </div>
 
-    <!-- FOOTER DA EMPRESA -->
-    <footer class="site-footer">
-        <div class="footer-wrap">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <h4>Pizza Home Buffet</h4>
-                    <p>O melhor rodízio de pizza italiana em domicílio. Levamos sabor, praticidade e estrutura profissional para o seu evento.</p>
-                    <div class="footer-socials social-icons-footer">
-                        <a href="https://wa.me/5519996690579" target="_blank" rel="noopener" class="footer-social-btn" aria-label="WhatsApp">
-                            <i class="fa-brands fa-whatsapp"></i>
-                        </a>
-                        <a href="https://www.instagram.com/pizzahome_piracicaba/" target="_blank" rel="noopener" class="footer-social-btn" aria-label="Instagram">
-                            <i class="fa-brands fa-instagram"></i>
-                        </a>
+            <div class="pizza-card">
+                <div class="pizza-img-wrapper">
+                    <!-- Cooking inside brick oven (pizza6.jpg) -->
+                    <img src="img/web/pizza6.jpg" alt="Preparo das Pizzas" loading="lazy">
+                    <div class="pizza-badge">Assada na hora</div>
+                </div>
+                <div class="pizza-info">
+                    <h3 class="pizza-card-title">Forno Profissional</h3>
+                    <p class="pizza-card-desc">Assada em forno profissional a gás que garante a temperatura perfeita.</p>
+                </div>
+            </div>
+
+            <div class="pizza-card">
+                <div class="pizza-img-wrapper">
+                    <!-- Pizza cheese pull (pizza8.jpg) -->
+                    <img src="img/web/pizza8.jpg" alt="Atendimento no Buffet" loading="lazy">
+                    <div class="pizza-badge">Qualidade</div>
+                </div>
+                <div class="pizza-info">
+                    <h3 class="pizza-card-title">Apresentação Exclusiva</h3>
+                    <p class="pizza-card-desc">Servido na moda italiana no guardanapo de papel (ou em pratos por conta do contratante), sempre quente e apetitosa.</p>
+                </div>
+            </div>
+
+            <div class="pizza-card">
+                <div class="pizza-img-wrapper">
+                    <!-- Nutella pizza (pizza4.jpg) -->
+                    <img src="img/web/pizza4.jpg" alt="Pizza de Nutella Original" loading="lazy">
+                    <div class="pizza-badge">Nutella</div>
+                </div>
+                <div class="pizza-info">
+                    <h3 class="pizza-card-title">Pizza de Nutella</h3>
+                    <p class="pizza-card-desc">O legítimo creme de avelã Nutella servido quente na massa fina e crocante.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 📅 EVENTS ATENDEMOS SECTION -->
+    <section class="events-section" id="eventos">
+        <div class="section-header">
+            <span class="section-tag">Ocasiões Especiais</span>
+            <h2 class="section-title">Eventos que Atendemos</h2>
+            <p class="section-subtitle">Levamos sofisticação e sabor a celebrações de todos os tamanhos.</p>
+        </div>
+        
+        <div class="events-grid">
+            <div class="event-box">
+                <div class="event-img">
+                    <img src="img/aniversarios.jpg" alt="Aniversários Pizza Home" loading="lazy">
+                </div>
+                <div class="event-info">
+                    <h3 class="event-box-title"><i class="fa-solid fa-cake-candles"></i> Aniversários</h3>
+                    <p class="event-box-desc">Celebre aniversários de todas as idades, comemorações de 15 anos e reuniões familiares com a máxima comodidade de ter um buffet exclusivo em casa.</p>
+                </div>
+            </div>
+            
+            <div class="event-box">
+                <div class="event-img">
+                    <img src="img/casamentos.jpg" alt="Casamentos Pizza Home" loading="lazy">
+                </div>
+                <div class="event-info">
+                    <h3 class="event-box-title"><i class="fa-solid fa-church"></i> Casamentos</h3>
+                    <p class="event-box-desc">Tranquilidade e elegância garantidas no seu grande dia. Nosso rodízio é servido à vontade para os noivos e convidados, com serviço impecável de garçons.</p>
+                </div>
+            </div>
+            
+            <div class="event-box">
+                <div class="event-img">
+                    <img src="img/eventos.jpg" alt="Corporativo e Outros" loading="lazy">
+                </div>
+                <div class="event-info">
+                    <h3 class="event-box-title"><i class="fa-solid fa-briefcase"></i> Eventos e Confraternizações</h3>
+                    <p class="event-box-desc">Perfeito para eventos empresariais, confraternizações de fim de ano, formaturas, festas escolares e comemorações religiosas ou políticas de pequeno a grande porte.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🎸 PARCERIA SHOWCASE (LAYLA SCHMIDT) -->
+    <section class="partnership-section" id="parceiros">
+        <div class="partnership-card">
+            <div class="partnership-content">
+                <span class="partner-tag">Experiência Musical</span>
+                <h3 class="partner-title">Música acústica ao vivo para o seu evento</h3>
+                <p class="partner-desc">
+                    Fechamos uma parceria maravilhosa com a cantora <strong>Layla Schmidt</strong> para proporcionar uma trilha sonora acústica inesquecível para o seu rodízio. Deixe o seu evento ainda mais especial, integrando a melhor gastronomia artesanal com música ao vivo refinada!
+                </p>
+                <div class="partner-music-note">
+                    <i class="fa-solid fa-music"></i>
+                    <span>Consulte condições especiais para incluir música ao vivo em seu orçamento.</span>
+                </div>
+            </div>
+            <div class="partnership-graphic">
+                <div class="partner-image-wrapper">
+                    <!-- Photo of the singer -->
+                    <img src="img/gallery5.jpg" alt="Layla Schmidt" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 📸 REAL PHOTO GALLERY (CAROUSEL DESIGN) -->
+    <section class="real-gallery-section">
+        <div class="section-header">
+            <span class="section-tag">Galeria Real</span>
+            <h2 class="section-title">Registro dos Nossos Eventos</h2>
+            <p class="section-subtitle">Momentos e sorrisos de quem contratou e aprovou a equipe Pizza Home.</p>
+        </div>
+        
+        <div class="gallery-container">
+            <button class="gallery-nav-btn prev" onclick="scrollGallery('left')"><i class="fa-solid fa-chevron-left"></i></button>
+            <div class="gallery-track">
+                <div class="gallery-item">
+                    <img src="img/gallery1.jpg" alt="Buffet Pizza Home real" loading="lazy">
+                </div>
+                <div class="gallery-item">
+                    <img src="img/gallery2.jpg" alt="Equipe na Palmeira" loading="lazy">
+                </div>
+                <div class="gallery-item">
+                    <img src="img/gallery3.jpg" alt="Equipe completa de branco" loading="lazy">
+                </div>
+                <div class="gallery-item">
+                    <img src="img/gallery6.jpg" alt="Equipe com Helicóptero" loading="lazy">
+                </div>
+                <div class="gallery-item">
+                    <img src="img/gallery7.jpg" alt="Serviço de Pizzas real" loading="lazy">
+                </div>
+                <div class="gallery-item">
+                    <img src="img/aniversarios.jpg" alt="Buffet em Aniversários" loading="lazy">
+                </div>
+                <div class="gallery-item">
+                    <img src="img/casamentos.jpg" alt="Montagem em Casamentos" loading="lazy">
+                </div>
+                <div class="gallery-item">
+                    <img src="img/eventos.jpg" alt="Decoração e Evento" loading="lazy">
+                </div>
+            </div>
+            <button class="gallery-nav-btn next" onclick="scrollGallery('right')"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+    </section>
+
+    <!-- 💬 TESTIMONIALS SECTION -->
+    <section class="testimonials-section">
+        <div class="section-header">
+            <span class="section-tag">Avaliações</span>
+            <h2 class="section-title">Quem contratou, recomenda!</h2>
+            <p class="section-subtitle">Confira depoimentos de clientes reais que avaliaram nosso rodízio no Google.</p>
+        </div>
+        
+        <div class="testimonials-container">
+            <div class="testimonial-card">
+                <div class="testimonial-header">
+                    <div class="user-avatar" style="background-color: #f1f5f9; color: var(--primary-red);"><i class="fa-solid fa-user"></i></div>
+                    <div class="user-info">
+                        <h4 class="user-name">Vanessa Souza</h4>
+                        <span class="user-meta">Casamento em Piracicaba</span>
                     </div>
+                    <div class="google-badge"><i class="fa-brands fa-google"></i></div>
                 </div>
-
-                <div class="footer-col">
-                    <h5>Navegação</h5>
-                    <ul>
-                        <li><a href="#como-funciona">Como Funciona</a></li>
-                        <li><a href="#cardapio">Nosso Cardápio</a></li>
-                        <li><a href="#estrutura">Estrutura do Forno</a></li>
-                        <li><a href="#eventos">Formatos de Eventos</a></li>
-                        <li><a href="#faq">Dúvidas Frequentes</a></li>
-                    </ul>
+                <div class="rating-stars">
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
                 </div>
+                <p class="testimonial-text">
+                    "Melhor escolha para o nosso casamento! As pizzas chegaram quentinhas o tempo todo, os garçons foram super atenciosos e todos elogiaram a massa fina e os sabores. Sem preocupação nenhuma, a equipe é extremamente profissional!"
+                </p>
+            </div>
 
-                <div class="footer-col">
-                    <h5>Atendimento</h5>
-                    <ul>
-                        <li><strong>Piracicaba & Região:</strong> (19) 9 9669-0579</li>
-                        <li><strong>São Carlos & Região:</strong> (16) 9 9767-6613</li>
-                        <li><strong>Raio:</strong> Até 200 km</li>
-                        <li><a href="/sistema" style="opacity: 0.5; font-size: 13px;">Acesso ao Sistema</a></li>
-                    </ul>
+            <div class="testimonial-card">
+                <div class="testimonial-header">
+                    <div class="user-avatar" style="background-color: #f1f5f9; color: var(--primary-red);"><i class="fa-solid fa-user"></i></div>
+                    <div class="user-info">
+                        <h4 class="user-name">Carlos Eduardo</h4>
+                        <span class="user-meta">Confraternização em Limeira</span>
+                    </div>
+                    <div class="google-badge"><i class="fa-brands fa-google"></i></div>
+                </div>
+                <div class="rating-stars">
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <p class="testimonial-text">
+                    "Contratamos para a confraternização da empresa com mais de 80 pessoas. O serviço foi impecável, forno super rápido e atendimento nota 10. A pizza de Nutella é fantástica, vale cada centavo!"
+                </p>
+            </div>
+
+            <div class="testimonial-card">
+                <div class="testimonial-header">
+                    <div class="user-avatar" style="background-color: #f1f5f9; color: var(--primary-red);"><i class="fa-solid fa-user"></i></div>
+                    <div class="user-info">
+                        <h4 class="user-name">Mariana Toledo</h4>
+                        <span class="user-meta">Aniversário em Americana</span>
+                    </div>
+                    <div class="google-badge"><i class="fa-brands fa-google"></i></div>
+                </div>
+                <div class="rating-stars">
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <p class="testimonial-text">
+                    "Equipe maravilhosa e muito profissional. Chegaram no horário combinado, deixaram tudo limpo no final. As pizzas são deliciosas e a massa super crocante. Super recomendo para festas de família!"
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 📸 INSTAGRAM SECTION -->
+    <!-- 📸 INSTAGRAM SECTION -->
+    <section class="instagram-section">
+        <div class="section-header" style="margin-bottom: 24px;">
+            <span class="section-tag"><i class="fa-brands fa-instagram"></i> Instagram</span>
+            <h2 class="section-title">Acompanhe no Instagram</h2>
+            <p class="section-subtitle">Fique por dentro das novidades, veja fotos dos eventos e interaja conosco no perfil oficial <strong>@pizzahome_piracicaba</strong>.</p>
+        </div>
+
+        <div class="instagram-action">
+            <a href="https://www.instagram.com/pizzahome_piracicaba/" target="_blank" rel="noopener" class="btn-instagram">
+                <i class="fa-brands fa-instagram"></i> Seguir @pizzahome_piracicaba
+            </a>
+        </div>
+    </section>
+
+    <!-- ❓ FAQ / ACCORDION SECTION -->
+    <section class="faq-section" id="faq">
+        <div class="section-header">
+            <span class="section-tag">Dúvidas Frequentes</span>
+            <h2 class="section-title">Perguntas Respondidas</h2>
+            <p class="section-subtitle">Tire suas principais dúvidas sobre a contratação do nosso rodízio a domicílio.</p>
+        </div>
+        
+        <div class="faq-container">
+            <div class="faq-item">
+                <button class="faq-trigger" onclick="toggleFaq(this)">
+                    <span>Qual é o raio de atendimento e cidades atendidas?</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="faq-content">
+                    <p>Atendemos em um raio de até 200 km de Piracicaba. Nossas principais cidades de atuação incluem Limeira, Iracemápolis, Americana, Santa Bárbara d'Oeste, Rio das Pedras, São Pedro, Águas de São Pedro, Botucatu, Tatuí, Sumaré, Hortolândia, Campinas, Valinhos, Vinhedo, Jundiaí, São Paulo e Sorocaba.</p>
                 </div>
             </div>
 
-            <div class="footer-bottom">
-                <span>&copy; <span id="footerYear">2026</span> Pizza Home Buffet em Domicílio. Todos os direitos reservados.</span>
-                <span class="footer-legal">
+            <div class="faq-item">
+                <button class="faq-trigger" onclick="toggleFaq(this)">
+                    <span>O que está incluso na estrutura do buffet?</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="faq-content">
+                    <p>Levamos toda a estrutura necessária para a realização do rodízio, incluindo o forno a gás profissional de alta temperatura, o pizzaiolo qualificado para a montagem e forneamento, e os garçons para servir as pizzas quentes aos convidados continuamente.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-trigger" onclick="toggleFaq(this)">
+                    <span>Qual é o tempo de duração do rodízio?</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="faq-content">
+                    <p>Para eventos pequenos de 20 a 39 convidados, a duração do rodízio active é de 3 horas. Para eventos maiores a partir de 40 pessoas, o rodízio é estendido para 4 horas. Lembramos que a nossa equipe chega com 2 horas de antecedência para montagem do forno e preparo antes do início do rodízio.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-trigger" onclick="toggleFaq(this)">
+                    <span>Como são feitas as pizzas salgadas e doces?</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="faq-content">
+                    <p>Nossas pizzas são de padrão italiano clássico, com tamanho de 30 cm divididas em 8 fatias. A massa é artesanal, superfina e crocante. O cardápio oferece até 25 sabores salgados e 5 sabores doces premium. Trabalhamos exclusivamente com ingredientes nobres (como Catupiry Original, Muçarela Italac e Chocolate Nutella).</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-trigger" onclick="toggleFaq(this)">
+                    <span>Há limite de consumo por pessoa durante a festa?</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="faq-content">
+                    <p>Não há limite de consumo durante o período contratado. O rodízio é servido de maneira contínua e à vontade para todos os convidados, garantindo que todos fiquem satisfeitos, desde que evitado o desperdício excessivo.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 💬 CTA SECTION -->
+    <section class="cta-section">
+        <div class="cta-box">
+            <h2 class="cta-title">Quer fazer um evento de sucesso?</h2>
+            <p class="cta-desc">
+                Clique no botão abaixo para iniciar uma conversa no WhatsApp. Faremos um orçamento sob medida para o seu aniversário, casamento ou confraternização corporativa.
+            </p>
+            <a href="https://wa.me/5519996690579?text=Olá,%20gostaria%20de%20solicitar%20um%20orçamento%20para%20o%20rodízio%20de%20pizza!" target="_blank" rel="noopener" class="btn-cta-large">
+                <i class="fa-brands fa-whatsapp"></i> Fazer Orçamento no WhatsApp
+            </a>
+            
+            <div class="contact-numbers">
+                <a href="tel:+5519996690579" id="link-phone-pira" class="phone-link"><i class="fa-solid fa-phone"></i> Piracicaba: (19) 9 9669-0579</a>
+                <a href="tel:+5516997676613" id="link-phone-sc" class="phone-link"><i class="fa-solid fa-phone"></i> São Carlos / Região: (16) 9 9767-6613</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 📋 FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="navbar-brand" style="margin-bottom: 20px;">
+                    <img src="img/logo.png" alt="Pizza Home Logo">
+                </div>
+                <p class="footer-desc">
+                    O legítimo buffet de rodízio de pizzas italianas assadas na hora, direto na sua casa, sítio ou empresa. Servindo com qualidade e exclusividade em mais de 50 cidades no estado de São Paulo.
+                </p>
+                <div class="social-icons-footer">
+                    <a href="#" class="social-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/pizzahome_piracicaba/" target="_blank" rel="noopener" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://wa.me/5519996690579" target="_blank" rel="noopener" class="social-btn"><i class="fa-brands fa-whatsapp"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-col">
+                <h4 class="footer-title">Links Rápidos</h4>
+                <ul class="footer-links">
+                    <li><a href="#como-funciona">Como Funciona</a></li>
+                    <li><a href="#pizzas">Nossas Pizzas</a></li>
+                    <li><a href="#eventos">Eventos Atendidos</a></li>
+                    <li><a href="#parceiros">Parceria Layla Schmidt</a></li>
+                    <li><a href="#faq">Dúvidas Frequentes</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h4 class="footer-title">Área Restrita</h4>
+                <ul class="footer-links">
+                    <li><a href="/admin"><i class="fa-solid fa-screwdriver-wrench" style="margin-right: 6px; font-size: 11px; color: var(--primary-red-glow);"></i> Administrador do Site</a></li>
+                    <li><a href="/sistema"><i class="fa-solid fa-lock" style="margin-right: 6px; font-size: 11px; color: var(--primary-red-glow);"></i> Sistema Interno</a></li>
+                    <li><a href="/colaborador"><i class="fa-solid fa-calendar-days" style="margin-right: 6px; font-size: 11px; color: var(--primary-red-glow);"></i> Área do Colaborador</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h4 class="footer-title">Localização</h4>
+                <div class="footer-map-container">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d117904.75704144372!2d-47.705298818817454!3d-22.736637996535578!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94c631a783777d13%3A0x6730ab9bca937967!2sPiracicaba%20-%20SP!5e0!3m2!1spt-BR!2sbr!4v1689000000000!5m2!1spt-BR!2sbr" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>
+                &copy; <span id="footerYear">2026</span> Pizza Home Piracicaba. Todos os direitos reservados.
+                <span class="footer-legal-links" style="margin-left: 12px;">
                     <a href="/privacidade">Política de Privacidade</a>
                     <button type="button" onclick="PizzaHomeConsent.openPreferences()">Preferências de cookies</button>
                 </span>
-                <span>Fotos reais de produções e eventos da equipe Pizza Home.</span>
+            </div>
+            <div>
+                Desenvolvido por: <strong style="color: var(--primary-red-glow);">Fabio Maligieri</strong>
             </div>
         </div>
     </footer>
 
-    <!-- POPUP PROMOCIONAL DINÂMICO (CONTROLADO PELO /ADMIN) -->
+    <!-- 🚨 PROMOTIONAL MODAL POPUP -->
     <div id="promoPopup" class="promo-popup-overlay">
         <div class="promo-popup-card">
-            <button type="button" class="promo-popup-close" onclick="closePromoPopup()" aria-label="Fechar aviso" style="background:none;border:none;padding:0;line-height:1;">&times;</button>
+            <span class="promo-popup-close" onclick="closePromoPopup()">&times;</span>
             <a href="" id="promoPopupLink" target="_blank" rel="noopener" style="display: block; text-decoration: none;">
                 <div id="promoPopupImgWrapper" class="promo-popup-img-wrapper" style="display: none;">
                     <img id="promoPopupImg" src="" alt="Destaque">
@@ -2055,86 +2838,142 @@
         </div>
     </div>
 
-    <!-- BANNER DE COOKIES LGPD -->
-    <div id="cookieBanner" class="cookie-banner" role="region" aria-label="Aviso de cookies">
-        <div class="cookie-text">
-            <strong>Sua privacidade:</strong> usamos cookies essenciais para o site funcionar e, com a sua permissão, cookies de estatística e marketing para melhorar nossos serviços. Saiba mais na nossa <a href="/privacidade">Política de Privacidade</a>.
-        </div>
-        <div class="cookie-actions">
-            <button type="button" id="cookiePrefsBtn" class="btn-cookie-link">Personalizar</button>
-            <button type="button" id="cookieRejectBtn" class="btn-cookie-reject">Só essenciais</button>
-            <button type="button" id="cookieAcceptBtn" class="btn-cookie-accept">Aceitar todos</button>
-        </div>
-    </div>
+    <!-- ♿ ACCESSIBILITY TOOLBAR & CONTROLS -->
+    <div id="readingGuide" class="reading-guide-line"></div>
 
-    <!-- PREFERÊNCIAS DE COOKIES -->
-    <div id="cookieModal" class="cookie-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle">
-        <div class="cookie-modal">
-            <h3 id="cookieModalTitle">Preferências de cookies</h3>
-            <p>Escolha quais categorias você permite. Você pode mudar isso a qualquer momento pelo link “Preferências de cookies” no rodapé.</p>
-            <div class="cookie-cat">
-                <div><strong>Essenciais</strong><span>Necessários para o site funcionar (ex.: lembrar suas escolhas de privacidade e acessibilidade). Sempre ativos.</span></div>
-                <label class="cookie-switch"><input type="checkbox" checked disabled aria-label="Cookies essenciais (sempre ativos)"><span class="track"></span></label>
-            </div>
-            <div class="cookie-cat">
-                <div><strong>Estatística</strong><span>Nos ajudam a entender, de forma agregada, quantas pessoas visitam o site e quais páginas são mais vistas (ex.: Google Analytics).</span></div>
-                <label class="cookie-switch"><input type="checkbox" id="consentAnalytics" aria-label="Permitir cookies de estatística"><span class="track"></span></label>
-            </div>
-            <div class="cookie-cat">
-                <div><strong>Marketing</strong><span>Permitem medir campanhas e mostrar anúncios mais relevantes em redes sociais (ex.: Meta Pixel, Google Ads).</span></div>
-                <label class="cookie-switch"><input type="checkbox" id="consentMarketing" aria-label="Permitir cookies de marketing"><span class="track"></span></label>
-            </div>
-            <div class="cookie-modal-actions">
-                <button type="button" class="btn-cookie-reject" id="cookieModalReject">Só essenciais</button>
-                <button type="button" class="btn-cookie-accept" id="cookieModalSave">Salvar preferências</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- BOTÃO E MENU FLUTUANTE DE ACESSIBILIDADE -->
-    <button id="accessBtn" class="access-float-btn" onclick="toggleAccessMenu(event)" aria-label="Acessibilidade" title="Acessibilidade">
+    <button id="accessBtn" class="access-float-btn" onclick="toggleAccessMenu(event)" aria-label="Menu de Acessibilidade" title="Acessibilidade">
         <i class="fa-solid fa-universal-access"></i>
     </button>
+
     <div id="accessMenu" class="access-menu">
         <div class="access-menu-header">
             <span>Acessibilidade</span>
             <i class="fa-solid fa-universal-access"></i>
         </div>
-        <button class="access-btn-item" onclick="adjustTextSize(1)">
-            <i class="fa-solid fa-magnifying-glass-plus"></i> Aumentar Texto
-        </button>
-        <button class="access-btn-item" onclick="adjustTextSize(-1)">
-            <i class="fa-solid fa-magnifying-glass-minus"></i> Diminuir Texto
-        </button>
-        <button class="access-btn-item" onclick="resetAccessibility()">
-            <i class="fa-solid fa-rotate-left"></i> Redefinir Ajustes
+        
+        <!-- Font Size Row -->
+        <div class="access-option-row">
+            <span class="access-option-label"><i class="fa-solid fa-text-height"></i> Tamanho do Texto</span>
+            <div class="access-btn-group">
+                <button class="access-btn" onclick="adjustTextSize(-1)" title="Diminuir fonte">A-</button>
+                <button class="access-btn" onclick="adjustTextSize(1)" title="Aumentar fonte">A+</button>
+            </div>
+        </div>
+
+        <!-- Dark Mode Row -->
+        <div class="access-option-row">
+            <span class="access-option-label"><i class="fa-solid fa-moon"></i> Modo Escuro</span>
+            <button id="btnDarkMode" class="access-btn-toggle" style="width: auto;" onclick="toggleDarkMode()">Ativar</button>
+        </div>
+
+        <!-- High Contrast Row -->
+        <div class="access-option-row">
+            <span class="access-option-label"><i class="fa-solid fa-circle-half-stroke"></i> Alto Contraste</span>
+            <button id="btnContrast" class="access-btn-toggle" style="width: auto;" onclick="toggleContrast()">Ativar</button>
+        </div>
+
+        <!-- Dyslexic Font Row -->
+        <div class="access-option-row">
+            <span class="access-option-label"><i class="fa-solid fa-font"></i> Fonte Limpa</span>
+            <button id="btnDyslexic" class="access-btn-toggle" style="width: auto;" onclick="toggleDyslexic()">Ativar</button>
+        </div>
+
+        <!-- Reading Guide Row -->
+        <div class="access-option-row">
+            <span class="access-option-label"><i class="fa-solid fa-eye-slash"></i> Guia de Leitura</span>
+            <button id="btnReadingGuide" class="access-btn-toggle" style="width: auto;" onclick="toggleReadingGuide()">Ativar</button>
+        </div>
+
+        <!-- Reset Button -->
+        <button class="access-reset-btn" onclick="resetAccessibility()">
+            <i class="fa-solid fa-rotate-left"></i> Resetar Configurações
         </button>
     </div>
 
-    <!-- SCRIPTS INTERATIVOS & INTEGRAÇÃO COM BACKEND -->
+    <!-- 🍪 COOKIE CONSENT BANNER -->
+    <div id="cookieBanner" class="cookie-banner">
+        <div class="cookie-text">
+            <strong>Controle de Privacidade:</strong> usamos cookies essenciais para o site funcionar e, com a sua permissão, cookies de estatística e marketing para melhorar nossos serviços, de acordo com a LGPD. Saiba mais na nossa <a href="/privacidade">Política de Privacidade</a>.
+        </div>
+        <div class="cookie-actions">
+            <button type="button" id="cookiePrefsBtn" class="btn-cookie-link">Personalizar</button>
+            <button type="button" id="cookieRejectBtn" class="btn-cookie-reject">Recusar</button>
+            <button type="button" id="cookieAcceptBtn" class="btn-cookie-accept">Aceitar Todos</button>
+        </div>
+    </div>
+
+    <!-- 🍪 PREFERÊNCIAS DE COOKIES -->
+    <div id="cookieModal" class="cookie-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle">
+        <div class="cookie-modal">
+            <h3 id="cookieModalTitle">Preferências de cookies</h3>
+            <p>Escolha quais categorias você permite. Você pode mudar isso a qualquer momento pelo link “Preferências de cookies” no rodapé.</p>
+            <div class="cookie-cat">
+                <div><strong>Essenciais</strong><span>Necessários para o site funcionar, como lembrar suas escolhas de privacidade. Sempre ativos.</span></div>
+                <label class="cookie-switch"><input type="checkbox" checked disabled aria-label="Cookies essenciais (sempre ativos)"><span class="track"></span></label>
+            </div>
+            <div class="cookie-cat">
+                <div><strong>Estatística</strong><span>Nos ajudam a entender, de forma agregada, quantas pessoas visitam o site e o que é mais visto (ex.: Google Analytics).</span></div>
+                <label class="cookie-switch"><input type="checkbox" id="consentAnalytics" aria-label="Permitir cookies de estatística"><span class="track"></span></label>
+            </div>
+            <div class="cookie-cat">
+                <div><strong>Marketing</strong><span>Permitem medir campanhas e mostrar anúncios mais relevantes nas redes sociais (ex.: Meta Pixel, Google Ads).</span></div>
+                <label class="cookie-switch"><input type="checkbox" id="consentMarketing" aria-label="Permitir cookies de marketing"><span class="track"></span></label>
+            </div>
+            <div class="cookie-modal-actions">
+                <button type="button" class="btn-cookie-reject" id="cookieModalReject">Recusar opcionais</button>
+                <button type="button" class="btn-cookie-accept" id="cookieModalSave">Salvar preferências</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Scripts -->
     <script>
-        // Toggle FAQ Accordion
         function toggleFaq(button) {
             const item = button.parentNode;
             const isActive = item.classList.contains('active');
-            document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('active'));
+            
+            // Close all items
+            document.querySelectorAll('.faq-item').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // If the clicked item was not active, open it
             if (!isActive) {
                 item.classList.add('active');
             }
         }
 
-        // Navegação da Galeria
         function scrollGallery(direction) {
             const track = document.querySelector('.gallery-track');
             const item = document.querySelector('.gallery-item');
             if (track && item) {
-                const itemWidth = item.offsetWidth + 20;
-                const scrollAmount = direction === 'left' ? -itemWidth * 1.5 : itemWidth * 1.5;
-                track.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+                const itemWidth = item.offsetWidth + 20; // item width + gap
+                const scrollAmount = direction === 'left' ? -itemWidth * 2 : itemWidth * 2;
+                
+                const maxScrollLeft = track.scrollWidth - track.clientWidth;
+                let targetScroll = track.scrollLeft + scrollAmount;
+                
+                if (direction === 'right') {
+                    // Loop to start
+                    if (track.scrollLeft >= maxScrollLeft - 5) {
+                        targetScroll = 0;
+                    } else if (targetScroll > maxScrollLeft) {
+                        targetScroll = maxScrollLeft;
+                    }
+                } else if (direction === 'left') {
+                    // Loop to end
+                    if (track.scrollLeft <= 5) {
+                        targetScroll = maxScrollLeft;
+                    } else if (targetScroll < 0) {
+                        targetScroll = 0;
+                    }
+                }
+                
+                track.scrollTo({ left: targetScroll, behavior: 'smooth' });
             }
         }
 
-        // ================== CONSENTIMENTO DE COOKIES (LGPD) ==================
+        // 🍪 CONSENTIMENTO DE COOKIES (LGPD)
         // Para adicionar Google Analytics, Meta Pixel etc., NÃO cole o script direto no HTML.
         // Use: PizzaHomeConsent.onGrant('analytics', () => { ...carrega o script... });
         //      PizzaHomeConsent.onGrant('marketing', () => { ...carrega o pixel... });
@@ -2184,15 +3023,13 @@
                 document.getElementById('consentAnalytics').checked = hasConsent('analytics');
                 document.getElementById('consentMarketing').checked = hasConsent('marketing');
                 m.classList.add('show');
-                const firstInput = document.getElementById('consentAnalytics');
-                if (firstInput) firstInput.focus();
             }
             function closePreferences() { const m = modal(); if (m) m.classList.remove('show'); }
 
             function init() {
                 state = read();
                 const b = banner();
-                if (!state && b) setTimeout(() => b.classList.add('show'), 1200);
+                if (!state && b) setTimeout(() => b.classList.add('show'), 1500);
                 if (state) fire();
 
                 const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
@@ -2212,37 +3049,19 @@
             return { init, onGrant, hasConsent, openPreferences };
         })();
 
-        // ================== MENU MOBILE ==================
-        function initMobileMenu() {
-            const header = document.querySelector('.site-header');
-            const toggle = document.getElementById('navToggle');
-            if (!header || !toggle) return;
-            const setOpen = (open) => {
-                header.classList.toggle('nav-open', open);
-                toggle.setAttribute('aria-expanded', String(open));
-                toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
-                toggle.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
-            };
-            toggle.addEventListener('click', () => setOpen(!header.classList.contains('nav-open')));
-            document.querySelectorAll('#mainNav a').forEach(a => a.addEventListener('click', () => setOpen(false)));
-            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
-        }
-
         window.addEventListener('DOMContentLoaded', () => {
             PizzaHomeConsent.init();
-            initMobileMenu();
             const yearEl = document.getElementById('footerYear');
             if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-            // Inicializa Conteúdo Dinâmico vindo da API
+            // Init Website Dynamic Content from API
             initDynamicContent();
         });
 
-        // Integração Dinâmica com a API do Site (/api/public/site-data)
         async function initDynamicContent() {
             try {
                 const response = await fetch('/api/public/site-data');
-                if (!response.ok) return;
+                if (!response.ok) return; // Fallback to HTML defaults if API fails
                 
                 const data = await response.json();
                 if (!data) return;
@@ -2256,18 +3075,27 @@
                 // 2. WhatsApp links update
                 const waUrl = `https://wa.me/${data.whatsappNumber}?text=${encodeURIComponent(data.whatsappText)}`;
                 
+                // Target top-bar WhatsApp button
                 const topBarBtn = document.querySelector('.top-bar a');
                 if (topBarBtn) topBarBtn.href = waUrl;
 
+                // Target navbar WhatsApp button
                 const navBarBtn = document.querySelector('.btn-cta-nav');
                 if (navBarBtn) navBarBtn.href = waUrl;
 
-                const heroBtn = document.querySelector('.hero-btn-row .btn-primary');
+                // Target mobile navbar WhatsApp button
+                const mobileNavBtn = document.querySelector('.btn-cta-mobile-nav');
+                if (mobileNavBtn) mobileNavBtn.href = waUrl;
+
+                // Target hero CTA button
+                const heroBtn = document.querySelector('.hero-actions .btn-primary');
                 if (heroBtn) heroBtn.href = waUrl;
 
+                // Target main CTA button
                 const mainCtaBtn = document.querySelector('.btn-cta-large');
                 if (mainCtaBtn) mainCtaBtn.href = waUrl;
 
+                // Target footer WhatsApp social link
                 const footerWaBtn = document.querySelector('.social-icons-footer a[href*="wa.me"]');
                 if (footerWaBtn) footerWaBtn.href = `https://wa.me/${data.whatsappNumber}`;
 
@@ -2294,7 +3122,7 @@
                     const linkSC = document.getElementById('link-phone-sc');
                     if (linkSC) {
                         linkSC.href = `tel:+55${cleanSC}`;
-                        linkSC.innerHTML = `<i class="fa-solid fa-phone"></i> São Carlos: ${data.phoneSaoCarlos}`;
+                        linkSC.innerHTML = `<i class="fa-solid fa-phone"></i> São Carlos / Região: ${data.phoneSaoCarlos}`;
                     }
                 }
 
@@ -2325,6 +3153,7 @@
                     document.getElementById('promoPopupMessage').textContent = data.popup.message || "";
                     
                     const popupLink = data.popup.linkUrl || waUrl;
+                    
                     const popupBtn = document.getElementById('promoPopupBtn');
                     if (popupBtn) {
                         popupBtn.href = popupLink;
@@ -2347,6 +3176,7 @@
                         imgWrapper.style.display = 'none';
                     }
 
+                    // Show immediately when loading
                     const pPopup = document.getElementById('promoPopup');
                     if (pPopup) pPopup.classList.add('show');
                 }
@@ -2356,40 +3186,125 @@
             }
         }
 
-        function closePromoPopup() {
+        window.closePromoPopup = function() {
             const popup = document.getElementById('promoPopup');
             if (popup) popup.classList.remove('show');
         }
+// ♿ ACCESSIBILITY SCRIPTS
+let currentTextSizeLevel = 0; // 0: 100%, 1: 115%, 2: 130%
+const fontClasses = ['access-font-normal', 'access-font-md', 'access-font-lg'];
 
-        // Funções de Acessibilidade
-        function toggleAccessMenu(e) {
-            e.stopPropagation();
-            const menu = document.getElementById('accessMenu');
-            menu.classList.toggle('active');
+function toggleAccessMenu(e) {
+    if (e) e.stopPropagation();
+    const menu = document.getElementById('accessMenu');
+    if (menu) menu.classList.toggle('show');
+}
+
+window.addEventListener('click', (e) => {
+    const menu = document.getElementById('accessMenu');
+    const btn = document.getElementById('accessBtn');
+    if (menu && menu.classList.contains('show') && !menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.remove('show');
+    }
+});
+
+function adjustTextSize(amount) {
+    document.body.classList.remove(...fontClasses);
+    currentTextSizeLevel = Math.max(0, Math.min(1, currentTextSizeLevel + amount));
+    document.body.classList.add(fontClasses[currentTextSizeLevel]);
+}
+
+function toggleDarkMode() {
+    const active = document.body.classList.toggle('dark-theme');
+    const btn = document.getElementById('btnDarkMode');
+    if (btn) {
+        btn.textContent = active ? "Desativar" : "Ativar";
+        btn.classList.toggle('active', active);
+    }
+}
+
+function toggleContrast() {
+    const active = document.body.classList.toggle('access-contrast');
+    const btn = document.getElementById('btnContrast');
+    if (btn) {
+        btn.textContent = active ? "Desativar" : "Ativar";
+        btn.classList.toggle('active', active);
+    }
+}
+
+function toggleDyslexic() {
+    const active = document.body.classList.toggle('access-dyslexic');
+    const btn = document.getElementById('btnDyslexic');
+    if (btn) {
+        btn.textContent = active ? "Desativar" : "Ativar";
+        btn.classList.toggle('active', active);
+    }
+}
+
+let readingGuideActive = false;
+function toggleReadingGuide() {
+    readingGuideActive = !readingGuideActive;
+    const line = document.getElementById('readingGuide');
+    const btn = document.getElementById('btnReadingGuide');
+    if (line) {
+        line.style.display = readingGuideActive ? 'block' : 'none';
+    }
+    if (btn) {
+        btn.textContent = readingGuideActive ? "Desativar" : "Ativar";
+        btn.classList.toggle('active', readingGuideActive);
+    }
+}
+
+window.addEventListener('mousemove', (e) => {
+    if (readingGuideActive) {
+        const line = document.getElementById('readingGuide');
+        if (line) {
+            line.style.top = `${e.clientY - 2}px`;
         }
+    }
+});
 
-        document.addEventListener('click', (e) => {
-            const menu = document.getElementById('accessMenu');
-            const btn = document.getElementById('accessBtn');
-            if (menu && menu.classList.contains('active') && !menu.contains(e.target) && e.target !== btn) {
-                menu.classList.remove('active');
-            }
-        });
-
-        let currentFontSizeLevel = 0;
-        function adjustTextSize(amount) {
-            currentFontSizeLevel += amount;
-            if (currentFontSizeLevel > 3) currentFontSizeLevel = 3;
-            if (currentFontSizeLevel < -2) currentFontSizeLevel = -2;
-            document.documentElement.style.fontSize = `${100 + (currentFontSizeLevel * 8)}%`;
+window.addEventListener('touchmove', (e) => {
+    if (readingGuideActive && e.touches.length > 0) {
+        const line = document.getElementById('readingGuide');
+        if (line) {
+            line.style.top = `${e.touches[0].clientY - 2}px`;
         }
+    }
+});
 
-        function resetAccessibility() {
-            currentFontSizeLevel = 0;
-            document.documentElement.style.fontSize = '100%';
-            const menu = document.getElementById('accessMenu');
-            if (menu) menu.classList.remove('active');
-        }
-    </script>
+function resetAccessibility() {
+    document.body.classList.remove('access-font-md', 'access-font-lg', 'access-contrast', 'access-dyslexic', 'dark-theme');
+    currentTextSizeLevel = 0;
+    
+    readingGuideActive = false;
+    const line = document.getElementById('readingGuide');
+    if (line) line.style.display = 'none';
+
+    const btnContrast = document.getElementById('btnContrast');
+    if (btnContrast) {
+        btnContrast.textContent = "Ativar";
+        btnContrast.classList.remove('active');
+    }
+
+    const btnDarkMode = document.getElementById('btnDarkMode');
+    if (btnDarkMode) {
+        btnDarkMode.textContent = "Ativar";
+        btnDarkMode.classList.remove('active');
+    }
+
+    const btnDyslexic = document.getElementById('btnDyslexic');
+    if (btnDyslexic) {
+        btnDyslexic.textContent = "Ativar";
+        btnDyslexic.classList.remove('active');
+    }
+
+    const btnReading = document.getElementById('btnReadingGuide');
+    if (btnReading) {
+        btnReading.textContent = "Ativar";
+        btnReading.classList.remove('active');
+    }
+}
+</script>
 </body>
 </html>
