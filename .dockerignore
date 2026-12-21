@@ -9,3 +9,4 @@ uploads
 db-check.js
 db-delete-test.js
 delete-request-test.js
+!robots.txt
